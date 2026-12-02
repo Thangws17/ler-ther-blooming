@@ -47,7 +47,7 @@
          'unsafe-inline' vì admin dùng onclick; 'unsafe-eval' vì trang test gọi eval() trong khung.
          Thêm dịch vụ ngoài mới (ảnh, API…) thì phải thêm tên miền vào đây, không là bị chặn. -->
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co wss://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co wss://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io https://qr.sepay.vn; object-src 'none'; base-uri 'self'; form-action 'self'">
   <script>
     // Chặn web lạ nhúng trang quản trị vào khung ẩn để lừa bấm (clickjacking). Trang test cùng
     // web vẫn nhúng được (cùng nguồn); khung khác nguồn đọc top.location sẽ lỗi → giấu trang.
@@ -10352,12 +10352,40 @@ function qrLoiAnh(loi) {
 // Chép ẢNH mã QR vào bộ nhớ tạm → dán thẳng vào Zalo. Ảnh lấy lại từ img.vietqr.io (cho phép tải chéo, đã mở CSP).
 // Truyền Promise vào ClipboardItem: Safari iPhone đòi gọi clipboard.write NGAY trong cú bấm, ảnh tải sau.
 // Máy không cho chép ảnh → mở bảng chia sẻ (gửi thẳng Zalo), không nữa thì tải ảnh về máy.
+// BẪY (02/12/2026): VietQR đổi link .png → chuyển hướng 301 sang .svg, mà bước chuyển hướng KHÔNG kèm giấy phép tải chéo
+// (Access-Control-Allow-Origin) → fetch bị chặn, nút báo "Không lấy được ảnh". Thẻ <img> vẫn hiện bình thường nên khó thấy.
+// Cách đúng: xin thẳng bản .svg (có giấy phép), rồi vẽ ra PNG bằng canvas (bộ nhớ tạm / Zalo chỉ nhận PNG).
+function linkQrTai(url) { return url.replace(/\.png(?=\?|$)/, '.svg') }
+// Nguồn dự phòng: qr.sepay.vn trả PNG thật (cùng chuẩn VietQR, có logo ngân hàng), cho phép tải chéo. Email gửi khách cũng dùng nó.
+function linkQrDuPhong(tk, soTien, noiDung) {
+  const tien = Math.round(Number(soTien) || 0)
+  return 'https://qr.sepay.vn/img?acc=' + tk.stk + '&bank=' + tk.bin + '&template=compact' + (tien > 0 ? '&amount=' + tien : '') + '&des=' + encodeURIComponent(noiDung)
+}
+function anhVePng(blob) {
+  if (blob.type === 'image/png') return Promise.resolve(blob)
+  return new Promise((ok, loi) => {
+    const url = URL.createObjectURL(blob.type.includes('svg') ? blob : new Blob([blob], { type: 'image/svg+xml' }))
+    const img = new Image()
+    img.onload = () => {
+      const w = img.naturalWidth || 540, h = img.naturalHeight || 640
+      const cv = document.createElement('canvas')
+      cv.width = w; cv.height = h
+      const g = cv.getContext('2d')
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h)
+      g.drawImage(img, 0, 0, w, h)
+      URL.revokeObjectURL(url)
+      cv.toBlob(b => b ? ok(b) : loi(new Error('không vẽ được ảnh')), 'image/png')
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); loi(new Error('ảnh lỗi')) }
+    img.src = url
+  })
+}
 async function chepAnhQr() {
   if (!_qrCk) return
   const ten = 'QR-' + noiDungCk(_qrCk.id) + '.png'
-  const anh = fetch(linkQrCk(_taiKhoanCk, _qrCk.soTien, noiDungCk(_qrCk.id)))
-    .then(r => { if (!r.ok) throw new Error('tải ảnh lỗi'); return r.blob() })
-    .then(b => b.type === 'image/png' ? b : new Blob([b], { type: 'image/png' }))
+  const tai = u => fetch(u).then(r => { if (!r.ok) throw new Error('tải ảnh lỗi'); return r.blob() }).then(anhVePng)
+  const anh = tai(linkQrTai(linkQrCk(_taiKhoanCk, _qrCk.soTien, noiDungCk(_qrCk.id))))
+    .catch(() => tai(linkQrDuPhong(_taiKhoanCk, _qrCk.soTien, noiDungCk(_qrCk.id))))   // VietQR trục trặc → lấy ảnh SePay
   try {
     if (!navigator.clipboard?.write || !window.ClipboardItem) throw new Error('không hỗ trợ')
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': anh })])

@@ -633,7 +633,9 @@ function nutCoEmoji(goc) {
         bang(id('bcKyNut').textContent.trim(), '01/' + thangNay.slice(5) + ' – 05/' + thangNay.slice(5))
         bang(id('bcLocNgayPop').style.display, 'none')
         const K = w.bcKhoang()
-        bang([K.tu, K.den, w.bcSoNgay(K.ttu, K.tden)], [thangNay + '-01', thangNay + '-05', 4])
+        // Đầu tháng (hôm nay trước ngày 5): kỳ chạy dở → kỳ so sánh chỉ lấy đúng số ngày đã qua
+        const hn = A.ngay(0), soSS = hn < thangNay + '-05' && hn >= thangNay + '-01' ? w.bcSoNgay(K.tu, hn) : 4
+        bang([K.tu, K.den, w.bcSoNgay(K.ttu, K.tden)], [thangNay + '-01', thangNay + '-05', soSS])
       })
       chipKy()[1].click(); await cho(50)
       test('Kỳ đang chạy dở: kỳ so sánh chỉ lấy đúng số ngày đã qua', () => {
@@ -667,8 +669,11 @@ function nutCoEmoji(goc) {
       })
       d.body.click(); await cho(30)
       d.querySelectorAll('#bcNoiDung .bc-bd-o .bc-seg button')[1].click(); await cho(50)
-      test('Biểu đồ "Trong kỳ" → 1 cột mỗi ngày của tháng', () =>
-        bang(d.querySelectorAll('#bcNoiDung .bc-cot').length, Number(w.thangDauCuoi(thangNay)[1].slice(8))))
+      test('Biểu đồ "Trong kỳ" → 1 cột mỗi ngày của tháng (tháng chưa có đơn giao xong → báo "Chưa có")', () => {
+        const coDt = A.dl.orders.some(o => RS.includes(o.status) && trongThang(o) && o.total > 0)
+        if (coDt) bang(d.querySelectorAll('#bcNoiDung .bc-cot').length, Number(w.thangDauCuoi(thangNay)[1].slice(8)))
+        else bang(!!d.querySelector('#bcNoiDung .bc-bd-o .bc-trong'), true)
+      })
       w.bcChonBd('thang'); await cho(30)
       test('Báo cáo: nút đều có tên, không tràn ngang', () => {
         bang(nutThieuTen(id('panelReports')), [])

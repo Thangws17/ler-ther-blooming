@@ -113,6 +113,12 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   không ghi database — ghi thẳng thì form giữ chip cũ, bấm Lưu đơn sẽ đè mất khoản tiền. Máy tính ≥760px bảng QR 2 cột
   (`.qr-luoi`, grid-area), điện thoại 1 cột. Bảng đơn máy tính: bấm cả hàng = chi tiết (`bamDongDon`, bỏ qua nút/select).
   Sửa đơn: chọn mẫu giá chữ thì GIỮ giá đã chốt; `oeProductPick` giữ `product_id` cũ kể cả khi danh sách mẫu chưa tải.
+- **Nút "Chép ảnh QR" phải tải bản `.svg` rồi tự vẽ ra PNG (02/12/2026)**: VietQR đổi mọi link `.png` → chuyển hướng 301
+  sang `.svg`; bước chuyển hướng KHÔNG có `Access-Control-Allow-Origin` → `fetch` bị chặn (lỗi CORS trong Console), nút báo
+  "Không lấy được ảnh mã QR". Thẻ `<img>` vẫn hiện bình thường nên nhìn màn hình không thấy hỏng. `chepAnhQr()` dùng
+  `linkQrTai()` (đổi `.png` → `.svg`) + `anhVePng()` (vẽ lên canvas ra PNG, vì bộ nhớ tạm/Zalo chỉ nhận PNG). Đừng `fetch` link
+  `.png` của VietQR nữa. VietQR lỗi → tự lấy ảnh PNG từ `qr.sepay.vn` (`linkQrDuPhong()`, đã thêm vào CSP connect-src).
+  Email xác nhận đơn (`place_order`, file 15 + 35) cũng chuyển sang `qr.sepay.vn` vì Gmail không hiện ảnh SVG. Kiểm nhanh: `curl -sD - "https://img.vietqr.io/image/970418-1234-compact2.png" | grep -i location`.
 - **Nút "Ghi chú" trên thẻ Lịch giao + bảng/thẻ Đơn hàng (12/10/2026)**: `nutGhiChu(o, xemTruoc)` — chỉ hiện khi đơn có
   ghi chú TỰ DO (`tachGhiChuDon(o.note).ghiChu`; dòng "Người nhận:"/"Giờ giao:" không tính). Máy tính rê chuột = hiện ô nổi
   `#gcPop` (dùng chung, gắn vào `body`, `position: fixed` — nằm trong bảng thì bị khung cuộn ngang cắt), rời chuột = ẩn;

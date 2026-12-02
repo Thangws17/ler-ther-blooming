@@ -260,7 +260,8 @@ begin
       v_ck := case when coalesce(v_ct->>'ck_so_tk', '') ~ '^[0-9]{4,20}$' and coalesce(v_ct->>'ck_ngan_hang', '') ~ '^[0-9]{6}$' then
           '<div style="margin-top:14px;padding:12px 14px;border:1px solid #C8E6C9;border-radius:10px;font-size:14px;">'
         || '<b>Muốn chuyển khoản trước?</b> Không bắt buộc — cọc một phần hay trả đủ đều được.<br>'
-        || '<img src="https://img.vietqr.io/image/' || (v_ct->>'ck_ngan_hang') || '-' || (v_ct->>'ck_so_tk') || '-compact.png?addInfo=LT' || v_order_id
+        -- Ảnh QR từ qr.sepay.vn (PNG thật): img.vietqr.io từ 12/2026 chỉ trả ảnh SVG mà Gmail không hiện được
+        || '<img src="https://qr.sepay.vn/img?acc=' || (v_ct->>'ck_so_tk') || '&bank=' || (v_ct->>'ck_ngan_hang') || '&template=compact&des=LT' || v_order_id
         || '" alt="Mã QR chuyển khoản" width="200" style="display:block;margin:10px 0;">'
         || 'Số tài khoản: <b>' || (v_ct->>'ck_so_tk') || '</b>'
         || coalesce('<br>Chủ tài khoản: <b>' || html_esc(nullif(v_ct->>'ck_chu_tk', '')) || '</b>', '')
