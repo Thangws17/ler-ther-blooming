@@ -347,8 +347,10 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     W.w.eval('sb').rpc = (ten, thamSo) => { nhatKy.push({ ten, thamSo }); return Promise.resolve({ data: null, error: { message: 'QUA_NHIEU_DON: số này vừa đặt nhiều đơn liền' } }) }
     const nut = W.d.querySelector('#productsGrid .product-btn')
     if (nut) {
+      W.w.dangTrungBay = () => false   // kiểm FORM — kể cả khi web thật đang ở chế độ trưng bày
       nut.click(); await cho(150)
       W.id('orderName').value = 'Test'; W.id('orderPhone').value = '0912345678'; W.id('orderAddress').value = 'Q.1'
+      W.id('orderDongY').checked = true
       W.id('orderSubmitBtn').click(); await cho(250)
       test('Bị chống spam → báo "nhắn Zalo", không báo lỗi chung chung', () => {
         bang(nhatKy.length, 1)
@@ -358,6 +360,21 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
         bang(W.id('orderSubmitBtn').disabled, false); bang(W.id('orderName').value, 'Test')
       })
     } else test('Có nút đặt trên thẻ mẫu hoa (dữ liệu thật)', () => { throw new Error('không thấy .product-btn') })
+
+    // Chế độ trưng bày (21/12/2026): bảng nhắn shop vẽ link từ dữ liệu shop nhập → link độc / chữ độc không được chạy
+    W.w.closeOrderModal(); W.w.dangTrungBay = () => true
+    W.w.eval('window.__ttCu = contactInfo; contactInfo = Object.assign({}, contactInfo, { facebook: "javascript:alert(1)", instagram: "javascript:alert(2)", threads: "JaVaScRiPt:alert(3)", zalo: "0912<img src=x onerror=alert(1)>", phone: "0912345678" })')
+    W.w.openOrderModal(null, '<img src=x onerror="window.__xss=1">'); window.__xss=1; //', 'javascript:alert(1)'); await cho(150)
+    test('Trưng bày: link Facebook / Instagram / Threads "javascript:" bị bỏ, tên mẫu độc không chạy', () => {
+      const b = W.id('orderModalBody')
+      bang([b.querySelectorAll('.kd-fb, .kd-ig, .kd-th').length, !!W.w.__xss, b.querySelectorAll('img[onerror]').length], [0, false, 0])
+      for (const a of b.querySelectorAll('a')) if (/^\s*javascript:/i.test(a.getAttribute('href') || '')) throw new Error(a.outerHTML)
+    })
+    test('Trưng bày: bấm nút nhắn (chép tên mẫu độc) không chạy mã', () => {
+      const a = W.id('orderModalBody').querySelector('.kd-zalo'); a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click()
+      bang(!!W.w.__xss, false)
+    })
+    W.w.closeOrderModal(); W.w.eval('contactInfo = window.__ttCu')
   }
   {
     // Thư viện Supabase từ CDN (CHỈ admin còn dùng — web khách dùng bộ đọc nhẹ taoSbNhe từ 08/10/2026):

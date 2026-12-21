@@ -26,6 +26,8 @@
        main.js (loadContact) dùng lại qua window.__contactSom. Phải đứng TRƯỚC file CSS. Khoá công khai: xem web-khach.md. -->
   <script>
   (function () {
+    // Chế độ trưng bày (SQL 38): nhớ từ lần xem trước → chữ "Đặt…" không nháy trước khi đổi (main.js apCheDoBan)
+    try { if (localStorage.getItem('lt_tb') === '1') document.documentElement.classList.add('trung-bay'); } catch (_) {}
     if (!window.fetch || !window.Promise) return;
     var hoi = fetch('https://oijcwborkebjpavzyisl.supabase.co/rest/v1/contact?select=*&id=eq.1&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP')
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -108,6 +110,58 @@
   </div>
 </section>
 
+<!-- ── Bảo vệ dữ liệu cá nhân (21/12/2026) ─────────────────
+     Thông báo xử lý dữ liệu theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15: ai giữ, giữ gì, dùng làm gì, ai xem, lưu bao
+     lâu, quyền của khách, rủi ro. Shop chốt: KHÔNG nhắc tên công cụ / thương hiệu; KHÔNG ghi mốc lưu cố định.
+     Tóm tắt 5 ý ở ô đồng ý trong form đặt hoa (main.js openOrderModal) — sửa ý ở đây thì sửa cả chỗ đó.
+     khi-tb / khi-ban: chữ theo chế độ trưng bày (admin → Liên hệ → Đặt hàng trên web). SĐT, địa chỉ: main.js loadContact. -->
+<section id="du-lieu">
+  <div class="container dl-wrap">
+    <div class="dl-card reveal">
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Bảo vệ dữ liệu cá nhân</h2>
+      <div class="dl-sub">Theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 · Cập nhật 21/12/2026</div>
+      <div class="dl-trang khi-tb">Hiện web chỉ để xem mẫu: không có ô nào để bạn nhập thông tin. Shop nhận đặt hoa qua tin nhắn và điện thoại.</div>
+
+      <h3>1. Ai giữ thông tin của bạn</h3>
+      <p>Ler &amp; Ther Blooming — tiệm hoa ở <span id="dlDiaChi">Hà Nội</span>. Liên hệ về dữ liệu: nhắn Zalo hoặc gọi
+        <span id="dlSdt">số điện thoại của shop</span>.</p>
+
+      <h3>2. Shop nhận những thông tin gì</h3>
+      <ul>
+        <li><b>Khi bạn đặt hoa</b> (qua tin nhắn, điện thoại<span class="khi-ban"> hoặc form trên web</span>): tên và số điện thoại
+          người đặt; tên và số điện thoại người nhận (nếu tặng); địa chỉ, ngày giờ giao; lời nhắn trên thiệp, ghi chú; email (chỉ khi
+          bạn tự điền để nhận xác nhận).</li>
+        <li><b>Khi bạn chỉ xem web:</b> web đếm lượt xem <b>ẩn danh</b> bằng cookie (trang nào được xem, xem trên điện thoại hay máy
+          tính) — không gắn với tên hay số điện thoại.</li>
+        <li>Shop <b>không</b> thu số CCCD, thông tin thẻ / tài khoản ngân hàng của bạn hay bất kỳ dữ liệu nhạy cảm nào.</li>
+      </ul>
+
+      <h3>3. Dùng để làm gì</h3>
+      <p>Làm hoa, giao hoa, gọi / nhắn với bạn về đơn đó, và ghi sổ doanh thu của tiệm. Shop <b>không</b> dùng để quảng cáo,
+        <b>không</b> bán, <b>không</b> chia sẻ cho bên nào khác.</p>
+
+      <h3>4. Ai được xem, lưu ở đâu</h3>
+      <p>Chỉ 2 người của shop, qua tài khoản quản trị có mật khẩu. Thông tin được lưu trên dịch vụ lưu trữ dữ liệu mà shop thuê,
+        có khoá bảo mật — bên cung cấp dịch vụ chỉ giữ hộ, không được dùng thông tin của bạn.</p>
+
+      <h3>5. Lưu bao lâu</h3>
+      <p>Chỉ trong thời gian cần để giao hoa, tra lại đơn khi bạn hỏi và làm sổ sách của tiệm. Bạn muốn xoá lúc nào, nhắn shop là shop xoá.</p>
+
+      <h3>6. Quyền của bạn</h3>
+      <p>Bạn có quyền được biết, đồng ý hoặc rút lại đồng ý, xem, sửa, yêu cầu xoá, hạn chế hoặc phản đối việc dùng thông tin của
+        mình, và khiếu nại tới cơ quan có thẩm quyền. Muốn làm điều gì, chỉ cần nhắn shop — shop làm ngay khi nhận được, không thu
+        phí. Rút lại đồng ý không ảnh hưởng đơn đã giao xong.</p>
+
+      <h3>7. Nếu bạn đặt tặng người khác</h3>
+      <p>Bạn cho shop tên và số điện thoại người nhận — mong bạn đã báo trước với họ. Shop chỉ dùng để giao hoa và gọi khi tới nơi.</p>
+
+      <h3>8. Rủi ro có thể xảy ra</h3>
+      <p>Shop khoá dữ liệu cẩn thận (chỉ tài khoản quản trị mới đọc được), nhưng không hệ thống nào an toàn tuyệt đối. Nếu có sự cố
+        lộ thông tin, shop sẽ báo cho bạn và cơ quan chức năng theo quy định.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ── FAQ ────────────────────────────────────────────── -->
 <section>
   <div class="container faq-wrap">
@@ -144,8 +198,9 @@
     <details class="faq-item reveal">
       <summary>Mình có thể gửi kèm thiệp / lời nhắn không?</summary>
       <div class="faq-answer">
-        Có. Khi đặt hàng, bạn điền vào ô “Lời nhắn trên thiếp” — shop sẽ viết tay
-        và gắn kèm bó hoa miễn phí.
+        <span class="khi-ban">Có. Khi đặt hàng, bạn điền vào ô “Lời nhắn trên thiếp” — shop sẽ viết tay
+        và gắn kèm bó hoa miễn phí.</span><span class="khi-tb">Có. Khi nhắn đặt hoa, bạn gửi kèm lời nhắn — shop sẽ viết tay
+        lên thiệp và gắn kèm bó hoa miễn phí.</span>
       </div>
     </details>
 
@@ -153,7 +208,8 @@
       <summary>Thanh toán như thế nào?</summary>
       <div class="faq-answer">
         Bạn có thể trả tiền mặt khi nhận hoa (COD) hoặc chuyển khoản ngân hàng — chuyển trước một phần (cọc)
-        hay trả đủ đều được, không bắt buộc. Sau khi đặt hoa trên web, màn xác nhận có sẵn mã QR của shop.
+        hay trả đủ đều được, không bắt buộc. <span class="khi-ban">Sau khi đặt hoa trên web, màn xác nhận có sẵn mã QR của shop.</span><span
+        class="khi-tb">Shop gửi số tài khoản và mã QR cho bạn khi chốt đơn qua tin nhắn.</span>
       </div>
     </details>
     <details class="faq-item reveal">
@@ -161,18 +217,17 @@
       <div class="faq-answer">
         Hãy cẩn thận — có thể là lừa đảo. Shop <strong>không bao giờ</strong> gọi điện hay nhắn tin bảo bạn chuyển
         vào tài khoản khác, chuyển gấp hay chuyển thêm tiền.
-        <span id="ckChinhThuc">Shop chỉ nhận tiền vào đúng tài khoản hiện trên web sau khi bạn đặt hoa.</span>
+        <span id="ckChinhThuc">Shop chỉ nhận tiền vào đúng tài khoản chính thức của shop.</span>
         Gặp trường hợp lạ, đừng chuyển — nhắn Zalo shop để kiểm tra trước nhé.
       </div>
     </details>
     <details class="faq-item reveal">
       <summary>Shop có thu thập thông tin khi mình xem web không?</summary>
       <div class="faq-answer">
-        Web dùng Google Analytics và Microsoft Clarity để đếm lượt xem <strong>ẩn danh</strong>
-        (trang nào được xem nhiều, bấm đặt hoa ở đâu) — giúp shop biết mẫu nào được thích và
-        làm web dễ dùng hơn. Các công cụ này không biết tên, số điện thoại hay địa chỉ của bạn.
-        Tên, số điện thoại, địa chỉ bạn nhập khi đặt hoa chỉ dùng để giao hoa và liên hệ về đơn đó,
-        không chia sẻ cho bên nào khác.
+        <span class="khi-tb">Web hiện <strong>chỉ để xem mẫu</strong>, không có ô nào để bạn nhập tên, số điện thoại hay địa chỉ.</span>
+        Web chỉ đếm lượt xem <strong>ẩn danh</strong> (trang nào được xem nhiều) — giúp shop biết mẫu nào được thích,
+        không biết bạn là ai. Thông tin bạn gửi khi đặt hoa chỉ dùng để làm và giao hoa, không chia sẻ cho bên nào khác —
+        xem mục <a href="#du-lieu">Bảo vệ dữ liệu cá nhân</a> ở trên.
       </div>
     </details>
   </div>

@@ -88,7 +88,7 @@ function duLieuMau() {
       materials: [{ id: 1, name: 'Hồng đỏ', category: 'Hoa', last_price: 6000 }, { id: 2, name: 'Giấy gói', category: 'Phụ kiện', last_price: 3000 }],
       testimonials: [{ id: 1, name: 'Chị A', content: 'Hoa đẹp', context: 'Sinh nhật', active: true, order_index: 1 }],
       changelog: [{ id: 1, release_date: ngay(-1), title: 'Bản thử', details: 'Dòng 1', note: '' }],
-      contact: [{ id: 1, phone: '0352512391', zalo: '0352512391', address: 'Hà Nội' }],
+      contact: [{ id: 1, phone: '0352512391', zalo: '0352512391', address: 'Hà Nội', dat_hang_web: true }],
       app_settings: [],
     },
   }

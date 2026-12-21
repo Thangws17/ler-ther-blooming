@@ -54,6 +54,7 @@ Mọi file đều **chạy lại được nhiều lần** mà không hỏng dữ
 
 | 36 | `36_chi_muc_don_hang.sql` | **Chỉ mục** cho đơn hàng (ngày tạo, ngày giao, khách, email) + chi phí — database tra thẳng thay vì lật cả bảng. Không đổi dữ liệu | 🧱 | ✅ | |
 | 37 | `37_caption_mau_moi_6.sql` | Mô tả mẫu mới #58, #59, #60 + thêm thành phần cho #53, #56, #57 (giữ biệt danh shop viết) | 📝 | chờ chạy | |
+| 38 | `38_che_do_trung_bay.sql` | **Công tắc đặt hàng trên web** (`contact.dat_hang_web`) + chốt database: đang tắt thì từ chối mọi đơn không phải quản trị gửi | 🧱🔒 | chờ chạy | ✓ |
 
 File 35 chỉ thay hàm `place_order` (giống hệt bản trong file 15), không thêm bảng/cột nên không có dấu kiểm cột trong admin.
 File 36 chỉ thêm chỉ mục — cũng không có dấu kiểm cột; kiểm bằng câu `select` cuối file.

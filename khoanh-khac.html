@@ -26,6 +26,8 @@
        main.js (loadContact) dùng lại qua window.__contactSom. Phải đứng TRƯỚC file CSS. Khoá công khai: xem web-khach.md. -->
   <script>
   (function () {
+    // Chế độ trưng bày (SQL 38): nhớ từ lần xem trước → chữ "Đặt…" không nháy trước khi đổi (main.js apCheDoBan)
+    try { if (localStorage.getItem('lt_tb') === '1') document.documentElement.classList.add('trung-bay'); } catch (_) {}
     if (!window.fetch || !window.Promise) return;
     var hoi = fetch('https://oijcwborkebjpavzyisl.supabase.co/rest/v1/contact?select=*&id=eq.1&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP')
       .then(function (r) { return r.ok ? r.json() : null; })

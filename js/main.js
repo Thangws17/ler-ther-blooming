@@ -182,7 +182,7 @@ function productCardHTML(p, uuTien = false) {
     ${cap ? `<div class="product-nick">“${esc(cap.bietDanh)}”</div>` : ''}
     <div class="product-footer">
       <span class="product-price">${esc(fmtPrice(p.price))}</span>
-      <button type="button" class="product-btn" onclick="openOrderModal(${p.id}, '${nameAttr}')" aria-label="Đặt ${esc(p.name)}">${ic('plus')}<span>Đặt ngay</span></button>
+      <button type="button" class="product-btn" onclick="openOrderModal(${p.id}, '${nameAttr}')" aria-label="Đặt hoặc liên hệ về ${esc(p.name)}">${ic('plus', 'khi-ban')}${ic('chat', 'khi-tb')}<span class="khi-ban">Đặt ngay</span><span class="khi-tb">Liên hệ</span></button>
     </div>
   </div>
 </div>`;
@@ -815,7 +815,8 @@ function openGalleryLightbox(startIdx) {
   btnPrev.innerHTML = ic('left'); btnNext.innerHTML = ic('right');   // bộ biểu tượng chung, không dùng ký tự ‹ › (08/11/2026)
   const btnClose = mkBtn('lightbox-close', '', 'Đóng');
   btnClose.innerHTML = ic('x');
-  const btnOrder = mkBtn('btn btn-primary lightbox-order', 'Đặt mẫu này', 'Đặt hoa theo mẫu này');
+  const btnOrder = mkBtn('btn btn-primary lightbox-order', '', 'Đặt hoa theo mẫu này');
+  btnOrder.innerHTML = '<span class="khi-ban">Đặt mẫu này</span><span class="khi-tb">Hỏi mẫu này</span>';
 
   const show = (i) => {
     idx = (i + list.length) % list.length;   // xoay vòng đầu ↔ cuối
@@ -880,9 +881,8 @@ function openGalleryLightbox(startIdx) {
 // Đặt hoa theo mẫu ảnh Gallery → mở form đặt hàng, ghi chú tự kèm link ảnh mẫu cho shop
 function orderFromGalleryPhoto(ph) {
   if (!document.getElementById('orderModalBody')) return;
+  // Ghi chú "Đặt theo mẫu ảnh: …" do openOrderModal tự điền (có ảnh, không có mã mẫu) — form có thể mở MUỘN (chờ contact)
   openOrderModal(null, ph.caption ? `Mẫu ảnh Khoảnh khắc: ${ph.caption}` : 'Mẫu trong trang Khoảnh khắc', ph.url);
-  const note = document.getElementById('orderNote');
-  if (note) note.value = `Đặt theo mẫu ảnh: ${ph.url}`;
 }
 
 function openLightbox(url, caption) {
@@ -975,7 +975,8 @@ function initDoLuong(cfg, tenMay = location.hostname) {
     _doLuongScript.push(s);
     coGi = true;
   }
-  if (MA_CLARITY.test(clarity)) {
+  // Chế độ trưng bày (SQL 38): tắt Clarity — chỉ còn đếm lượt xem ẩn danh
+  if (MA_CLARITY.test(clarity) && cfg.dat_hang_web !== false) {
     window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
     const s = document.createElement('script');
     s.async = true;
@@ -1039,6 +1040,7 @@ async function loadContact() {
   const { data } = await _contactReady;
   if (!data) return;
   contactInfo = data;
+  apCheDoBan();
 
   setText('cPhone',   contactInfo.phone   || '—');
   setText('cAddress', contactInfo.address || '—');
@@ -1068,6 +1070,9 @@ async function loadContact() {
   setText('policyPayment',  contactInfo.policy_payment  || 'Liên hệ shop để biết thêm chi tiết.');
   veTkChinhThuc();
   setText('policyQuality',  contactInfo.policy_quality  || 'Liên hệ shop để biết thêm chi tiết.');
+  // Mục "Bảo vệ dữ liệu cá nhân" (trang Chính sách): ai giữ dữ liệu + liên hệ ở đâu
+  if (contactInfo.phone)   setText('dlSdt', contactInfo.phone);
+  if (contactInfo.address) setText('dlDiaChi', contactInfo.address);
 
   // Ảnh chính cụm hero — nhớ URL vào máy để lần sau primeHero() hiện ngay không chờ query.
   // Shop chưa đặt ảnh nào thì mới dùng ảnh tĩnh trong repo.
@@ -1258,12 +1263,92 @@ function unlockBodyScroll() {
   window.scrollTo(0, _scrollLockY);            // trả về đúng chỗ khách đang xem
 }
 
+// ─── Chế độ trưng bày (21/12/2026, SQL 38) ───────────────
+// Shop gạt công tắc "Đặt hàng trên web" trong admin (contact.dat_hang_web = false) → web chỉ để xem mẫu: không form, không ô
+// nhập nào, nút "Đặt" mở bảng nhắn shop qua Zalo / Messenger / gọi điện (tự chép tên mẫu). Database cũng từ chối đơn từ web.
+// Chữ / nút có 2 bộ mặt: class khi-ban (đang bán) / khi-tb (trưng bày), đổi bằng class "trung-bay" trên <html> → thẻ mẫu vẽ
+// trước khi contact về cũng tự đổi. <head> mỗi trang đặt sẵn class theo lần xem trước (lt_tb) để khỏi nháy chữ.
+function dangTrungBay() { return !!contactInfo && contactInfo.dat_hang_web === false; }
+function apCheDoBan() {
+  const tb = dangTrungBay();
+  document.documentElement.classList.toggle('trung-bay', tb);
+  try { localStorage.setItem('lt_tb', tb ? '1' : '0'); } catch {}
+}
+// Các kênh nhắn shop (khách shop đặt đa kênh): Zalo (nút chính) · Messenger · Instagram · Threads · Gọi — kênh nào shop chưa
+// điền ở admin → Liên hệ thì không hiện. Messenger suy từ link trang Facebook (facebook.com/<tên trang>) → m.me/<tên>;
+// Instagram suy instagram.com/<tên> → ig.me/m/<tên> (mở thẳng khung nhắn tin); link kiểu khác thì mở trang như thường.
+// Threads chưa có link mở thẳng tin nhắn → mở trang Threads của shop.
+function kenhNhanShop() {
+  const c = contactInfo || {};
+  const k = [];
+  const zl = c.zalo || c.phone;
+  if (zl) k.push({ ma: 'zalo', ten: 'Nhắn Zalo', href: zaloURL(zl), icon: '<img src="images/zalo.svg" alt="">' });
+  const fb = linkAnToan(c.facebook);
+  if (fb) {
+    const m = fb.match(/facebook\.com\/([A-Za-z0-9.]+)\/?$/i);
+    k.push(m && !/^(profile\.php|people|pages)$/i.test(m[1])
+      ? { ma: 'fb', ten: 'Messenger', href: 'https://m.me/' + m[1], icon: SOCIAL_ICONS.facebook }
+      : { ma: 'fb', ten: 'Facebook', href: fb, icon: SOCIAL_ICONS.facebook });
+  }
+  const ig = linkAnToan(c.instagram);
+  if (ig) {
+    const m = ig.match(/instagram\.com\/([A-Za-z0-9._]+)\/?$/i);
+    k.push({ ma: 'ig', ten: 'Instagram', href: m && !/^(p|reel|explore|stories)$/i.test(m[1]) ? 'https://ig.me/m/' + m[1] : ig, icon: SOCIAL_ICONS.instagram });
+  }
+  const th = linkAnToan(c.threads);
+  if (th) k.push({ ma: 'th', ten: 'Threads', href: th, icon: SOCIAL_ICONS.threads });
+  // Hiện kèm số: trên máy tính bấm "Gọi" không gọi được — khách cần thấy số để bấm bằng điện thoại
+  if (c.phone) k.push({ ma: 'goi', ten: `Gọi ${c.phone}`, href: `tel:${clean(c.phone)}`, icon: ic('phone') });
+  return k;
+}
+// Chép tên mẫu (+ link ảnh nếu đặt theo ảnh Khoảnh khắc) để khách dán vào tin nhắn — shop khỏi hỏi "mẫu nào ạ"
+function chepTenMau(ten, anh) {
+  if (!ten || !navigator.clipboard) return;   // app Zalo/Facebook đời cũ không có clipboard → bỏ qua, đừng báo sai
+  navigator.clipboard.writeText(`Tôi muốn đặt: ${ten}` + (anh ? `\n${anh}` : '')).catch(() => {});
+  showMiniToast('Đã chép tên mẫu — dán vào tin nhắn gửi shop nhé');
+}
+// Các nút kênh (link thật): bảng nhắn shop + hàng kênh trang chi tiết (máy tính). Nhắn = chép tên mẫu trước khi mở app.
+function nutKenhHTML(productName, anh) {
+  const chep = `chepTenMau('${jsAttr(productName || '')}', '${jsAttr(anh || '')}')`;
+  return kenhNhanShop().map(k => k.ma === 'goi'
+    ? `<a class="kd-nut kd-${k.ma}" href="${esc(k.href)}"><span class="kd-ic">${k.icon}</span><span>${esc(k.ten)}</span></a>`
+    : `<a class="kd-nut kd-${k.ma}" href="${esc(k.href)}" target="_blank" rel="noopener" onclick="${chep}"><span class="kd-ic">${k.icon}</span><span>${esc(k.ten)}</span></a>`).join('');
+}
+function moBangNhan(productId, productName, imgOverride) {
+  const cached = (productId && _prodCache[productId]) || {};
+  const img = imgOverride || cached.image || '';
+  const price = cached.price ? fmtPrice(cached.price) : '';
+  const nut = nutKenhHTML(productName, imgOverride);
+  document.getElementById('orderModalBody').innerHTML = `
+<div class="kd-sheet">
+  <div class="omx-sp">
+    ${img ? `<img ${srcNho(img, 240)} alt="${esc(productName)}">` : `<div class="om-ph">${ic('flower')}</div>`}
+    <div class="omx-sp-t"><div class="om-name">${esc(productName)}</div>${price ? `<div class="om-price">${esc(price)}</div>` : ''}</div>
+  </div>
+  <h3>Đặt mẫu này qua tin nhắn</h3>
+  <p>Shop nhận đặt hoa qua tin nhắn hoặc điện thoại để tư vấn kỹ từng bó. Tên mẫu sẽ được chép sẵn — bạn chỉ cần dán vào tin nhắn.</p>
+  <div class="kd-list">${nut || '<p>Shop đang cập nhật thông tin liên hệ — bạn quay lại sau ít phút nhé.</p>'}</div>
+  <div class="kd-note">Web không thu thập thông tin của bạn · <a href="chinh-sach#du-lieu">Chính sách</a></div>
+</div>`;
+  const ov = document.getElementById('orderOverlay');
+  const daMo = ov.classList.contains('open');   // đang mở form (database vừa từ chối đơn) → đã khoá cuộn rồi, đừng khoá thêm
+  ov.classList.add('open');
+  if (!daMo) lockBodyScroll();
+}
+
 // ─── Order Modal ──────────────────────────────────────────
 let _orderProduct = { id: null, name: '' };
 // Nhớ ảnh + giá sản phẩm đã render để hiện trong header form đặt (đủ ngữ cảnh)
 const _prodCache = {};
 
-function openOrderModal(productId, productName, imgOverride) {
+function openOrderModal(productId, productName, imgOverride, _daCho) {
+  // Khách bấm khi contact chưa về → chờ biết shop có đang nhận đơn không (contact lỗi hẳn thì mở form như cũ;
+  // nếu shop đang trưng bày, database vẫn từ chối đơn → submitOrder chuyển sang bảng nhắn shop)
+  if (!contactInfo && _contactReady && !_daCho) {
+    _contactReady.then(() => openOrderModal(productId, productName, imgOverride, true), () => openOrderModal(productId, productName, imgOverride, true));
+    return;
+  }
+  if (dangTrungBay()) return moBangNhan(productId, productName, imgOverride);
   doLuong('begin_checkout', { item_id: String(productId), item_name: productName || '' });
   _orderProduct = { id: productId, name: productName };
   const cached = (productId && _prodCache[productId]) || {};
@@ -1344,6 +1429,24 @@ function openOrderModal(productId, productName, imgOverride) {
     <input type="text" id="orderWebsite" tabindex="-1" autocomplete="off">
   </div>
 
+  <!-- Đồng ý điều khoản dữ liệu (21/12/2026, Luật Bảo vệ dữ liệu cá nhân 2025): khách TỰ tick (không tick sẵn) mới gửi được.
+       Tóm tắt mở ngay tại chỗ; bản đầy đủ ở chinh-sach#du-lieu. Sửa ý nào ở đây thì sửa cả mục đó trong chinh-sach.html. -->
+  <div class="dy">
+    <label class="dy-o"><input type="checkbox" id="orderDongY" onchange="if (this._loiO) xoaLoiO(this)"><span class="dy-hop">${ic('check')}</span>
+      <span>Mình đồng ý để shop dùng thông tin trên để <b>làm và giao hoa</b> (gọi, nhắn về đơn; gửi email xác nhận nếu có điền), theo
+      <button type="button" class="dy-link" onclick="event.preventDefault(); const t = document.getElementById('dyThan'); t.hidden = !t.hidden">Điều khoản dữ liệu</button>.</span></label>
+    <div class="dy-than" id="dyThan" hidden>
+      <ul>
+        <li><b>Shop nhận:</b> tên, SĐT người đặt; tên, SĐT người nhận (nếu tặng); địa chỉ, ngày giờ giao; lời nhắn; email (nếu điền).</li>
+        <li><b>Chỉ dùng để:</b> làm hoa, giao hoa, liên hệ về đơn này. Không quảng cáo, không bán hay chia sẻ cho bên khác.</li>
+        <li><b>Ai xem được:</b> chỉ 2 người của shop, qua tài khoản quản trị có mật khẩu.</li>
+        <li><b>Lưu bao lâu:</b> chỉ trong thời gian cần cho đơn hoa và sổ sách của tiệm.</li>
+        <li><b>Quyền của bạn:</b> xem, sửa, xoá, rút lại đồng ý bất cứ lúc nào — chỉ cần nhắn shop.</li>
+      </ul>
+      <a href="chinh-sach#du-lieu" target="_blank" rel="noopener">Đọc đầy đủ ở trang Chính sách →</a>
+    </div>
+  </div>
+
   <div class="omx-ft">
     <div class="omx-ft-r">
       <div class="omx-tong"><small>Tạm tính</small><b>${price ? esc(price) : 'Shop báo giá'}</b></div>
@@ -1352,14 +1455,19 @@ function openOrderModal(productId, productName, imgOverride) {
     <p class="om-foot-note">Miễn phí nội thành · Duyệt ảnh trước khi giao · <a href="chinh-sach" target="_blank" rel="noopener">Chính sách</a></p>
   </div>
 </form>`;
+  // Đặt theo ảnh Khoảnh khắc (có ảnh, không có mã mẫu) → ghi chú kèm link ảnh cho shop biết khách chọn ảnh nào
+  if (imgOverride && !productId) document.getElementById('orderNote').value = `Đặt theo mẫu ảnh: ${imgOverride}`;
   _lichThang = _tomorrow.slice(0, 7)
   dongBoNgayGiao();
+  const _daMo = document.getElementById('orderOverlay').classList.contains('open');
   document.getElementById('orderOverlay').classList.add('open');
   // Giờ giao = bánh xe cuộn giờ | phút (banhXeGio, js/dungchung.js) — y hệt form admin (26/09/2026).
   // Dựng SAU khi form hiện: khung ẩn thì bánh xe không cuộn tới đúng chỗ được.
   const oTime = document.getElementById('orderTime');
   banhXeGio(document.getElementById('omGio'), { lay: () => oTime.value, dat: v => { oTime.value = v; }, gon: true });   // web: chỉ bánh xe, không chữ bên cạnh
-  lockBodyScroll();
+  // Khoá cuộn ĐẾM số lần (lockBodyScroll): lớp phủ đang mở sẵn (bấm 2 lần lúc contact chưa về) mà khoá thêm → đóng 1 lần
+  // chỉ trả 1 → trang kẹt không cuộn được
+  if (!_daMo) lockBodyScroll();
 }
 
 // ── Chip trong form đặt hoa ──
@@ -1503,6 +1611,14 @@ async function submitOrder(event) {
     return;
   }
 
+  // Chưa tick đồng ý điều khoản dữ liệu → chưa được gửi (luật: khách phải tự đồng ý, không được ngầm định)
+  if (!document.getElementById('orderDongY')?.checked) {
+    btn.disabled = false;
+    btn.textContent = 'Gửi đơn';
+    focusOrderField('orderDongY', 'Bạn tick vào ô đồng ý để shop được dùng thông tin giao hoa nhé');
+    return;
+  }
+
   const tangKhac = document.querySelector('#omNhan .om-chip2.on')?.dataset.v === '1';
   const ghiChu = ghepGhiChuDon({
     nguoiNhan: tangKhac ? document.getElementById('orderRecvName').value : '',
@@ -1525,6 +1641,12 @@ async function submitOrder(event) {
     p_email: email || null,
   });
 
+  // Shop vừa chuyển sang chế độ trưng bày trong lúc khách đang điền (database từ chối — SQL 38) → mời nhắn shop
+  if (error && /TAM_NGUNG_DAT_HANG/.test(error.message || '')) {
+    if (contactInfo) contactInfo.dat_hang_web = false;
+    apCheDoBan();
+    return moBangNhan(_orderProduct.id, _orderProduct.name);
+  }
   if (error) {
     btn.disabled = false;
     btn.textContent = 'Gửi đơn';
@@ -1800,12 +1922,17 @@ async function loadProductDetail() {
     </div>
     <!-- Máy tính: khối nút ngay dưới. Điện thoại: CSS ghim khối này xuống đáy màn hình -->
     <div class="detail-actions">
-      <a href="#" class="btn btn-outline order-btn detail-zalo" data-product="${encodeURIComponent(p.name)}" aria-label="Hỏi qua Zalo">
+      <a href="#" class="btn btn-outline order-btn detail-zalo khi-ban" data-product="${encodeURIComponent(p.name)}" aria-label="Hỏi qua Zalo">
         ${ic('chat')}<span>Hỏi qua Zalo</span>
       </a>
       <button type="button" class="btn btn-primary" onclick="openOrderModal(${p.id}, '${jsAttr(p.name)}')">
-        Đặt mẫu này
+        <span class="khi-ban">Đặt mẫu này</span><span class="khi-tb">${ic('chat')}Nhắn shop đặt mẫu này</span>
       </button>
+    </div>
+    <!-- Trưng bày + MÁY TÍNH: hiện luôn các kênh (khỏi bấm thêm 1 lần). Điện thoại ẩn hàng này, dùng nút ghim đáy ở trên -->
+    <div class="detail-kenh khi-tb">
+      <div class="detail-kenh-t">Đặt mẫu này qua tin nhắn — tên mẫu tự chép sẵn, bạn chỉ cần dán vào.</div>
+      <div class="detail-kenh-hang">${nutKenhHTML(p.name)}</div>
     </div>
   </div>
 </div>`;

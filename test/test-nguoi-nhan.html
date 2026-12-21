@@ -99,6 +99,7 @@ function doiKhung(f) {
   nhom('2. Web khách — form đặt hoa (bấm nút thật)')
   if (typeof w.openOrderModal !== 'function') { test('Trang sản phẩm nạp được JS', () => { throw new Error('không có openOrderModal') }) }
   else {
+    w.dangTrungBay = () => false   // kiểm FORM đặt hoa — kể cả khi shop đang bật chế độ trưng bày trên web thật
     w.openOrderModal(1, 'Tulip thử')
     await cho(50)
     const mai = new Date(Date.now() + 864e5).toLocaleDateString('sv-SE')
@@ -175,6 +176,7 @@ function doiKhung(f) {
     id('orderAddress').value = '12 Lê Lợi'; id('orderRecvName').value = 'Lan'; id('orderRecvPhone').value = '0987654321'
     id('orderNote').value = 'Kèm thiệp'
     const hanGui = id('orderDate').value
+    id('orderDongY').checked = true   // ô đồng ý điều khoản dữ liệu (21/12/2026) — bài riêng ở test-web-khach
     id('orderSubmitBtn').click(); await cho(80)
     test('Gọi place_order (database giả)', () => bang(goi && goi.ten, 'place_order'))
     test('Ghi chú đơn = người nhận + giờ + ghi chú, đúng mẫu', () =>
@@ -188,6 +190,7 @@ function doiKhung(f) {
     w.closeOrderModal(); w.openOrderModal(1, 'Tulip thử'); await cho(30)
     goi = null
     id('orderName').value = 'Khách B'; id('orderPhone').value = '0912345678'; id('orderAddress').value = 'Q.3'
+    id('orderDongY').checked = true
     id('orderSubmitBtn').click(); await cho(80)
     test('Không tặng, không giờ, không ghi chú → ghi chú rỗng (null)', () => bang(goi.thamSo.p_note, null))
   }

@@ -6,6 +6,8 @@
        ?trang=san-pham&dat=1   trang Sản phẩm + mở form đặt hoa
        ?xong=1 (&mo=1)         màn "Đã nhận đơn" (mo=1: mở sẵn khối chuyển khoản)
        ?trang=chinh-sach&ck=1  mục hỏi đáp chống lừa đảo chuyển khoản
+       &dat=1&cuon=dy          mở form rồi cuộn tới ô đồng ý điều khoản dữ liệu
+       &tb=1                   CHẾ ĐỘ TRƯNG BÀY (shop tắt đặt hàng trên web, SQL 38) — giả công tắc, không đụng database
        &du=xau                 dữ liệu XẤU NHẤT (tên mẫu dài, giá chữ dài, mẫu không ảnh…) — test/du-lieu-xau-web.js
                                VD: ?trang=san-pham&du=xau · ?trang=chi-tiet&id=10&du=xau · ?trang=index&du=xau -->
 <script>
@@ -21,7 +23,13 @@ fetch('../' + trang + '.html', { cache: 'no-store' }).then(r => r.text()).then(h
   if (q.get('ck')) html = html.replace('</body>', '<script>setTimeout(() => { contactInfo = Object.assign(contactInfo || {}, { ck_ngan_hang: "970436", ck_so_tk: "0123456789", ck_chu_tk: "LER THER BLOOMING" }); veTkChinhThuc();'
     + ' const d = document.getElementById("ckChinhThuc").closest("details"); d.open = true; d.scrollIntoView({ block: "center" }) }, 2500)<\/script></body>')
   // ?du=xau: dữ liệu XẤU NHẤT (test/du-lieu-xau-web.js) — nạp ngay sau main.js, làm xấu vài dòng đầu trên đường dữ liệu về
+  // ?tb=1: giả công tắc "Đặt hàng trên web" đang TẮT — chạy sau main.js (lúc đó _contactReady đã có)
+  if (q.get('tb')) html = html.replace('</body>', '<script>document.addEventListener("DOMContentLoaded", () => setTimeout(() => _contactReady && _contactReady.then(() => {'
+    + ' if (contactInfo) { contactInfo.dat_hang_web = false; apCheDoBan() } })))<\/script></body>')
   if (q.get('du') === 'xau') html = html.replace('<script defer src="js/main.js"><\/script>', '<script defer src="js/main.js"><\/script><script defer src="test/du-lieu-xau-web.js"><\/script>')
+  if (q.get('cuon') === 'dy') html = html.replace('</body>', '<script>setTimeout(() => { const o = document.getElementById("orderDongY"); o && o.closest(".dy").scrollIntoView({ block: "center" }) }, 3200)<\/script></body>')
+  // Trang xem thử KHÔNG BAO GIỜ gửi đơn thật: thay hàm gửi đơn bằng bản giả (bấm "Gửi đơn" → màn cảm ơn mã #LT-0999)
+  html = html.replace('</body>', '<script>document.addEventListener("DOMContentLoaded", () => setTimeout(() => { sb.rpc = () => Promise.resolve({ data: 999, error: null }) }))<\/script></body>')
   html = html.replace('<head>', '<head><base href="/">').replace('</body>', duoi)
   document.open(); document.write(html); document.close()
 })

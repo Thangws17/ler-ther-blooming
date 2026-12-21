@@ -242,6 +242,7 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
 
         // ── Form đặt hoa (bấm nút thật trên thẻ mẫu hoa) ──
         const nhatKy = giaLapSb(w, {})   // chỉ để CHẶN gửi đơn thật (rpc giả); đọc dữ liệu đã xong
+        w.dangTrungBay = () => false   // kiểm FORM — kể cả khi shop đang bật chế độ trưng bày trên web thật
         grid.querySelector('.product-btn').click(); await cho(120)
         const modal = d.querySelector('.order-modal')
         test('[đặt hoa] bấm nút ＋ trên thẻ → mở form', () => bang(T.id('orderOverlay').classList.contains('open'), true))
@@ -278,6 +279,22 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
           bang(T.id('orderEmail').closest('.omx-than').previousElementSibling.classList.contains('open'), true)
         })
         T.id('orderEmail').value = ''
+        // Ô đồng ý điều khoản dữ liệu (21/12/2026, Luật BVDLCN 2025): không tick sẵn, chưa tick thì không gửi
+        test('[đặt hoa] ô đồng ý điều khoản: có, KHÔNG tick sẵn', () => {
+          const o = T.id('orderDongY'); bang([!!o, o && o.checked], [true, false])
+        })
+        d.querySelector('.dy-link').click()
+        test('[đặt hoa] bấm "Điều khoản dữ liệu" → mở tóm tắt tại chỗ, có link tới mục đầy đủ', () => {
+          bang([T.id('dyThan').hidden, !!T.id('dyThan').querySelector('a[href="chinh-sach#du-lieu"]'), T.id('orderDongY').checked], [false, true, false])
+        })
+        T.id('orderSubmitBtn').click(); await cho(300)
+        test('[đặt hoa] chưa tick đồng ý → KHÔNG gửi, báo ngay dưới ô đồng ý', () => {
+          bang(nhatKy.filter(x => x.lenh === 'rpc').length, 0)
+          const k = T.id('orderDongY').closest('.dy-o')
+          bang([k.classList.contains('co-loi'), !!k.nextElementSibling?.classList.contains('loi-o')], [true, true])
+        })
+        T.id('orderDongY').click()
+        test('[đặt hoa] tick đồng ý → hết báo lỗi', () => bang(!!d.querySelector('#orderOverlay .loi-o'), false))
         T.id('orderSubmitBtn').click(); await cho(150)
         test('[đặt hoa] đủ thông tin → gửi 1 lần (database giả), hiện màn cảm ơn + mã đơn', () => {
           bang(nhatKy.filter(x => x.lenh === 'rpc').length, 1)
@@ -285,6 +302,38 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         })
         test('[đặt hoa] ngày giao mặc định = ngày mai', () =>
           bang(nhatKy[0].thamSo.p_delivery_date, new Date(Date.now() + 864e5).toLocaleDateString('sv-SE')))
+
+        // ── Chế độ trưng bày (21/12/2026, SQL 38): shop tắt đặt hàng trên web → không form, không ô nhập ──
+        w.closeOrderModal(); await cho(300)
+        w.eval('window.__ttCu = contactInfo; contactInfo = Object.assign({}, contactInfo, { dat_hang_web: false, zalo: "0912345678", phone: "0912345678", facebook: "https://www.facebook.com/ler.ther.blooming", instagram: "https://www.instagram.com/lerther.blooming/", threads: "https://www.threads.com/@lertherblooming" })')
+        w.eval('dangTrungBay = function () { return !!contactInfo && contactInfo.dat_hang_web === false }')
+        w.apCheDoBan()
+        const nutTB = grid.querySelector('.product-btn')
+        test('[trưng bày] nút thẻ mẫu đổi mặt: hiện biểu tượng nhắn, ẩn dấu +', () => {
+          const thay = el => w.getComputedStyle(el).display !== 'none'
+          bang([d.documentElement.classList.contains('trung-bay'), thay(nutTB.querySelector('svg.khi-tb')), thay(nutTB.querySelector('svg.khi-ban'))], [true, true, false])
+        })
+        nutTB.click(); await cho(200)
+        test('[trưng bày] bấm nút → bảng nhắn shop, KHÔNG có ô nhập nào', () => {
+          bang(T.id('orderOverlay').classList.contains('open'), true)
+          bang([!!T.id('orderForm'), T.id('orderModalBody').querySelectorAll('input, textarea, select').length], [false, 0])
+        })
+        test('[trưng bày] đủ 5 kênh: Zalo, Messenger + Instagram (mở thẳng tin nhắn), Threads, Gọi', () => {
+          const a = [...T.id('orderModalBody').querySelectorAll('.kd-nut')].map(x => x.getAttribute('href'))
+          bang(a, ['https://zalo.me/0912345678', 'https://m.me/ler.ther.blooming', 'https://ig.me/m/lerther.blooming', 'https://www.threads.com/@lertherblooming', 'tel:0912345678'])
+        })
+        test('[trưng bày] bảng không tràn ngang, nút đều có tên', () => {
+          const m = d.querySelector('.order-modal'), t = m.scrollWidth - m.clientWidth
+          if (t > 1) throw new Error('tràn ' + t + 'px')
+          bang(nutThieuTen(m), [])
+        })
+        // Bấm 2 lần (lúc contact chưa về) / database từ chối đơn lúc form đang mở → mở bảng khi lớp phủ ĐANG mở:
+        // không được khoá cuộn thêm, không thì đóng xong trang kẹt (lỗi bắt được khi rà soát 21/12/2026)
+        w.openOrderModal(1, 'Mẫu 1'); await cho(100)
+        w.closeOrderModal(); await cho(300)
+        test('[trưng bày] mở bảng 2 lần rồi đóng → trang cuộn lại được (không kẹt)', () => bang(d.body.style.position, ''))
+        w.eval('contactInfo = window.__ttCu'); w.apCheDoBan()
+        test('[trưng bày] tắt chế độ → nút thẻ mẫu trở lại dấu +', () => bang(d.documentElement.classList.contains('trung-bay'), false))
       }
       if (ten === 'index' && rong === 1280) {
         // Bộ sưu tập: MỘT hàng ngang, nhiều bộ thì tự trôi chậm (bstTuTruot, 05/10/2026 — trước là lưới,

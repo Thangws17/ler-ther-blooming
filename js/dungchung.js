@@ -638,7 +638,7 @@ else document.addEventListener('DOMContentLoaded', theoDoiNutCho)
 // Ô `required` để trống khi bấm Lưu: trình duyệt bắn 'invalid' → tự báo kiểu này (cuối mục), KHÔNG cần sửa từng form.
 function khungCuaO(el) {
   if (el.type === 'hidden') return document.getElementById(el.id + 'Btn') || el.parentElement || el
-  return el.closest('.fx-in, .omx-in, .fx-amt') || el
+  return el.closest('.fx-in, .omx-in, .fx-amt, .dy-o') || el   // .dy-o: ô tick đồng ý điều khoản (form đặt hoa web)
 }
 let _loiODau = 0   // 1 lần bấm Lưu có thể báo nhiều ô — chỉ ô ĐẦU được cuộn tới + đặt con trỏ
 function baoLoiO(el, loi, { focus = true, cuon = true } = {}) {

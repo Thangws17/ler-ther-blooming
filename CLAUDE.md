@@ -12,7 +12,7 @@ Tài liệu (11/10/2026 sắp xếp lại):
   shop đã chốt ở `06-quyet-dinh-da-chot.md` (đọc trước khi đề xuất đổi hướng).
 - [huong-dan/ky-thuat/](huong-dan/ky-thuat/) — chi tiết kỹ thuật + **mọi bẫy đã gặp** (tách từ file này). Danh sách
   tiêu đề ở mục "Bẫy đã biết" bên dưới: sửa phần nào thì ĐỌC file chủ đề đó trước.
-- [supabase/README.md](supabase/README.md) — 35 file SQL: làm gì, loại nào, đã chạy chưa.
+- [supabase/README.md](supabase/README.md) — 38 file SQL: làm gì, loại nào, đã chạy chưa.
 
 ## Lệnh thường dùng
 
@@ -125,6 +125,8 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Ảnh trượt trang chi tiết = khung cuộn ngang bắt dính (07/11/2026)
 - Trang chủ "chào khách" lần đầu (07/11/2026)
 - Dải thông báo đầu trang nhớ trong máy (07/11/2026, `lt_banner`)
+- Chế độ trưng bày — tắt đặt hàng trên web (21/12/2026, SQL 38, `html.trung-bay` + `.khi-ban`/`.khi-tb`)
+- Ô đồng ý điều khoản dữ liệu trong form đặt hoa ↔ mục `#du-lieu` trang Chính sách (21/12/2026)
 
 **[Admin — khung màn hình, iPhone, ô nhập, form](huong-dan/ky-thuat/admin-khung-man-hinh.md)**
 - Admin có CSP bằng thẻ `<meta>`

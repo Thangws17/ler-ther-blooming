@@ -227,8 +227,21 @@ let traCoCuaShop = () => {}
   test('Admin bỏ cột chưa có khi lưu (chưa chạy SQL 20 vẫn lưu được Liên hệ)', () => {
     if (!/_contactCot\.has\(k\)\) delete data\[k\]/.test(srcAdmin)) throw new Error('saveContact chưa lọc cột')
   })
-  test('Trang Chính sách có mục giải thích đo lường ẩn danh', () => {
-    if (!srcCs.includes('Google Analytics') || !srcCs.includes('ẩn danh')) throw new Error('thiếu mục quyền riêng tư')
+  test('Trang Chính sách có mục giải thích đo lường ẩn danh + mục Bảo vệ dữ liệu cá nhân', () => {
+    if (!srcCs.includes('ẩn danh') || !srcCs.includes('id="du-lieu"')) throw new Error('thiếu mục quyền riêng tư')
+  })
+  // 21/12/2026 shop chốt: trang Chính sách KHÔNG nhắc tên công cụ / thương hiệu (chỉ ghi chung "đếm lượt xem ẩn danh")
+  test('Trang Chính sách không nhắc tên công cụ (Google Analytics, Clarity, Supabase, Brevo)', () => {
+    const chu = srcCs.replace(/<!--[\s\S]*?-->/g, '').replace(/<meta[^>]*>/g, '')
+    const lo = ['Google Analytics', 'Clarity', 'Supabase', 'Brevo'].filter(t => chu.includes(t))
+    if (lo.length) throw new Error('còn nhắc: ' + lo.join(', '))
+  })
+  // Chế độ trưng bày (SQL 38): tắt Clarity (ghi lại thao tác khách), chỉ còn đếm lượt xem ẩn danh. Đặt CUỐI vì phải gỡ cờ đã bật.
+  test('Chế độ trưng bày → không nạp Clarity, vẫn nạp Google Analytics', () => {
+    w.eval('_doLuongBat = false; _doLuongDaQuyet = false; _doLuongScript = []')
+    bang(w.initDoLuong({ ga4_id: 'G-TEST12345', clarity_id: 'test1234ab', dat_hang_web: false }, WEB_THAT), true)
+    bang(w.eval("_doLuongScript.map(s => s.dataset.doLuong).join(',')"), 'ga4')
+    w.eval('_doLuongScript = []')
   })
 
   traCoCuaShop()

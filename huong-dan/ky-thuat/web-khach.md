@@ -136,3 +136,17 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   → đẩy cả trang xuống 73px (xô bố cục ở mọi trang khi shop bật thông báo). `primeBanner()` lúc mở trang hiện ngay chữ đã
   nhớ, `loadBanner()` tải xong thì sửa cho đúng (đổi chữ / shop tắt → ẩn + quên). Lần ĐẦU vào web vẫn xô ở các trang
   khác trang chủ (trang chủ đã có contact sớm). Khách bấm ✕ → `banner_dismissed` (sessionStorage) thắng mọi thứ.
+- **Chế độ trưng bày (21/12/2026, SQL 38, `contact.dat_hang_web`)**: shop tắt đặt hàng trên web ở admin → Liên hệ.
+  `dangTrungBay()` / `apCheDoBan()` (main.js) gắn `html.trung-bay`; chữ / nút có HAI bộ mặt `.khi-ban` / `.khi-tb` (CSS phần 13
+  ẩn bộ không dùng) → thẻ mẫu vẽ trước khi contact về vẫn tự đổi, KHÔNG phải vẽ lại. `<head>` 7 trang đọc `lt_tb` (localStorage)
+  để khỏi nháy chữ lần xem sau. `openOrderModal()` là CỬA DUY NHẤT: trưng bày → `moBangNhan()` (bảng 5 kênh `kenhNhanShop()`: Zalo cả hàng +
+  Messenger (m.me) / Instagram (ig.me/m) / Threads / Gọi kèm số, 2 cột; kênh shop chưa điền thì ẩn; chép tên mẫu) — mọi nơi gọi form (thẻ, chi tiết, ảnh Khoảnh khắc) tự theo, đừng chặn riêng từng nơi.
+  Khách bấm lúc contact chưa về → `openOrderModal` CHỜ `_contactReady` rồi mới quyết. Database cũng chặn (trigger, lỗi
+  `TAM_NGUNG_DAT_HANG` → `submitOrder` chuyển sang bảng nhắn). Trưng bày thì `initDoLuong` không nạp Clarity.
+  `lockBodyScroll()` ĐẾM số lần khoá: mở bảng / form khi lớp phủ ĐANG mở (bấm 2 lần, database vừa từ chối) thì KHÔNG khoá thêm
+  — không thì đóng 1 lần trang vẫn kẹt (lỗi bắt được 21/12, có bài test). Nút thẻ mẫu khi trưng bày ghi "Liên hệ".
+  Test form đặt hoa phải gán `w.dangTrungBay = () => false` (web thật có thể đang trưng bày). Xem thử: `test/xem-web.html?…&tb=1`,
+  `test/xem-admin.html?v=lien&phan=0&tb=1`.
+- **Ô đồng ý điều khoản dữ liệu trong form đặt hoa (21/12/2026, Luật BVDLCN 2025)**: `#orderDongY` KHÔNG tick sẵn; chưa tick thì
+  `submitOrder` báo tại ô (`khungCuaO` nhận `.dy-o`). Tóm tắt 5 ý trong form ↔ mục `#du-lieu` ở `chinh-sach.html` — sửa 1 bên thì
+  sửa cả bên kia. Shop chốt: chính sách KHÔNG nêu tên công cụ (test-do-luong kiểm), không ghi mốc lưu cố định.

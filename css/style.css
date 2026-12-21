@@ -667,6 +667,14 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 }
 
 
+/* Chế độ trưng bày (SQL 38): nút thẻ mẫu thành nút nhắn màu Zalo, bấm ra bảng nhắn shop */
+html.trung-bay .product-btn { border-color: #0068FF; color: #0068FF; }
+@media (hover: hover) and (pointer: fine) {
+  html.trung-bay .product-btn:hover { background: #0068FF; color: #fff; }
+  html.trung-bay .product-btn:hover .ic { scale: 1.15; rotate: -8deg; }   /* bong bóng tin nhắn "nảy" nhẹ */
+}
+html.trung-bay .product-btn .ic { transition: scale .28s var(--ease-out), rotate .28s var(--ease-out); }
+
 /* ══ 8 · Trang chi tiết mẫu: ảnh trượt, giá, cam kết, mô tả kiểu tạp chí, mẫu liên quan ════ */
 .detail-wrap {
   display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:start;
@@ -749,6 +757,25 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 /* shop xoá hết thông tin chung + mẫu không có dòng riêng */
 .detail-cam .ic { color: var(--green); width: 19px; height: 19px; }
 .detail-actions .btn-primary { flex: 1; }
+html.trung-bay .detail-actions .btn-primary { background: #0068FF; }
+@media (hover: hover) and (pointer: fine) { html.trung-bay .detail-actions .btn-primary:hover { background: #0052CC; } }
+.detail-actions .khi-tb { display: inline-flex; align-items: center; gap: 8px; }
+/* Trưng bày: máy tính hiện thẳng 3 kênh thay cho nút mở bảng; điện thoại ngược lại (nút ghim đáy → bảng) */
+.detail-kenh { margin-top: 8px; }
+.detail-kenh-t { font-size: .86rem; color: var(--text-mid); margin-bottom: 8px; }
+.detail-kenh-hang { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-kenh-hang .kd-nut.kd-zalo, .detail-kenh-hang .kd-nut.kd-goi { flex-basis: 100%; }   /* như bảng: Zalo + Gọi cả hàng, 3 mạng xã hội 1 hàng */
+.detail-kenh-hang .kd-nut { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0 12px; }
+.detail-kenh-t, .detail-kenh-hang .kd-nut { animation: kdVao .45s var(--ease-out) both; }
+.detail-kenh-hang .kd-nut:nth-child(1) { animation-delay: .06s; }
+.detail-kenh-hang .kd-nut:nth-child(2) { animation-delay: .12s; }
+.detail-kenh-hang .kd-nut:nth-child(3) { animation-delay: .16s; }
+.detail-kenh-hang .kd-nut:nth-child(4) { animation-delay: .19s; }
+.detail-kenh-hang .kd-nut:nth-child(5) { animation-delay: .22s; }
+@media (min-width: 641px) { html.trung-bay .detail-actions { display: none; } }
+/* Trang chi tiết đã có nút Zalo to → bỏ nút Zalo nổi góc phải (máy tính nó đè lên hàng kênh) */
+html.trung-bay #detailSection ~ .zalo-float { display: none; }
+@media (max-width: 640px) { .detail-kenh { display: none !important; } }
 @media (max-width: 640px) {
   #relatedGrid .product-card { scroll-snap-align: start; flex: 0 0 46%; }
   /* Chi tiết: nút "Đặt mẫu này" + Zalo ghim đáy */
@@ -1025,6 +1052,19 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 }
 
 
+.faq-answer a { color: var(--green); font-weight: 700; }
+/* Mục "Bảo vệ dữ liệu cá nhân" (21/12/2026, Luật 91/2025) — 1 thẻ chữ dài, đọc như văn bản */
+.dl-wrap { max-width: 720px; margin: 0 auto; }
+.dl-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 26px 22px; scroll-margin-top: 90px; }
+.dl-card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
+.dl-card h2 .ic { width: 26px; height: 26px; color: var(--green); flex-shrink: 0; }
+.dl-sub { color: var(--text-light); font-size: .82rem; margin-top: 4px; }
+.dl-trang { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--green-pale); color: var(--heading); font-size: .88rem; font-weight: 600; }
+.dl-card h3 { font-size: 1rem; margin: 18px 0 4px; color: var(--heading); }
+.dl-card p, .dl-card li { font-size: .9rem; color: var(--text-mid); line-height: 1.7; }
+.dl-card ul { list-style: disc; padding-left: 20px; }
+@media (max-width: 640px) { .dl-card { padding: 20px 18px 18px; } }
+
 /* ══ 12 · Form đặt hoa (mọi trang) + màn "Đã nhận đơn" ══════════════════════════ */
 .order-overlay {
   position:fixed; inset:0; background:rgba(26,46,26,.55);
@@ -1245,6 +1285,70 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 @keyframes tamXuong { to { transform: translateY(100%); } }
 
 
+/* Ô đồng ý điều khoản dữ liệu (21/12/2026): khung chạm cả hàng, ô tick tự vẽ (ô gốc ẩn nhưng vẫn nhận phím Tab / Space) */
+.dy { margin-top: 14px; }
+.dy-o { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; cursor: pointer; font-size: .86rem; line-height: 1.55; color: var(--text); transition: border-color .2s ease; }
+.dy-o input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.dy-hop { flex: 0 0 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 1.5px solid var(--text-light); background: #fff;
+  display: grid; place-items: center; transition: background-color .15s ease, border-color .15s ease; }
+.dy-hop .ic { width: 14px; height: 14px; color: #fff; opacity: 0; scale: .4; transition: opacity .15s ease, scale .3s cubic-bezier(.34, 1.56, .64, 1); }
+.dy-o input:checked + .dy-hop { background: var(--green); border-color: var(--green); }
+.dy-o input:checked + .dy-hop .ic { opacity: 1; scale: 1; }   /* dấu tích bật ra, hơi nảy */
+.dy-o input:focus-visible + .dy-hop { outline: 2px solid var(--green); outline-offset: 2px; }
+.dy-link { border: 0; background: none; padding: 0; color: var(--green); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.dy-than { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #F6F2E9; font-size: .82rem; line-height: 1.6; color: var(--text-mid); }
+.dy-than ul { list-style: disc; padding-left: 18px; }
+.dy-than li { margin: 3px 0; }
+.dy-than:not([hidden]) { animation: kdVao .32s var(--ease-out); }
+.dy-than a { color: var(--green); font-weight: 700; }
+
+/* Bảng "Đặt mẫu này qua tin nhắn" — chế độ trưng bày thay cho form (21/12/2026). Dùng chung khung .order-modal */
+.kd-sheet { padding: 22px 22px 20px; }
+.kd-sheet h3 { font-size: 1.15rem; margin: 18px 0 4px; }
+.kd-sheet p { color: var(--text-mid); font-size: .9rem; line-height: 1.6; }
+/* 3 tầng (soát 320px → 430px, không chữ nào bị cắt): Zalo (kênh chính) cả hàng · Messenger / Instagram / Threads thành
+   3 ô nhỏ biểu tượng trên, chữ dưới · Gọi + SỐ ĐIỆN THOẠI cả hàng (đọc rõ số). Thiếu kênh nào thì các ô còn lại tự giãn. */
+.kd-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.kd-list > .kd-nut { flex: 1 1 0; min-width: 0; }
+.kd-list > .kd-zalo, .kd-list > .kd-goi { flex-basis: 100%; }
+.kd-list > .kd-fb, .kd-list > .kd-ig, .kd-list > .kd-th { flex-direction: column; gap: 3px; height: 64px; padding: 0 6px; font-size: .8rem; }
+.kd-nut > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+@media (max-width: 360px) {
+  .kd-sheet { padding: 20px 16px 18px; }
+  .kd-list > .kd-fb, .kd-list > .kd-ig, .kd-list > .kd-th { padding: 0 2px; font-size: .74rem; }
+}
+.kd-nut { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: #fff; color: var(--text); font: 600 .92rem 'Be Vietnam Pro', sans-serif; transition: var(--t); }
+.kd-nut:active { scale: .97; }
+.kd-ic { display: inline-flex; }
+.kd-ic img, .kd-ic svg { width: 22px; height: 22px; border-radius: 5px; }
+.kd-zalo { background: #0068FF; border-color: #0068FF; color: #fff; }
+.kd-fb .kd-ic svg { color: #0866FF; }
+.kd-ig .kd-ic svg { color: #E1306C; }
+.kd-th .kd-ic svg { color: #101010; }
+.kd-goi .kd-ic .ic { color: var(--green); }
+@media (hover: hover) and (pointer: fine) {
+  .kd-zalo:hover { background: #0052CC; border-color: #0052CC; }
+  .kd-fb:hover, .kd-ig:hover, .kd-th:hover, .kd-goi:hover { background: var(--green-pale); }
+}
+.kd-note { margin-top: 12px; font-size: .76rem; color: var(--text-light); text-align: center; }
+.kd-note a { color: var(--green); font-weight: 700; }
+/* Mở bảng: ảnh mẫu → tiêu đề → lời dặn → từng nút kênh → dòng cuối hiện lần lượt (cách nhau ~0,05 giây), trồi 8px.
+   Dùng "translate" riêng (không đụng transform — luật chuyển động dung-chung.md). Khung bảng vẫn trượt/trồi như form cũ. */
+@keyframes kdVao { from { opacity: 0; translate: 0 8px; } }
+.kd-sheet > *, .kd-list > * { animation: kdVao .42s var(--ease-out) both; }
+.kd-sheet > .omx-sp { animation-delay: .05s; }
+.kd-sheet > h3 { animation-delay: .1s; }
+.kd-sheet > p { animation-delay: .14s; }
+.kd-sheet > .kd-list { animation: none; }
+.kd-list > :nth-child(1) { animation-delay: .18s; }
+.kd-list > :nth-child(2) { animation-delay: .23s; }
+.kd-list > :nth-child(3) { animation-delay: .26s; }
+.kd-list > :nth-child(4) { animation-delay: .29s; }
+.kd-list > :nth-child(5) { animation-delay: .32s; }
+.kd-sheet > .kd-note { animation-delay: .38s; }
+
 /* ══ 13 · Áp cho NHIỀU phần cùng lúc ════════════════════════════════════════════
    Hiện dần khi cuộn (.reveal), ảnh hiện dần, thẻ nổi, chạm trên điện thoại… Cố ý đặt CUỐI: cùng độ ưu tiên thì luật sau thắng. */
 /* Nhanh + ngắn hơn (07/11/2026, skill Emil): trước 0,7 giây trồi 36px — khách thấy ở mọi trang, mỗi lần cuộn → web có cảm giác nặng */
@@ -1255,6 +1359,8 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
   transition-delay: var(--reveal-delay, 0s);
 }
 .reveal.in-view { opacity: 1; transform: translateY(0); }
+/* Chữ / nút 2 bộ mặt: khi-ban = web đang nhận đơn · khi-tb = chế độ trưng bày (class trung-bay trên <html>, main.js apCheDoBan) */
+html:not(.trung-bay) .khi-tb, html.trung-bay .khi-ban { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
@@ -1308,4 +1414,6 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
   .anh-mo .product-img img, .anh-mo .bst-card img, .anh-mo .gallery-item img { filter: none; scale: 1; }
   .order-success .o-icon .ic { clip-path: none; }
   .canh-hoa-roi { display: none; }
+  .kd-sheet > *, .kd-list > *, .detail-kenh-t, .detail-kenh-hang .kd-nut, .dy-than { animation: none !important; }
+  .dy-hop .ic, html.trung-bay .product-btn .ic { scale: 1; rotate: none; transition: none; }
 }
