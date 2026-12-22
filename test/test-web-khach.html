@@ -332,8 +332,11 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         w.openOrderModal(1, 'Mẫu 1'); await cho(100)
         w.closeOrderModal(); await cho(300)
         test('[trưng bày] mở bảng 2 lần rồi đóng → trang cuộn lại được (không kẹt)', () => bang(d.body.style.position, ''))
-        w.eval('contactInfo = window.__ttCu'); w.apCheDoBan()
+        // Mở lại đặt hàng bằng contact giả (dat_hang_web: true) — KHÔNG trả về contact thật: shop đang bật trưng bày trên web
+        // thật (22/12/2026) thì contact thật vẫn là trưng bày → bài kiểm hỏng oan
+        w.eval('contactInfo = Object.assign({}, window.__ttCu, { dat_hang_web: true })'); w.apCheDoBan()
         test('[trưng bày] tắt chế độ → nút thẻ mẫu trở lại dấu +', () => bang(d.documentElement.classList.contains('trung-bay'), false))
+        w.eval('contactInfo = window.__ttCu'); w.apCheDoBan()   // trả lại đúng trạng thái thật cho các bài sau
       }
       if (ten === 'index' && rong === 1280) {
         // Bộ sưu tập: MỘT hàng ngang, nhiều bộ thì tự trôi chậm (bstTuTruot, 05/10/2026 — trước là lưới,

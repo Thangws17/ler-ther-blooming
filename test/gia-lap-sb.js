@@ -18,7 +18,9 @@ function giaLapSb(w, bang) {
       gt(c, v) { dl = dl.filter(r => (r[c] ?? '') > v); return q },
       lte(c, v) { dl = dl.filter(r => (r[c] ?? '') <= v); return q },
       lt(c, v) { dl = dl.filter(r => (r[c] ?? '') < v); return q },
-      ilike() { return q }, or() { return q }, not() { return q }, is() { return q },
+      // .is(cột, null) lọc thật (Sổ chi phí hỏi riêng đơn chưa hẹn ngày giao — 22/12/2026; bỏ qua là đơn bị đếm 2 lần)
+      is(c, v) { dl = dl.filter(r => v === null ? r[c] == null : r[c] === v); return q },
+      ilike() { return q }, or() { return q }, not() { return q },
       order() { return q }, limit(n) { dl = dl.slice(0, n); return q }, range(a, b) { q._tong = dl.length; dl = dl.slice(a, b + 1); return q },
       // Như Supabase thật: insert(...).select() trả về ĐÚNG các dòng vừa thêm (không phải cả bảng)
       insert(v) { nhatKy.push({ ten, lenh: 'insert', v }); dl = (Array.isArray(v) ? v : [v]).map((r, i) => ({ id: 90000 + i, ...r })); return q },

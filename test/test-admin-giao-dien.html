@@ -288,11 +288,23 @@ function nutCoEmoji(goc) {
       test('Không còn 3 nút Xem đơn / Sửa / Xoá dưới từng khách', () => bang(d.querySelectorAll('#customersTable .cards-mobile .act').length, 0))
       test('Nút "Thêm khách" trên đầu ẩn trên điện thoại (đã có nút ＋ nổi)', () =>
         bang(getComputedStyle(d.querySelector('#panelCustomers .panel-topbar .btn-green')).display, 'none'))
-      test('Chip lọc: Tất cả 2 · Khách quen 0 · Chưa có đơn 1', () =>
-        bang([...d.querySelectorAll('#khChips .fx-chip small')].map(x => x.textContent), ['2', '0', '1']))
-      d.querySelectorAll('#khChips .fx-chip')[2].click(); await cho(30)
-      test('Bấm "Chưa có đơn" → chỉ còn khách chưa mua', () => bang(hangKh().map(h => h.querySelector('.kh-ten').textContent), ['Trần Bảo Ngọc']))
-      d.querySelectorAll('#khChips .fx-chip')[0].click(); await cho(30)
+      // 22/12/2026: bỏ chip "Tất cả" (như Đơn hàng) — tổng số khách dời vào chữ mờ của ô tìm
+      test('Chip lọc: Khách quen 0 · Chưa có đơn 1 — không còn "Tất cả", chưa lọc thì không có nút ✕', () => {
+        bang([...d.querySelectorAll('#khChips .fx-chip small')].map(x => x.textContent), ['0', '1'])
+        bang(d.querySelectorAll('#khChips .st-bo').length, 0)
+      })
+      test('Tổng số khách nằm trong chữ mờ của ô tìm', () => bang(id('customerSearch').placeholder.includes('2 khách'), true))
+      d.querySelectorAll('#khChips .fx-chip')[1].click(); await cho(30)
+      test('Bấm "Chưa có đơn" → chỉ còn khách chưa mua, đầu hàng có nút ✕ có tên', () => {
+        bang(hangKh().map(h => h.querySelector('.kh-ten').textContent), ['Trần Bảo Ngọc'])
+        bang(!!d.querySelector('#khChips .st-bo'), true)
+        bang(nutThieuTen(id('khChips')), [])
+      })
+      d.querySelectorAll('#khChips .fx-chip')[1].click(); await cho(30)
+      test('Bấm lại chip đang chọn → bỏ lọc, hiện đủ khách', () => bang([hangKh().length, w.eval('khLoc')], [2, 'all']))
+      d.querySelectorAll('#khChips .fx-chip')[1].click(); await cho(30)
+      d.querySelector('#khChips .st-bo').click(); await cho(30)
+      test('Bấm nút ✕ → bỏ lọc, nút ✕ biến mất', () => bang([hangKh().length, d.querySelectorAll('#khChips .st-bo').length], [2, 0]))
       id('customerSearch').value = 'tuyen'; id('customerSearch').dispatchEvent(new Event('input')); await cho(30)
       test('Tìm "tuyen" (không dấu) → ra Chị Tuyền', () => bang(hangKh().map(h => h.querySelector('.kh-ten').textContent), ['Chị Tuyền']))
       id('customerSearch').value = '0900 000'; id('customerSearch').dispatchEvent(new Event('input')); await cho(30)
@@ -434,70 +446,257 @@ function nutCoEmoji(goc) {
         })
       }
 
-      // Bộ lọc Sổ chi phí (07/10/2026): chip loại + tìm chữ lọc DANH SÁCH, số tổng hợp giữ nguyên; lịch chọn khoảng ngày
-      const hangChi = () => d.querySelectorAll('#expensesTable .table-desktop tbody tr').length
+      // Bộ lọc Sổ chi phí (07/10/2026; 22/12/2026 kiểu Báo cáo — shop chọn B): chip loại + tìm chữ lọc DANH SÁCH, số tổng hợp giữ
+      // nguyên; thanh kỳ ‹ kỳ › + chip Tuần này · Tháng này · Tháng trước; lịch chọn khoảng ngày; danh sách chia theo ngày
+      const hangChi = () => d.querySelectorAll('#expensesTable .table-desktop tbody tr:not(.ex-nhom)').length
       const tongHang = hangChi()
       const chipLoai = ten => [...d.querySelectorAll('#exLoaiChips .st-chip')].find(c => c.textContent.trim().startsWith(ten))
-      test('Có chip loại: Tất cả + mỗi loại có khoản chi (kèm số khoản)', () => {
-        bang(!!chipLoai('Tất cả'), true)
-        bang(!!chipLoai('Hoa'), true); bang(!!chipLoai('Phụ kiện'), true)
+      const chipKyChi = ten => [...d.querySelectorAll('#exKyChips .chip-thismonth')].find(c => c.textContent.trim() === ten)
+      const muiTenChi = i => d.querySelectorAll('#panelExpenses .month-nav .month-arrow')[i]
+      const dongLai = () => d.querySelector('#expenseSummary .ex-lai').textContent
+      test('Thanh kỳ giống Báo cáo: chip Tuần này · Tháng này · Tháng trước, mở ra ở tháng này → chip "Tháng này" sáng', () => {
+        bang([...d.querySelectorAll('#exKyChips .chip-thismonth')].map(c => c.textContent.trim()), ['Tuần này', 'Tháng này', 'Tháng trước'])
+        bang(d.querySelector('#exKyChips .active')?.textContent, 'Tháng này')
       })
+      test('Không còn nút "Xóa lọc" + nút "Tháng này" riêng (bấm chip "Tháng này" là về như lúc mở)', () =>
+        bang([!!d.querySelector('#panelExpenses .btn-clear'), id('expenseThisMonthBtn')], [false, null]))
+      test('Chip loại: mỗi loại có khoản chi (kèm số khoản), KHÔNG còn chip "Tất cả", chưa lọc thì không có nút ✕', () => {
+        bang(!!chipLoai('Tất cả'), false)
+        bang(!!chipLoai('Hoa'), true); bang(!!chipLoai('Phụ kiện'), true)
+        bang(d.querySelectorAll('#exLoaiChips .st-bo').length, 0)
+      })
+      test('Danh sách chia theo ngày: đầu mỗi ngày 1 dòng ghi số khoản + tổng ngày; dòng đếm "3 khoản chi"', () => {
+        const soNgay = new Set(A.dl.expenses.map(e => e.expense_date)).size
+        bang(d.querySelectorAll('#expensesTable .table-desktop tr.ex-nhom').length, soNgay)
+        bang(d.querySelectorAll('#expensesTable .cards-mobile .ex-nhom-dt').length, soNgay)
+        bang(d.querySelector('.ex-ket-loc').textContent.trim(), '3 khoản chi')
+      })
+      test('Khoản không có ảnh hoá đơn → ô đầu dòng là biểu tượng loại tô màu theo loại', () =>
+        bang([...d.querySelectorAll('#expensesTable .cards-mobile .ex-ic')].map(x => x.className), ['ex-ic cp-hoa', 'ex-ic cp-pk', 'ex-ic cp-vc']))
+      test('Danh sách điện thoại không còn nút Sửa / Xoá dưới từng khoản (bấm dòng = sửa)', () =>
+        bang(d.querySelectorAll('#expensesTable .cards-mobile .act').length, 0))
       chipLoai('Phụ kiện').click(); await cho(30)
-      test('Bấm chip "Phụ kiện" → chỉ còn khoản Phụ kiện, có dòng "N khoản · tiền"', () => {
+      test('Bấm chip "Phụ kiện" → chỉ còn khoản Phụ kiện, dòng "1 khoản · 60.000đ", đầu hàng có nút ✕ có tên', () => {
         bang(hangChi(), 1)
         bang(d.querySelector('.ex-ket-loc strong').textContent.replace(/\s/g, ''), '60.000đ')
+        bang(!!d.querySelector('#exLoaiChips .st-bo'), true)
+        bang(nutThieuTen(id('exLoaiChips')), [])
       })
       test('Lọc loại KHÔNG đổi tổng chi phí phía trên (vẫn 400.000đ)', () =>
         bang(d.querySelector('.ex-tong').textContent.replace(/\s/g, ''), '400.000đ'))
       chipLoai('Phụ kiện').click(); await cho(30)
       test('Bấm lại chip đang chọn → bỏ lọc, hiện đủ', () => bang(hangChi(), tongHang))
+      chipLoai('Hoa').click(); await cho(30)
+      d.querySelector('#exLoaiChips .st-bo').click(); await cho(30)
+      test('Bấm nút ✕ → bỏ lọc loại, hiện đủ, nút ✕ biến mất', () =>
+        bang([hangChi(), d.querySelectorAll('#exLoaiChips .st-bo').length], [tongHang, 0]))
       const oTim = id('exSearch')
       oTim.value = 'hong do'; oTim.dispatchEvent(new w.Event('input')); await cho(30)
       test('Tìm "hong do" (không dấu) → ra "Hồng đỏ"', () => {
         bang(hangChi(), 1)
-        bang(d.querySelector('#expensesTable tbody td:nth-child(4)').textContent, 'Hồng đỏ')
+        bang(d.querySelector('#expensesTable tbody tr:not(.ex-nhom) td.ex-mh').textContent, 'Hồng đỏ')
       })
-      test('Có nút "Xóa lọc" trên thanh lọc Sổ chi phí', () => bang(!!d.querySelector('#panelExpenses .filter-bar > .btn-clear'), true))
-      chipLoai('Hoa').click(); await cho(30)
-      d.querySelector('#panelExpenses .filter-bar > .btn-clear').click(); await cho(300)
-      test('Nút "Xóa lọc" → xoá ô tìm + bỏ chọn loại + hiện đủ', () => {
-        bang(oTim.value, ''); bang(hangChi(), tongHang)
-        bang(chipLoai('Tất cả').classList.contains('on'), true)
-      })
-      test('Không còn nút "Chọn ngày" riêng — chính ô tháng mở lịch', () => bang(id('exLocNgayBtn'), null))
+      oTim.focus(); await cho(20)
+      test('Bấm vào ô tìm → kính lúp vẫn còn (luật :focus từng xoá mất ảnh kính lúp ở mọi tab)', () =>
+        bang(getComputedStyle(oTim).backgroundImage.includes('url('), true))
+      oTim.blur()
+      oTim.value = ''; oTim.dispatchEvent(new w.Event('input')); await cho(30)
+      test('Không còn nút "Chọn ngày" riêng — chính ô kỳ mở lịch', () => bang(id('exLocNgayBtn'), null))
 
       // Lịch chọn ngày — bấm thật
       id('expenseMonthDisplay').click(); await cho(30)
       const popChi = id('exLocNgayPop')
-      test('Bấm ô tháng → lịch Sổ chi phí mở', () => bang(popChi.style.display, 'block'))
+      test('Bấm ô kỳ → lịch Sổ chi phí mở', () => bang(popChi.style.display, 'block'))
       const oNgayChi = so => [...popChi.querySelectorAll('.cal-day:not(.cal-empty)')].find(c => c.firstChild.textContent.trim() === String(so))
       oNgayChi(3).click(); await cho(300)
       test('Bấm 1 ngày → xem ngay ngày đó, lịch vẫn mở', () => {
         bang(popChi.style.display, 'block'); bang(id('exTu').value.slice(8), '03'); bang(id('exDen').value, '')
       })
       oNgayChi(9).click(); await cho(800)
-      test('Bấm thêm ngày nữa → lọc 03 → 09, nhãn kỳ đổi, ô số liệu ghi "trong kỳ"', () => {
+      test('Bấm thêm ngày nữa → lọc 03 → 09, nhãn kỳ đổi, dòng lãi ghi đúng tên kỳ', () => {
         bang(id('exTu').value.slice(8), '03'); bang(id('exDen').value.slice(8), '09')
         if (!/03\/\d\d – 09\/\d\d/.test(id('expenseMonthDisplay').textContent)) throw new Error('nhãn: ' + id('expenseMonthDisplay').textContent)
-        if (!/(Lãi gộp|Lỗ) trong kỳ/.test(d.querySelector('#expenseSummary .ex-lai').textContent)) throw new Error('dòng lãi chưa ghi "trong kỳ"')
-        bang(id('expenseMonthDisplay').classList.contains('dang-loc'), true)
-        bang(id('expenseThisMonthBtn').classList.contains('active'), false)
+        // 03 → 09 rơi đúng thứ Hai → Chủ nhật thì là 1 tuần ("tuần …"), không thì "trong kỳ"
+        if (!/(Lãi gộp|Lỗ) (trong kỳ|tuần)/.test(dongLai())) throw new Error('dòng lãi: ' + dongLai())
+        const laTuanNay = w.tuanCua(A.ngay(0))[0] === id('exTu').value
+        bang(d.querySelectorAll('#exKyChips .active').length, laTuanNay ? 1 : 0)
         bang(popChi.style.display, 'none')
       })
       test('Mọi khoản chi hiện ra đều nằm trong khoảng đã chọn', () => {
         for (const e of w.eval('expenses')) if (e.expense_date < id('exTu').value || e.expense_date > id('exDen').value) throw new Error(e.expense_date)
       })
-      id('expenseThisMonthBtn').click(); await cho(300)
-      test('Bấm "Tháng này" → về xem cả tháng, bỏ khoảng ngày', () => {
+      chipKyChi('Tháng này').click(); await cho(300)
+      test('Bấm chip "Tháng này" → về xem cả tháng, bỏ khoảng ngày', () => {
         bang(id('exTu').value, ''); bang(id('exDen').value, '')
+        bang(d.querySelector('#exKyChips .active')?.textContent, 'Tháng này')
         bang(d.querySelector('.ex-tong').textContent.replace(/\s/g, ''), '400.000đ')
+      })
+      // Tuần này = thứ Hai → Chủ nhật; đang xem tuần thì ‹ › đi từng tuần; dòng lãi ghi "tuần này" / "tuần trước"
+      chipKyChi('Tuần này').click(); await cho(300)
+      {
+        const [t2, cn] = w.tuanCua(A.ngay(0))
+        test('Chip "Tuần này" → thứ Hai → Chủ nhật tuần hiện tại, nhãn "Tuần dd/mm – dd/mm", dòng lãi ghi "tuần này"', () => {
+          bang([id('exTu').value, id('exDen').value, new Date(t2 + 'T00:00:00').getDay()], [t2, cn, 1])
+          bang(id('expenseMonthDisplay').textContent.trim(), 'Tuần ' + w.nhanTuan(t2, cn))
+          if (!/(Lãi gộp|Lỗ) tuần này/.test(dongLai())) throw new Error('dòng lãi: ' + dongLai())
+          bang(d.querySelector('#exKyChips .active')?.textContent, 'Tuần này')
+        })
+        muiTenChi(0).click(); await cho(300)
+        test('Đang xem tuần, bấm ‹ → lùi đúng 1 tuần, dòng lãi ghi "tuần trước"', () => {
+          bang([id('exTu').value, id('exDen').value], [w.bcCongNgay(t2, -7), w.bcCongNgay(cn, -7)])
+          if (!/(Lãi gộp|Lỗ) tuần trước/.test(dongLai())) throw new Error('dòng lãi: ' + dongLai())
+        })
+      }
+      // Lỗi cũ: lùi sang tháng khác mà dòng lãi vẫn ghi "tháng này"
+      chipKyChi('Tháng này').click(); await cho(300)
+      muiTenChi(0).click(); await cho(300)
+      test('Lùi về tháng trước → dòng lãi ghi "tháng trước", chip "Tháng trước" sáng', () => {
+        if (!/(Lãi gộp|Lỗ) tháng trước/.test(dongLai())) throw new Error('dòng lãi: ' + dongLai())
+        bang(d.querySelector('#exKyChips .active')?.textContent, 'Tháng trước')
+      })
+      muiTenChi(0).click(); await cho(300)
+      test('Lùi thêm 1 tháng → "tháng M/YYYY"; kỳ trống chỉ báo 1 lần (kèm link "Thêm chi phí"), danh sách để trống', () => {
+        const th = w.bcThang(A.ngay(0).slice(0, 7), -2)
+        if (!dongLai().includes(`tháng ${Number(th.slice(5))}/${th.slice(0, 4)}`)) throw new Error('dòng lãi: ' + dongLai())
+        bang(id('expensesTable').textContent.trim(), '')
+        bang(!!d.querySelector('#expenseSummary .db-empty a'), true)
+      })
+      // Bấm ‹ liên tục: chỉ vẽ kết quả của lần bấm cuối
+      chipKyChi('Tháng này').click()
+      for (let i = 0; i < 4; i++) muiTenChi(0).click()
+      await cho(400)
+      test('Bấm ‹ 4 lần liền → nhãn + số liệu đúng kỳ của lần bấm cuối (lùi 4 tháng)', () => {
+        const th = w.bcThang(A.ngay(0).slice(0, 7), -4)
+        bang(id('expenseMonth').value, th)
+        bang(id('expenseMonthDisplay').textContent.trim(), `Tháng ${Number(th.slice(5))}/${th.slice(0, 4)}`)
+        for (const e of w.eval('expenses')) if (e.expense_date.slice(0, 7) !== th) throw new Error(e.expense_date)
       })
       w.exSetRange('2000-01-01', '2000-01-31'); w.loadExpenses(); await cho(300)
       test('Chọn khoảng đúng trọn 1 tháng → coi như xem tháng đó (‹ › chạy tiếp)', () => {
         bang(id('exTu').value, ''); bang(id('expenseMonth').value, '2000-01')
         bang(id('expenseMonthDisplay').textContent, 'Tháng 1/2000')
       })
-      w.expenseSetThisMonth(); await cho(300)
+      w.exChonKy(1); await cho(300)
+      // Doanh thu dòng lãi chỉ hỏi đơn TRONG KỲ (22/12/2026) — đơn chưa hẹn ngày giao tính theo ngày tạo, không đếm 2 lần
+      {
+        const RS1 = w.eval('REVENUE_STATUSES'), th = A.ngay(0).slice(0, 7)
+        const don = A.dl.orders.find(o => o.id === 145), ngayCu = don.delivery_date
+        don.delivery_date = null
+        w.loadExpenses(); await cho(300)
+        const dt1 = A.dl.orders.filter(o => RS1.includes(o.status) && (o.delivery_date || o.created_at.slice(0, 10)).slice(0, 7) === th)
+          .reduce((s, o) => s + o.total, 0)
+        test('Dòng lãi: đơn đã giao chưa hẹn ngày giao tính theo ngày tạo — đúng 1 lần', () =>
+          bang(d.querySelector('#expenseSummary .ex-lai b').textContent.replace(/\D/g, ''), String(Math.abs(dt1 - 400000))))
+        don.delivery_date = ngayCu
+        w.loadExpenses(); await cho(300)
+      }
+      // Bấm 1 dòng = mở form sửa; nút Xoá nằm ở chân form
+      d.querySelector('#expensesTable .cards-mobile .ex-hang').click(); await cho(100)
+      test('Bấm 1 dòng → mở form "Sửa chi phí", chân form có nút Xoá', () => {
+        bang(id('expenseModal').style.display, 'flex')
+        bang(id('expenseModalTitle').textContent, 'Sửa chi phí')
+        bang(id('exXoaNut').style.display, '')
+      })
+      {
+        const askGoc = w.askConfirm, dau = A.nhatKy.length
+        w.askConfirm = async () => true
+        id('exXoaNut').click(); await cho(200)
+        w.askConfirm = askGoc
+        test('Bấm Xoá trong form → xoá khoản đó + đóng form', () => {
+          bang(A.nhatKy.slice(dau).some(x => x.ten === 'expenses' && x.lenh === 'delete'), true)
+          bang(id('expenseModal').style.display, 'none')
+        })
+      }
+      w.openExpenseModal(); await cho(50)
+      test('Thêm chi phí mới → không có nút Xoá', () => bang(id('exXoaNut').style.display, 'none'))
+      // Lưu vào ngày ngoài kỳ đang xem → lưu xong không thấy trong danh sách → thông báo nói rõ đã ghi vào ngày nào
+      w.closeExpenseModal(); w.exChonKy(0); await cho(300)
+      w.openExpenseModal(); await cho(50)
+      {
+        const ngayCu = w.bcCongNgay(w.tuanCua(A.ngay(0))[0], -3)
+        id('exDate').value = ngayCu; w.fdSync('exDate')
+        w.eval('moneySet')('exAmount', 5000)
+        await w.saveExpense({ preventDefault() {} }); await cho(200)
+        test('Lưu vào ngày ngoài tuần đang xem → báo "Đã thêm vào ngày dd/mm — ngoài tuần đang xem"', () => {
+          const t = id('toast').textContent
+          if (!t.includes('ngoài tuần đang xem') || !t.includes(ngayCu.slice(8, 10) + '/' + ngayCu.slice(5, 7))) throw new Error(t)
+        })
+      }
+      w.exChonKy(1); await cho(300)
+
+      // ── Tinh chỉnh trải nghiệm (23/12/2026) ──
+      test('Tìm theo ĐẦU chữ, bỏ dấu: "hong" ra "Hồng đỏ" mà không ra "Cành thông"; "tu cau", "chau", "hong-do" vẫn ra', () =>
+        bang([w.khopTim('hong', 'Cành thông'), w.khopTim('hồng', 'Hồng đỏ Đà Lạt'), w.khopTim('tu cau', 'Cẩm tú cầu trắng'),
+          w.khopTim('chau', 'Thúy châu'), w.khopTim('hong-do', 'Hồng đỏ'), w.khopTim('', 'gì cũng ra')], [false, true, true, true, true, true]))
+      {
+        const KT = w.eval('_kyTruot'), tuCu = KT.chi.tu
+        KT.chi.tu = '2026-02-01'; w.kyBam('chi')
+        const lui = w.kyTruot('chi', '2026-01-01', [])
+        w.kyBam('chi')
+        const toi = w.kyTruot('chi', '2026-03-01', [])
+        const khongBam = w.kyTruot('chi', '2026-01-01', [])
+        KT.chi.tu = tuCu
+        test('Đổi kỳ bằng tay → nội dung trượt theo hướng thời gian (lùi: vào từ trái, tới: vào từ phải); không bấm đổi kỳ thì không trượt', () =>
+          bang([lui, toi, khongBam], [-1, 1, 0]))
+      }
+      muiTenChi(0).click(); await cho(300)
+      test('Bấm ‹ xong: không còn vùng mờ, nhớ đúng đầu kỳ đang xem (để lần sau biết hướng trượt)', () => {
+        bang(d.querySelectorAll('#panelExpenses .dang-doi-ky').length, 0)
+        bang([w.eval('_kyTruot').chi.tu, w.eval('_kyTruot').chi.bam], [w.exKy().tu, false])
+      })
+      w.exChonKy(1); await cho(300)
+      {
+        // Mạng chậm (database giả trả sau 0,45 giây): số của kỳ cũ mờ đi trong lúc chờ, về xong thì hết mờ
+        const S = w.eval('sb'), goc = S.from
+        S.from = t => { const q = goc(t), th = q.then; q.then = (a, b) => new Promise(r => setTimeout(r, 450)).then(() => th.call(q, a, b)); return q }
+        muiTenChi(0).click(); await cho(250)
+        const moLucCho = d.querySelectorAll('#panelExpenses .dang-doi-ky').length
+        await cho(800)
+        S.from = goc
+        test('Mạng chậm: bấm ‹ → dòng lãi, hàng lọc, danh sách của kỳ cũ mờ đi trong lúc chờ; số mới về thì hết mờ', () =>
+          bang([moLucCho, d.querySelectorAll('#panelExpenses .dang-doi-ky').length], [3, 0]))
+        w.exChonKy(1); await cho(300)
+      }
+      {
+        // "Hay mua" trong form theo 30 NGÀY GẦN NHẤT, không theo kỳ đang xem
+        const them = [
+          { id: 91001, expense_date: w.bcCongNgay(A.ngay(0), -10), category: 'Hoa', item: 'Cúc mẫu đơn', quantity: 1, unit_price: 1000, amount: 1000 },
+          { id: 91002, expense_date: w.bcCongNgay(A.ngay(0), -12), category: 'Hoa', item: 'Cúc mẫu đơn', quantity: 1, unit_price: 1000, amount: 1000 },
+          { id: 91003, expense_date: w.bcCongNgay(A.ngay(0), -45), category: 'Hoa', item: 'Lá bạc', quantity: 1, unit_price: 1000, amount: 1000 },
+          { id: 91004, expense_date: w.bcCongNgay(A.ngay(0), -46), category: 'Hoa', item: 'Lá bạc', quantity: 1, unit_price: 1000, amount: 1000 },
+          { id: 91005, expense_date: w.bcCongNgay(A.ngay(0), -47), category: 'Hoa', item: 'Lá bạc', quantity: 1, unit_price: 1000, amount: 1000 },
+        ]
+        A.dl.expenses.push(...them)
+        w.eval('_exHay = null')
+        w.exSetRange('2000-01-01', '2000-01-31'); w.loadExpenses(); await cho(300)
+        w.openExpenseModal(); await cho(50)
+        const hay = [...d.querySelectorAll('#exQuickItems .fx-chip')].map(c => c.textContent.trim())
+        test('"Hay mua" = món ghi nhiều nhất 30 ngày gần nhất — đang xem tháng cũ trống vẫn gợi ý đúng; món mua 45 ngày trước không vào', () => {
+          bang(hay[0], 'Cúc mẫu đơn')
+          bang(hay.includes('Lá bạc'), false)
+        })
+        w.closeExpenseModal()
+        A.dl.expenses.splice(A.dl.expenses.length - them.length, them.length)
+        w.eval('_exHay = null')
+        w.exChonKy(1); await cho(300)
+      }
+      {
+        // Lưu xong: dòng vừa lưu sáng lên 1 nhịp; đang lọc loại khác (dòng mới bị ẩn) thì tự bỏ lọc để thấy nó
+        chipLoai('Phụ kiện').click(); await cho(30)
+        // database giả không giữ dòng vừa thêm (insert chỉ trả id 90000) → đặt sẵn dòng đó; không ghi tên mặt hàng để khỏi
+        // sinh nguyên liệu mới trong bộ nhớ (lệch bài Nguyên liệu phía sau)
+        A.dl.expenses.push({ id: 90000, expense_date: A.ngay(0), category: 'Hoa', item: null, quantity: 1, unit_price: 5000, amount: 5000, note: null, image: null })
+        w.openExpenseModal(); await cho(50)
+        w.eval("segSet('exCategory', 'Hoa')")
+        w.eval('moneySet')('exAmount', 5000)
+        await w.saveExpense({ preventDefault() {} }); await cho(300)
+        test('Thêm khoản trong kỳ → dòng đó sáng lên rồi nhạt dần; đang lọc "Phụ kiện" mà thêm "Hoa" → tự bỏ lọc để thấy dòng mới', () => {
+          bang(w.eval('exLoaiLoc'), '')
+          bang([...d.querySelectorAll('#expensesTable .ex-vua')].map(x => x.dataset.id), ['90000'])
+        })
+        A.dl.expenses.pop()
+        w.loadExpenses(); await cho(300)
+      }
 
       // ── Báo cáo (11/10/2026) — số tính lại từ dữ liệu giả, không ghi cứng (ngày giả lùi theo hôm nay) ──
       nhom('6b. Báo cáo')
@@ -603,14 +802,27 @@ function nutCoEmoji(goc) {
       })
       await cho(400)
       test('Bản sao tự gỡ sau khi diễn xong (≈0,3 giây)', () => bang(d.querySelectorAll('.lop-ma').length, 0))
+      test('Chip đầu là "Tuần này" (thứ Hai → Chủ nhật, thay "7 ngày" — 22/12/2026, cùng chip với Sổ chi phí)', () => bang(chipKy()[0].textContent, 'Tuần này'))
+      chipKy()[0].click(); await cho(50)
+      test('Chip "Tuần này" → nhãn "Tuần dd/mm – dd/mm", so với tuần liền trước', () => {
+        const [t2, cn] = w.tuanCua(A.ngay(0))
+        bang(id('bcKyNut').textContent.trim(), 'Tuần ' + w.nhanTuan(t2, cn))
+        const K = w.bcKhoang()
+        bang([K.tu, K.den, K.ttu], [t2, cn, w.bcCongNgay(t2, -7)])
+      })
       chipKy()[2].click(); await cho(50)
+      test('Đổi kỳ ở Báo cáo (bấm "Tháng trước" = lùi) → nội dung trượt vào từ trái', () => {
+        if (w.giamChuyenDong()) return   // máy đặt giảm chuyển động → không trượt là đúng
+        bang(w.eval('_kyTruot').bc.bam, false)
+        bang(id('bcNoiDung').getAnimations().length > 0, true)
+      })
       const thangTruoc = w.bcThang(thangNay, -1)
       test('Chip "Tháng trước" → đổi kỳ, biểu đồ vẫn tới tháng này', () => {
         bang(d.querySelector('#bcKyChips .active')?.textContent, 'Tháng trước')
         bang(id('bcKyNut').textContent.trim(), nhanThang(thangTruoc))
         bang([...d.querySelectorAll('#bcNoiDung .bc-cot')].map(c => c.classList.contains('on')).slice(10), [true, false])
       })
-      d.querySelectorAll('.bc-nav .month-arrow')[1].click(); await cho(50)
+      d.querySelectorAll('#panelReports .bc-nav .month-arrow')[1].click(); await cho(50)
       test('Bấm › → sang tháng sau (về tháng này), chip "Tháng này" sáng lại', () => {
         bang(id('bcKyNut').textContent.trim(), nhanThang(thangNay))
         bang(d.querySelector('#bcKyChips .active')?.textContent, 'Tháng này')
@@ -619,7 +831,7 @@ function nutCoEmoji(goc) {
       test('Chip "Quý này" → nhãn "Quý …", bấm ‹ lùi đúng 1 quý', () => {
         const q = Math.floor((Number(thangNay.slice(5)) - 1) / 3) + 1
         bang(id('bcKyNut').textContent.trim(), `Quý ${q}/${thangNay.slice(0, 4)}`)
-        d.querySelectorAll('.bc-nav .month-arrow')[0].click()
+        d.querySelectorAll('#panelReports .bc-nav .month-arrow')[0].click()
         const K = w.bcKhoang()
         bang(w.bcSoThangTron(K.tu, K.den), 3)
         bang(K.den < A.ngay(0).slice(0, 7), true)   // quý trước kết thúc trước tháng này
@@ -739,11 +951,29 @@ function nutCoEmoji(goc) {
       nhom('7. Nguyên liệu')
       await w.openMaterialsModal(); await cho(50)
       const o = id('mtSearch')
-      o.value = 'Ruy băng mới'; o.dispatchEvent(new w.Event('input'))
-      test('Gõ tên chưa có → hiện nút "Thêm “…”"', () => bang(!!d.querySelector('#materialsList .mt-them'), true))
+      o.value = 'ruy băng   mới'; o.dispatchEvent(new w.Event('input'))
+      test('Gõ tên chưa có (chữ thường) → nút "Thêm “Ruy băng mới”" — tự viết hoa chữ đầu, gọn dấu cách (22/12/2026)', () =>
+        bang(d.querySelector('#materialsList .mt-them')?.textContent.trim(), 'Thêm “Ruy băng mới”'))
+      test('Tên mới tự viết hoa chữ đầu ("cành thông" → "Cành thông"); tên đã có thì giữ đúng tên trong sổ', () =>
+        bang([w.nlTenChuan('  cành   thông '), w.nlTenChuan('hong do'), w.nlTenChuan('đồ trang trí')], ['Cành thông', 'Hồng đỏ', 'Đồ trang trí']))
       o.value = 'hồng đỏ'; o.dispatchEvent(new w.Event('input'))
       test('Gõ đúng tên đã có (khác hoa/thường) → KHÔNG hiện nút thêm (tránh trùng)', () => bang(!!d.querySelector('#materialsList .mt-them'), false))
-      test('Mỗi dòng: bấm cả dòng để sửa + 1 nút xoá có tên', () => bang(nutThieuTen(id('materialsList')), []))
+      test('Mỗi dòng: bấm cả dòng để sửa (không còn nút thùng rác — Xoá nằm trong bảng sửa); nút nào cũng có tên', () => {
+        bang(d.querySelectorAll('#materialsList .act').length, 0)
+        bang(nutThieuTen(id('materialsList')), [])
+      })
+      o.value = ''; o.dispatchEvent(new w.Event('input'))
+      test('Chip loại Nguyên liệu: mỗi loại có nguyên liệu (kèm số), không có "Tất cả"; dòng ghi "gần nhất dd/mm"', () => {
+        bang([...d.querySelectorAll('#mtLoaiChips .st-chip')].map(c => c.textContent.trim()), ['Hoa 1', 'Phụ kiện 1'])
+        bang(d.querySelector('#materialsList .mt-gan')?.textContent.startsWith('gần nhất '), true)
+      })
+      d.querySelector('#mtLoaiChips .st-chip').click()
+      test('Bấm chip "Hoa" → chỉ còn nguyên liệu loại Hoa, đầu hàng có nút ✕', () => {
+        bang([...d.querySelectorAll('#materialsList .mt-name')].map(x => x.firstChild.textContent), ['Hồng đỏ'])
+        bang(!!d.querySelector('#mtLoaiChips .st-bo'), true)
+      })
+      d.querySelector('#mtLoaiChips .st-bo').click()
+      test('Bấm nút ✕ → hiện đủ nguyên liệu', () => bang(d.querySelectorAll('#materialsList .mt-row').length, 2))
       o.value = 'giay'; o.dispatchEvent(new w.Event('input'))
       test('Tìm không dấu "giay" → ra "Giấy gói"', () => bang(id('materialsList').textContent.includes('Giấy gói'), true))
       o.value = 'hong do'; o.dispatchEvent(new w.Event('input'))
@@ -789,6 +1019,14 @@ function nutCoEmoji(goc) {
       // database giả dùng chung object → trả tên cũ cho các test sau
       w.eval('materials').find(m => m.id === 2).name = 'Giấy gói'
       A.dl.expenses.forEach(e => { if (e.id === 2) e.item = 'Giấy gói' })
+      // Sửa tên chỉ khác chữ thường / hoa: trước 22/12/2026 không sửa được (gõ "Bóng mờ" vẫn lưu "bóng mờ")
+      w.eval('materials').find(m => m.id === 2).name = 'giấy gói'
+      w.openMaterialEditModal(2); await cho(100)
+      const dauHoa = A.nhatKy.length
+      await w.saveMaterialEdit({ preventDefault() {} }); await cho(100)
+      test('Tên cũ viết thường ("giấy gói"): mở ra bấm Lưu → tự thành "Giấy gói"', () =>
+        bang(A.nhatKy.slice(dauHoa).find(x => x.ten === 'materials' && x.lenh === 'update')?.v.name, 'Giấy gói'))
+      w.eval('materials').find(m => m.id === 2).name = 'Giấy gói'
       // Ghi chi phí gõ "hong do" → lưu đúng tên nguyên liệu "Hồng đỏ"
       w.openExpenseModal(); await cho(50)
       id('exItem').value = 'hong do'; w.eval('moneySet')('exAmount', 1000)
@@ -909,6 +1147,29 @@ function nutCoEmoji(goc) {
 
       // ── Form Sản phẩm kiểu C (02/10/2026): xếp như trang web; database vẫn 1 cột description.
       //    "Phù hợp tặng" + dòng phụ riêng từng mẫu không có ô, lưu giữ nguyên ──
+      nhom('10a. Sản phẩm — chip lọc không còn "Tất cả" (22/12/2026)')
+      w.applyTab('Products'); await cho(300)
+      {
+        const chipSp = () => [...d.querySelectorAll('#spChips .fx-chip')]
+        test('Không còn chip "Tất cả"; tổng số mẫu nằm trong chữ mờ ô tìm; chưa lọc thì không có nút ✕', () => {
+          bang(chipSp().some(c => c.textContent.includes('Tất cả')), false)
+          bang(id('productSearch').placeholder.includes('4 mẫu'), true)
+          bang(d.querySelectorAll('#spChips .st-bo').length, 0)
+        })
+        chipSp()[0].click(); await cho(30)   // "Trang chủ"
+        test('Bấm "Trang chủ" → lọc mẫu gắn sao, đầu hàng có nút ✕ có tên, ẩn 4 ô trang chủ', () => {
+          bang(w.eval('spLoc'), 'nb')
+          bang(!!d.querySelector('#spChips .st-bo'), true)
+          bang(nutThieuTen(id('spChips')), [])
+          bang(id('spTrangChu').innerHTML, '')
+        })
+        chipSp()[0].click(); await cho(30)
+        test('Bấm lại chip đang chọn → bỏ lọc', () => bang(w.eval('spLoc'), 'all'))
+        chipSp()[0].click(); await cho(30)
+        d.querySelector('#spChips .st-bo').click(); await cho(30)
+        test('Bấm nút ✕ → bỏ lọc, hiện lại 4 ô trang chủ', () => bang([w.eval('spLoc'), !!id('spTrangChu').querySelector('.sp-tc')], ['all', true]))
+      }
+
       nhom('10b. Form Sản phẩm — kiểu C (giống trang web)')
       w.applyTab('Products'); await cho(300)
       const MO_TA = [
@@ -1223,6 +1484,23 @@ function nutCoEmoji(goc) {
         bang(getComputedStyle(d.querySelector('.bottom-tabs')).display, 'none')
         bang(getComputedStyle(id('fabAdd')).display, 'none')
       })
+
+      nhom('12b. Sổ chi phí trên màn vừa (iPad, laptop nhỏ) — 23/12/2026')
+      // Bảng chi 8 cột cần ~1050px: dưới 1280 dùng danh sách như điện thoại (như Đơn hàng); thẻ tóm tắt chia 2 cột từ 1000px
+      w.applyTab('Expenses'); await cho(400)
+      for (const [kho, cot] of [[1024, 'grid'], [860, 'block']]) {
+        A.f.style.width = kho + 'px'; await cho(200)
+        test(`Màn ${kho}px: danh sách thay bảng, không tràn ngang; thẻ tóm tắt ${cot === 'grid' ? '2 cột' : '1 cột'}`, () => {
+          bang(getComputedStyle(d.querySelector('#expensesTable .table-desktop')).display, 'none')
+          bang(getComputedStyle(d.querySelector('#expensesTable .cards-mobile')).display, 'flex')
+          const c = d.querySelector('.content')
+          if (c.scrollWidth > c.clientWidth + 1) throw new Error('tràn ngang ' + (c.scrollWidth - c.clientWidth) + 'px')
+          bang(getComputedStyle(d.querySelector('#expenseSummary .ex-card')).display, cot)
+        })
+      }
+      A.f.style.width = '1280px'; await cho(200)
+      test('Màn 1280px: lại là bảng', () =>
+        bang(getComputedStyle(d.querySelector('#expensesTable .table-desktop')).display === 'none', false))
       test('Không lỗi JS nào trong suốt quá trình', () => bang(A.loi, []))
     }
     if (rong === 390) test('Không lỗi JS nào trong suốt quá trình (điện thoại)', () => bang(A.loi, []))

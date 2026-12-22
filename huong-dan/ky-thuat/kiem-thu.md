@@ -94,3 +94,10 @@ Công cụ xem thử (không phải test, không tự chấm điểm):
   thì ghi nhớ lúc đầu, gỡ ra, xong TRẢ LẠI y nguyên (test-do-luong, test-bao-mat đã làm). (2) Khung test phải nằm TRONG vùng
   nhìn thấy: hàng BST chỉ tự trôi khi đang hiện trên màn hình → `test/index.html` cho khung chạy phủ kín màn hình.
   Kiểm lại kiểu này: chạy `test/index.html` qua CDP, bấm `#nutChay` thật, có đặt sẵn cờ shop trong `localStorage`.
+- **Database giả phải LỌC THẬT với lệnh admin đang dùng** (22/12/2026): `.is(cột, null)` trong `test/gia-lap-sb.js` và
+  `test/xem-admin.html` từng là lệnh rỗng (trả hết) → Sổ chi phí hỏi "đơn chưa hẹn ngày giao" nhận về MỌI đơn, doanh thu đếm 2
+  lần mà test vẫn xanh. Admin dùng thêm lệnh lọc mới thì thêm lệnh đó vào CẢ 2 bộ giả (có lọc thật), đừng để `return q` suông.
+  Còn rỗng: `ilike`, `or`, `not` — test nào cần chúng lọc đúng thì viết thêm.
+- **Web khách đọc contact THẬT** (đoạn hỏi sớm trong `<head>` đi thẳng Supabase): shop gạt công tắc ở admin là test đổi theo.
+  Lỗi thật 22/12/2026: shop bật chế độ trưng bày → bài "tắt chế độ → nút trở lại dấu +" trả về contact thật (vẫn trưng bày) và
+  hỏng oan. Test đổi chế độ phải tự đặt `dat_hang_web` bằng contact giả, xong trả lại contact thật.

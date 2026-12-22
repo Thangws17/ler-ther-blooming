@@ -89,6 +89,8 @@
   (đè transform là thẻ .reveal kẹt lệch, lịch nổi điện thoại lệch tâm). Đừng đặt `transition` lên thẻ sản phẩm/BST/ảnh (đè hiệu ứng
   hiện dần). Web khách chuyển trang bằng `@view-transition` (thanh trên + thanh tab giữ yên). Cả 2 bên có khối
   `prefers-reduced-motion` tắt mọi hiệu ứng ở CUỐI file CSS — hiệu ứng JS (`animate()`) thì tự kiểm `giamChuyenDong()`.
+  Đổi kỳ ở Sổ chi phí / Báo cáo trượt theo hướng bằng `kyBam(k)` + `kyTruot(k, tu, [vùng])` (admin, 23/12/2026; 14px · 220ms,
+  chỉ khi người dùng BẤM — tải lại ngầm thì đứng yên). Nơi mới có ‹ kỳ › thì khai thêm 1 khoá trong `_kyTruot`, đừng viết lại.
 - **Web khách theo luật chuyển động của skill Emil (07/11/2026, xem mục admin ngay dưới)**: `--t` ghi rõ thuộc tính (không `all`), `--ease-out` / `--ease-tam` ở `:root`,
   hiện dần khi cuộn 0,5 giây / 14px (trước 0,7 / 36px), so le 0,05 giây/thẻ; form đặt hoa điện thoại trượt NGUYÊN TẤM từ đáy
   (`tamLen` / `tamXuong`, đặt SAU 2 luật mở / đóng chung để thắng); menu ☰ đóng kiểu "nhanh đầu"; ảnh thẻ hiện từ nhoè → nét

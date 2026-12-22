@@ -60,6 +60,11 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | Tab Khách hàng: **danh bạ gọn** (phương án A) | 24/09/2026 |
 | Lọc ngày: bấm 1 ngày = xem ngày đó, bấm thêm ngày nữa = cả khoảng, **không** có nút chọn kiểu | 07/10/2026 |
 | "Phù hợp tặng…" + dòng riêng từng mẫu: giữ trên web, chưa có ô sửa (cách "a") | 02/10/2026 |
+| Sổ chi phí **kiểu B**: thanh kỳ giống Báo cáo (chip Tuần này · Tháng này · Tháng trước), danh sách **chia theo ngày** (đầu mỗi ngày ghi số khoản + tổng tiền), bấm 1 khoản = sửa, nút Xoá nằm trong form sửa. Đã so: Hiện tại / A (gọn, không chia ngày) / B | 22/12/2026 |
+| **"Tuần" = thứ Hai → Chủ nhật** của tuần hiện tại (chip "Tuần này" ở Sổ chi phí + Báo cáo, thay "7 ngày" gần nhất) | 22/12/2026 |
+| **Không có chip "Tất cả"** ở hàng chip lọc nào (Đơn hàng, Sổ chi phí, Nguyên liệu, Khách hàng, Sản phẩm): không chọn = tất cả, đang chọn thì có nút ✕ đầu hàng; tổng số ghi trong chữ mờ ô tìm | 21/10 + 22/12/2026 |
+| Tên **nguyên liệu tự viết hoa chữ đầu** khi thêm mới ("cành thông" → "Cành thông") | 22/12/2026 |
+| Chip **"Hay mua"** trong form chi phí lấy theo **30 ngày gần nhất** (không theo kỳ đang xem) | 23/12/2026 |
 
 ## Nội dung
 

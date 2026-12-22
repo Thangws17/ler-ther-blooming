@@ -164,6 +164,7 @@ function giaLap(V, Q) {
       gte(c, v) { dl = dl.filter(r => (r[c] || '') >= v); return q },
       lt(c, v) { dl = dl.filter(r => (r[c] || '') < v); return q },
       lte(c, v) { dl = dl.filter(r => (r[c] || '') <= v); return q },
+      is(c, v) { dl = dl.filter(r => v === null ? r[c] == null : r[c] === v); return q },   // Sổ chi phí: đơn chưa hẹn ngày giao
       ilike() { return q },
       // Xếp NHIỀU cột như database thật: .order(a).order(b) = theo a, bằng nhau mới xét b; ô trống theo nullsFirst
       // (mặc định Postgres: tăng dần → trống cuối, giảm dần → trống đầu). Trước chỉ cột cuối có tác dụng (06/11/2026)

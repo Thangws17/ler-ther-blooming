@@ -25,16 +25,43 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   Dải vẽ bằng `::before` PHÍA SAU ô (lưới là lớp riêng, ô KHÔNG đặt z-index) để ô giữ viền bo tròn — đừng đổi border-radius của ô.
   **Lịch lọc ngày là bộ DÙNG CHUNG `LOC_NGAY` + `lnMo/lnChon/lnVe(k)`** (`k` = `'don'` Đơn hàng, `'chi'` Sổ chi phí; trạng thái
   ở `_ln[k]`). Nơi mới cần lọc ngày thì khai thêm 1 mục trong `LOC_NGAY`, đừng chép lại lịch.
-  **Sổ chi phí**: KHÔNG có nút "Chọn ngày" riêng — bấm chính ô tháng `#expenseMonthDisplay` (nút) mở lịch; "Xóa lọc" = `exXoaLoc()`
-  (về tháng này + bỏ tìm/loại). Kỳ = cả tháng `expenseMonth` hoặc khoảng tự chọn `exTu`/`exDen` (`exKy()`; chọn trúng trọn 1 tháng thì
-  `exSetRange` tự quy về xem tháng đó). Doanh thu/lãi tính theo kỳ (`_statCtxEx.ky`). Chip loại + ô tìm (`exLocDanhSach`) chỉ
-  lọc DANH SÁCH ở máy, không đổi số tổng hợp phía trên (lọc loại mà đổi tổng thì "Lãi gộp" sai).
+  **Sổ chi phí (22/12/2026, shop chọn kiểu B)**: thanh kỳ dùng CHUNG lớp với Báo cáo (`.bc-loc` / `.bc-nav` / `.bc-ky-chips` —
+  bài kiểm tìm mũi tên Báo cáo phải ghi `#panelReports .bc-nav`, không thì bấm nhầm mũi tên Sổ chi phí): ‹ › `exBuoc` (đang xem
+  trọn tháng → đi từng tháng, không thì lùi / tới đúng số ngày đang xem — tuần → tuần), chip `EX_KY` **Tuần này** (thứ Hai → Chủ
+  nhật, `tuanCua`) · Tháng này · Tháng trước; bấm chính ô kỳ `#expenseMonthDisplay` mở lịch. KHÔNG còn nút "Xóa lọc", nút "Tháng
+  này" riêng, chip "Tất cả" (chip loại kiểu Đơn hàng + nút ✕ `nutBoLoc`). Kỳ = cả tháng `expenseMonth` hoặc khoảng `exTu`/`exDen`
+  (`exKy()`; trúng trọn 1 tháng thì `exSetRange` quy về xem tháng đó). Câu chữ theo kỳ dùng `tenKyChi(ky)` ("tháng này / tháng
+  trước / tháng 10/2026 / tuần này / hôm qua…") — lỗi cũ: lùi sang tháng khác mà dòng lãi vẫn ghi cứng "tháng này".
+  `loadExpenses` chỉ hỏi đơn TRONG KỲ (trước 22/12 tải hết đơn đã giao mỗi lần đổi kỳ): 2 câu song song — có ngày giao trong kỳ,
+  và chưa hẹn ngày giao (`.is('delivery_date', null)`) theo ngày tạo nới ±1 ngày (giờ UTC) rồi lọc đúng bằng `statAttrDate`;
+  `_exLuot` để bấm ‹ › liên tục chỉ vẽ kết quả lần bấm cuối. Danh sách chia theo ngày (`tr.ex-nhom` máy tính / `.ex-nhom-dt` điện
+  thoại, tổng ngày tính trên danh sách ĐÃ lọc), cùng ngày thì khoản ghi sau nằm trên (xếp thêm `id` giảm dần). Bấm dòng = sửa
+  (`exBamDong`, bỏ qua nút / ảnh); Xoá nằm trong form (`#exXoaNut` → `exXoaTuForm`, chỉ hiện khi sửa). Màu loại là class
+  `cp-hoa / cp-pk / cp-vc / cp-khac` (`lopLoai(c)`, biến `--st / --nen / --dam`), không viết màu vào `style`. Lưu vào ngày ngoài kỳ
+  đang xem → thông báo ghi rõ ngày ("Đã thêm vào ngày 18/12 — ngoài tuần đang xem", `loaiKyChi`). Chip loại + ô tìm chỉ lọc DANH
+  SÁCH ở máy, không đổi số tổng hợp phía trên (lọc loại mà đổi tổng thì "Lãi gộp" sai).
+  **Làm mượt 23/12/2026** (shop giao "tự thêm chuyển động / trải nghiệm"):
+  - Đổi kỳ = nội dung trượt theo hướng (`kyBam(k)` lúc BẤM ‹ › / chip / lịch, rồi `kyTruot(k, tu, [vùng])` sau khi vẽ; dùng chung
+    `'chi'` + `'bc'` Báo cáo). Chỉ trượt khi có bấm — tải lại vì lưu / xoá thì đứng yên. Mạng chậm > 150ms → 3 vùng số mờ đi
+    (`.dang-doi-ky`, `exVungSo()`), không bấm được, tới nơi thì sáng lại.
+  - Lưu xong: khoản vừa lưu loé xanh nhạt + cuộn tới nếu khuất (`_exVuaLuu` → `exToVuaLuu`, cần `data-id` trên cả hàng bảng lẫn
+    hàng danh sách). Khoản mới bị chip loại / ô tìm đang bật che mất → tự bỏ lọc cho thấy (không bỏ khi lưu ra ngoài kỳ).
+    `ghiDb` giờ trả về các dòng đã ghi (câu có `.select`) nên lấy được `id` khoản mới.
+  - Chip "Hay mua" trong form = mặt hàng mua nhiều nhất **30 ngày gần nhất** (`HAY_MUA_NGAY`, `taiHayMua()` → `_exHay`, hỏi 1 lần /
+    ngày, lưu / xoá thì hỏi lại) — trước lấy theo kỳ đang xem nên xem tuần mới thì gần như trống.
+  - Ô tìm khớp **đầu chữ, bỏ dấu, không theo thứ tự** (`khopTim(go, chu)`: "hong da" ra "Hồng đỏ Đà Lạt"; "ong" KHÔNG ra
+    "Hồng") — dùng cho Sổ chi phí + Nguyên liệu. Khách hàng KHÔNG dùng: tìm SĐT phải khớp giữa số.
+  - **Bảng chỉ từ 1280px** (như Đơn hàng): bảng 8 cột cần ~1050px, màn 821–1279 (iPad ngang, laptop nhỏ) khuất cột Ghi chú + nút
+    + tổng ngày → dưới 1280 dùng danh sách điện thoại. Thẻ tóm tắt chia 2 cột từ **1000px** (`minmax(0, 1fr)` — `1fr` để tên dài đẩy
+    tràn 228px); 1000–1099 và điện thoại ≤ 360px ẩn thanh nhỏ ở "Mặt hàng tốn nhiều nhất" cho tên đủ chỗ. Bài kiểm 12b đổi khổ
+    khung test 1024 / 860 để kiểm.
 - **Ghi đơn xong phải gọi `reloadActiveOrderViews()`** (21/10/2026): nó tải lại đúng màn đang mở (Lịch giao /
   Báo cáo / Đơn hàng) VÀ sổ khách (số đơn, tổng đã mua; khách mới cho ô gợi ý). Trước đó ghi tiền ở Tổng quan, sửa đơn từ
   thẻ khách… xong phải F5 mới thấy số mới. Viết thêm chỗ ghi đơn mới thì gọi hàm này, đừng tự chọn tab để vẽ lại.
 - **Tab Báo cáo (`panelReports`, 11/10/2026)**: `loadBaoCao()` tải HẾT đơn từng trang 1.000 (`bcLayDon`) + chi phí + BST, rồi
-  `bcVe()` tính ở máy. Kỳ = ô ẩn `bcTu`/`bcDen` (trống = tháng này): chip `BC_KY` (chip sáng khi khoảng trùng), ‹ › `bcBuoc` (trọn
-  tháng → lùi đúng số tháng), lịch dùng chung `LOC_NGAY.bc`. So kỳ liền trước / cùng kỳ năm ngoái (`bcSoSanh`); kỳ chưa hết thì kỳ so
+  `bcVe()` tính ở máy. Kỳ = ô ẩn `bcTu`/`bcDen` (trống = tháng này): chip `BC_KY` (chip sáng khi khoảng trùng; chip đầu **"Tuần
+  này"** = thứ Hai → Chủ nhật từ 22/12/2026, trước là "7 ngày" gần nhất — cùng chip với Sổ chi phí; nhãn "Tuần 21/12 – 27/12" qua
+  `laTuan` / `nhanTuan`), ‹ › `bcBuoc` (trọn tháng → lùi đúng số tháng, không thì đúng số ngày), lịch dùng chung `LOC_NGAY.bc`. So kỳ liền trước / cùng kỳ năm ngoái (`bcSoSanh`); kỳ chưa hết thì kỳ so
   chỉ lấy số ngày đã qua (`bcKhoang`). Lọc thêm nguồn / BST (`bcQuaLoc`) → không tính lãi (chi phí không chia nhóm được).
   Sắc thái: dải nhận xét `bcDanhGia` (tốt/ổn/cần chú ý/lỗ, luôn kèm chữ + biểu tượng; viên chỉ còn "Huỷ x%" — tiền đã có ở bảng tiền).
   Đầu trang là **bảng tiền** 3 thẻ `.bc-bang-tien` (xem mục "Bốn con số tiền" bên dưới). Máy tính lưới 3 cột; điện thoại dưới biểu
@@ -98,11 +125,13 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   không tải lại), nút Xoá nằm cuối form (`fXoaMau`), thêm mẫu bằng nút ＋ nổi. Trang chủ web chỉ lấy **4** mẫu nổi bật
   (`.limit(4)` trong `loadFeatured`) — `SP_TRANG_CHU` trong admin phải khớp số đó. Thứ tự đổi bằng chế độ **Sắp xếp**
   (`spDoiCho`/`spLenDau` đánh số lại `order_index` 0,1,2…); ô `fOrder` giờ là input hidden, mẫu mới lấy số nhỏ nhất − 1
-  để lên đầu. Nút lọc BST **không** kèm emoji (test-admin-giao-dien kiểm).
+  để lên đầu. Nút lọc BST **không** kèm emoji (test-admin-giao-dien kiểm). Không còn chip "Tất cả" (22/12/2026): bấm lại chip đang
+  chọn hoặc nút ✕ đầu hàng (`spBoLoc`) = bỏ lọc; tổng số mẫu nằm trong chữ mờ ô tìm ("Tìm trong 8 mẫu hoa…", `spVeLoc`).
 - **Tab Khách hàng kiểu danh bạ gọn (24/09/2026)**: mỗi khách 1 hàng (chữ cái đầu tên · tên · SĐT · số đơn), bấm cả hàng =
   thẻ khách (`viewCustomerOrders`, dùng chung modal `customerOrdersModal` với chi tiết đơn): Gọi / Zalo / Sửa, các đơn đã mua
   (bấm = `viewOrderDetail`), Xoá ở cuối. Số đơn / đã mua / lần cuối đếm trong `khTinhSo()` (bỏ đơn "Đã hủy"); chip lọc
-  Tất cả · Khách quen (`KH_QUEN` = từ 2 đơn) · Chưa có đơn. Thêm khách bằng nút ＋ nổi (`FAB_THEO_TAB.Customers`).
+  Khách quen (`KH_QUEN` = từ 2 đơn) · Chưa có đơn — KHÔNG còn chip "Tất cả" (22/12/2026): bấm lại chip đang chọn hoặc nút ✕ đầu
+  hàng (`khBoLoc`) = bỏ lọc, tổng số khách nằm trong chữ mờ ô tìm. Thêm khách bằng nút ＋ nổi (`FAB_THEO_TAB.Customers`).
 - **Chọn mẫu hoa khi lên đơn chỉ lấy giá khi là số tiền thuần** (`!_priceIsText`). Giá "Từ 2xx" để trống — cùng
   bẫy "2 đồng" với `place_order`. Form Thêm đơn (`no`) và Sửa đơn (`oe`) dùng CHUNG bộ chọn
   `showProdSuggest(k)` / `pickProduct(id, k)` / `renderPickedProduct(p, k)` — thêm ô ở form này thì thêm cả form kia.
@@ -142,6 +171,11 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   đúng tên nguyên liệu. Đổi tên nguyên liệu → đổi luôn `item` các dòng cũ. Giá gần nhất = lần nhập MỚI NHẤT THEO NGÀY
   (`nlTinhLai`, sau lưu / xoá chi phí + khi mở bảng sửa) — trước đây sửa 1 dòng cũ là giá gợi ý bị đè bằng giá cũ.
   So tên nguyên liệu ở chỗ mới thì dùng `nlKhop()` / `tenKhoa()`, đừng `toLowerCase() ===`.
+  **Tên mới tự viết hoa chữ đầu (22/12/2026, `tenGon`)**: `nlTenChuan` = tên nguyên liệu có sẵn nếu khớp, không thì `tenGon(gõ)`.
+  ⚠️ Sửa tên trong bảng sửa KHÔNG đi qua `nlTenChuan`: nó khớp đúng nguyên liệu đang sửa rồi trả lại TÊN CŨ → đổi "bóng mờ" →
+  "Bóng mờ" bấm Lưu không ăn (lỗi thật tới 22/12). `saveMaterialEdit` dùng `nlKhop` + `khop.id !== id`. Tên cũ viết thường: mở ra
+  bấm Lưu là tự viết hoa (dòng chi phí cũ đổi theo). Bảng Nguyên liệu: chip loại (`mtLoai`, đếm theo kết quả tìm), "gần nhất
+  dd/mm" (dòng đầu mỗi tên trong `nlDong`), không còn thùng rác từng hàng — Xoá nằm trong bảng sửa.
 - **Tab Liên hệ chia 6 phần, mỗi lần hiện 1 phần (12/11/2026, shop chọn kiểu A cho cả điện thoại + máy tính)** — thanh
   `#ctTabs` (Liên hệ · Ảnh web · Banner · Chính sách · Chuyển khoản · Đo lường; điện thoại xếp 3 × 2), `ctChonPhan(i)` ẩn/hiện
   `section.ct-muc` bằng `hidden`, nhớ phần đang mở ở `lt_ctPhan`. Vẫn MỘT form `#contactForm`: Lưu là lưu cả 6 phần; sửa mà

@@ -495,12 +495,12 @@
     .data-table th:last-child, .data-table td:last-child { width: 1%; }
     .thumb { width: 48px; height: 48px; border-radius: 8px; overflow: hidden; background: #E8F5E9; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .cat-badge { background: #E8F5E9; color: #2E7D32; border-radius: 50px; padding: 3px 10px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
     .actions { display: flex; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
     /* Thanh tìm kiếm / lọc */
     .filter-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
     .filter-search { flex: 1; min-width: 220px; padding: 9px 14px; font-size: .9rem; outline: none; }
-    .filter-search:focus { background: #fff; border-color: #2E7D32; }
+    /* background-COLOR, đừng viết gọn "background:" — viết gọn là xoá luôn ảnh kính lúp (bấm vào ô thì kính lúp biến mất, lỗi tới 22/12/2026) */
+    .filter-search:focus { background-color: #fff; border-color: #2E7D32; }
     .filter-select { padding: 9px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: .88rem; background: #fafafa; outline: none; }
     .filter-select:focus { border-color: #2E7D32; background: #fff; }
     /* Điều hướng tháng (Sổ chi phí) */
@@ -565,14 +565,13 @@
     .st-chip.s-giaotc.on    { background: #E0F2F1; color: #00695C; border-color: #00695C; }
     .st-chip.s-hoanthanh.on { background: #E8F5E9; color: #2E7D32; border-color: #2E7D32; }
     .st-chip.s-huy.on       { background: #FFEBEE; color: #C62828; border-color: #C62828; }
-    /* Sổ chi phí: nút lịch đang lọc ngày riêng + hàng lọc danh sách (tìm chữ + chip loại) */
-    .filter-select.dang-loc, .month-display.dang-loc { border-color: #2E7D32; color: #2E7D32; font-weight: 700; }
+    /* Nút chữ kỳ (Sổ chi phí, Báo cáo): bấm = mở lịch dùng chung */
     button.month-display { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
     @media (hover: hover) and (pointer: fine) { button.month-display:hover { border-color: #2E7D32; } }
     @media (max-width: 820px) {
-      /* Khách hàng + Sản phẩm + Đánh giá + Sổ chi phí + Giao hôm nay: bảng → thẻ */
+      /* Khách hàng + Sản phẩm + Đánh giá + Giao hôm nay: bảng → thẻ (Sổ chi phí: từ 1279px trở xuống, ở phần 13) */
       #customersTable .table-desktop, #productsTable .table-desktop, #testimonialsList .table-desktop,
-      #expensesTable .table-desktop, #dashboardToday .table-desktop { display: none; }
+      #dashboardToday .table-desktop { display: none; }
       .mc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
       .mc-title { font-weight: 700; }
       .mc-sub { color: #557355; font-size: .85rem; margin-top: 2px; }
@@ -597,6 +596,12 @@
       padding-left: 38px; border: 1px solid #dfe5de; border-radius: 10px;
       background: #fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%238a978a" stroke-width="2" stroke-linecap="round"%3E%3Ccircle cx="11" cy="11" r="8"/%3E%3Cpath d="m21 21-4.3-4.3"/%3E%3C/svg%3E') no-repeat 13px 50% / 16px;
     }
+    /* Nút × xoá chữ trong ô tìm (type="search", Chrome / Safari): tròn xanh xám cùng tông admin, thay nút × xanh dương mặc định (22/12/2026) */
+    .filter-search::-webkit-search-cancel-button, .fx-in input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-left: 8px; border-radius: 50%; cursor: pointer;
+      background: #EEF2EB url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%235d6b5c" stroke-width="3" stroke-linecap="round"%3E%3Cpath d="M7 7l10 10M17 7 7 17"/%3E%3C/svg%3E') center / 10px no-repeat;
+    }
+    @media (hover: hover) and (pointer: fine) { .filter-search::-webkit-search-cancel-button:hover, .fx-in input[type="search"]::-webkit-search-cancel-button:hover { background-color: #DDE8D8; } }
     /* Trạng thái đơn: chấm màu nhỏ + chữ, thay cho khối màu đặc */
     .s-moi { --st: #FB8C00; }
     .s-xacnhan { --st: #1E88E5; }
@@ -1641,13 +1646,81 @@
 
 
     /* ══ 13 · Tab Sổ chi phí + Nguyên liệu ══════════════════════════════════════════ */
-    .ex-loc { margin: 22px 0 0; }
-    .ex-loc .filter-search { flex: 0 1 300px; }
-    .ex-loai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Màu từng loại chi phí (22/12/2026, thay bảng màu CAT_MAU trong JS) — JS gắn lớp bằng lopLoai(loại): --st = chấm / viền chip /
+       thanh tỷ trọng, --nen + --dam = ô biểu tượng loại + chữ loại. Thêm loại mới: thêm 1 lớp ở đây + 1 dòng CAT_LOP / CAT_IC */
+    .cp-hoa { --st: #2E7D32; --nen: #E8F5E9; --dam: #2E7D32; }
+    .cp-pk { --st: #FB8C00; --nen: #FFF3E0; --dam: #E65100; }
+    .cp-vc { --st: #1E88E5; --nen: #E3F2FD; --dam: #1565C0; }
+    .cp-khac { --st: #9E9E9E; --nen: #F0F1EE; --dam: #6b6b6b; }
+    /* Thanh kỳ = kiểu Báo cáo (.bc-loc / .bc-nav / .bc-ky-chips ở phần 14): ‹ kỳ › + chip Tuần này · Tháng này · Tháng trước */
+    #panelExpenses .ex-ky { margin-bottom: 16px; }
+    /* Hàng lọc danh sách: ô tìm + chip loại cỡ nhỏ. Không có chip "Tất cả" (như Đơn hàng): đang chọn 1 loại thì đầu hàng có nút ✕ */
+    .ex-loc { margin: 22px 0 0; gap: 8px; }
+    .ex-loc .filter-search { flex: 0 1 300px; height: 36px; padding-top: 0; padding-bottom: 0; }
+    .ex-loai-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ex-loai-chips .st-chip, .ex-loai-chips .st-chip.on { height: 32px; padding: 0 12px; font-size: .8rem; gap: 6px; }
+    .ex-loai-chips .st-chip.st-bo { width: 32px; padding: 0; }
     .st-chip.ex-loai.on { background: #fff; color: #1f2a1f; border-color: var(--st); }
     .st-chip .ex-dem { font-size: .72rem; color: #9aa79a; font-weight: 600; }
-    .ex-ket-loc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .88rem; color: #5d6b5c; margin-bottom: 12px; }
+    /* Dòng đếm trên danh sách: "29 khoản chi" · đang lọc: "20 khoản · 2.880.000đ" */
+    .ex-ket-loc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 2px 10px; font-size: .85rem; color: #557355; }
     .ex-ket-loc strong { color: #C62828; }
+    /* Danh sách (22/12/2026, shop chọn B): ô đầu = ảnh hoá đơn nếu có, không thì biểu tượng LOẠI tô màu (cùng bộ với ô chọn Loại của
+       form); chia theo NGÀY — đầu mỗi ngày ghi số khoản + tổng ngày; bấm 1 dòng = mở form sửa (nút Xoá nằm trong form) */
+    #expensesTable { margin-top: 0; }
+    .ex-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--nen); color: var(--dam); }
+    .ex-ic .ic { width: 20px; height: 20px; }
+    .ex-loai-chu { color: var(--dam); font-weight: 600; }
+    .bang-chi .thumb { width: 40px; height: 40px; border-radius: 12px; }
+    .bang-chi td { padding-top: 10px; padding-bottom: 10px; }
+    .bang-chi tbody tr:not(.ex-nhom) { cursor: pointer; }
+    .bang-chi .ex-mh { font-weight: 600; color: #1f2a1f; }
+    td.ex-ghi-o { font-size: .85rem; color: #555; max-width: 200px; }
+    .bang-chi tr.ex-nhom td { padding: 16px 16px 7px; background: #FBF8F2; border-bottom: 1px solid #efe9dc; }
+    @media (hover: hover) and (pointer: fine) { .data-table.bang-chi tr.ex-nhom:hover td { background: #FBF8F2; } }
+    .ex-nhom-o, .ex-nhom-dt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .ex-nhom-o b, .ex-nhom-dt b { font-size: .86rem; color: #1f3a22; }
+    .ex-nhom-o b small, .ex-nhom-dt b small { font-weight: 600; color: #7a877a; font-size: .8rem; margin-left: 6px; }
+    .ex-nhom-o span, .ex-nhom-dt span { font-size: .8rem; color: #5d6b5c; font-weight: 600; white-space: nowrap; }
+    .ex-nhom-o span strong, .ex-nhom-dt span strong { color: #1f2a1f; }
+    /* Đổi kỳ mà mạng chậm (quá 0,15 giây): số của kỳ cũ mờ đi, không bấm được — biết là đang tải (23/12/2026, loadExpenses) */
+    .dang-doi-ky { opacity: .45; pointer-events: none; transition: opacity .2s; }
+    /* Khoản vừa thêm / sửa: nền xanh nhạt rồi nhạt dần về nền thường (không ghi "to" → về đúng màu sẵn có của dòng) */
+    @keyframes exVua { from { background-color: #DDEFD9; } }
+    .bang-chi tr.ex-vua td, .ex-hang.ex-vua { animation: exVua 1.6s ease-out; }
+    @media (max-width: 1279px) {
+      /* Danh sách gọn như Khách hàng — 1 khung trắng, mỗi khoản 1 hàng, đầu mỗi ngày 1 dải kem ngăn nhóm. Dùng cho MỌI màn dưới
+         1280px, không chỉ điện thoại (23/12/2026, như Đơn hàng): bảng 8 cột cần ~1050px — màn 821–1279 (iPad nằm ngang, laptop
+         nhỏ / phóng to chữ) bảng khuất cột Ghi chú + nút + tổng ngày, phải kéo ngang (đo: 900px tràn 75px, tên dài tràn 228px) */
+      #expensesTable .table-desktop { display: none; }
+      #expensesTable .cards-mobile.ex-ds { display: flex; flex-direction: column; gap: 0; background: #fff; border: 1px solid #e6ece5;
+                                           border-radius: 14px; overflow: hidden; }
+      .ex-hang { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-top: 1px solid #f0f3ef; cursor: pointer;
+                 -webkit-tap-highlight-color: rgba(46,125,50,.08); }
+      .ex-ds > .ex-hang:first-child, .ex-nhom-dt + .ex-hang { border-top: 0; }
+      .ex-hang:active { background: #f6f9f5; }
+      .ex-hang .thumb { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; }
+      .ex-tt { flex: 1; min-width: 0; }
+      .ex-ten-h { font-weight: 700; font-size: .94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ex-phu { font-size: .8rem; color: #6b7a6a; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ex-ghi-h { font-size: .78rem; color: #8a7d62; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ex-tien-h { font-weight: 700; font-size: .92rem; white-space: nowrap; flex-shrink: 0; }
+      .ex-nhom-dt { gap: 10px; padding: 10px 12px 7px; background: #FBF8F2; border-top: 1px solid #efe9dc; border-bottom: 1px solid #f3eee3; }
+      .ex-ds > .ex-nhom-dt:first-child { border-top: 0; }
+      .ex-nhom-dt b { font-size: .82rem; }
+      .ex-nhom-dt b small { margin-left: 5px; font-size: .78rem; }
+      .ex-nhom-dt span { font-size: .78rem; }
+    }
+    @media (min-width: 821px) and (max-width: 1279px) and (hover: hover) and (pointer: fine) { .ex-hang:hover { background: #f8faf7; } }
+    @media (max-width: 820px) {
+      #panelExpenses .ex-loc .filter-search { height: 40px; }
+      /* Chip loại 1 hàng vuốt ngang, sát 2 mép (như hàng chip Báo cáo) */
+      #panelExpenses .ex-loai-chips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px; }
+      #panelExpenses .ex-loai-chips::-webkit-scrollbar { display: none; }
+      #panelExpenses .ex-loai-chips .st-chip { flex-shrink: 0; white-space: nowrap; }
+    }
+    /* Dùng chuột (cửa sổ hẹp): chuột không vuốt ngang được → xuống dòng, hiện đủ hết (như .sp-chips) */
+    @media (max-width: 820px) and (hover: hover) and (pointer: fine) { #panelExpenses .ex-loai-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; } }
     .mt-name { flex: 1; min-width: 0; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mt-price { color: #2E7D32; font-weight: 600; font-size: .85rem; white-space: nowrap; }
     /* Bảng sửa nguyên liệu — các lần nhập kiểu DÒNG THỜI GIAN theo tháng (08/11/2026, shop chọn mẫu 3): đầu tháng ghi số lần +
@@ -1687,31 +1760,32 @@
     .nl-meo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: -2px 0 10px; font-size: .74rem; color: #8a978a; }
     .nl-meo .gia-xu { width: 15px; height: 15px; }
     .nl-meo .gia-xu .ic { width: 10px; height: 10px; }
-    @media (max-width: 820px) {
-      /* thẻ có ảnh bên trái (chi phí, giao hôm nay) */
-      .exp-card { display: flex; gap: 12px; }
-      .exp-card .thumb { width: 56px; height: 56px; flex-shrink: 0; }
-      .exp-card .exp-info { flex: 1; min-width: 0; }
-    }
     /* Sổ chi phí: tỷ trọng */
     .ex-tong { margin-left: auto; font-weight: 700; font-size: 1.1rem; color: #C62828; }
     .ex-card { background: #fff; border: 1px solid #e3e8e2; border-radius: 14px; padding: 16px; }
     .ex-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #f0f3ef; margin-bottom: 14px; }
-    .ex-bar span { display: block; height: 100%; }
+    .ex-bar span { display: block; height: 100%; background: var(--st, #9E9E9E); }
     .ex-bar span + span { border-left: 2px solid #fff; }
     .ex-rows { display: flex; flex-direction: column; }
     .ex-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; font-size: .95rem; }
     .ex-row + .ex-row { border-top: 1px solid #f0f3ef; }
-    .ex-dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+    .ex-dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; background: var(--st, #9E9E9E); }
     .ex-ten { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ex-pt { font-weight: 700; color: #5d6b5c; min-width: 42px; text-align: right; }
     .ex-so { font-weight: 700; min-width: 96px; text-align: right; }
     .ex-cot .ex-h5:first-child { margin-top: 0; }
+    .ex-cot + .ex-cot .ex-h5 { margin-top: 18px; }   /* xếp 1 cột: tiêu đề "Mặt hàng…" từng dính sát dòng trên (23/12/2026) */
     .ex-h5 { margin: 16px 0 4px; font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #7a877a; }
     .ex-row-mh { font-size: .88rem; }
     .ex-row-mh .ex-ten { font-weight: 600; flex: 0 1 38%; }
     .ex-mini { flex: 1; height: 6px; background: #f0f3ef; border-radius: 3px; overflow: hidden; }
     .ex-mini span { display: block; height: 100%; background: #81C784; border-radius: 3px; }
+    /* Cột hẹp (2 cột trên màn 1000–1099px, điện thoại ≤ 360px): thanh nhỏ còn vài px mà tên bị cắt còn "Hồng …" → ẩn thanh, nhường
+       chỗ cho tên (% vẫn còn) — 23/12/2026 */
+    @media (min-width: 1000px) and (max-width: 1099px), (max-width: 360px) {
+      .ex-row-mh .ex-mini { display: none; }
+      .ex-row-mh .ex-ten { flex: 1 1 auto; }
+    }
     /* Dòng lãi cùng kỳ → Báo cáo (21/10/2026: khối Doanh thu cũ chuyển hẳn sang Báo cáo) */
     .ex-lai { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 760px; margin-bottom: 16px; padding: 10px 14px;
               border: 1px solid #e3e8e2; border-radius: 12px; background: #fff; font: inherit; font-size: .88rem; color: #3d4a3c; cursor: pointer; text-align: left; }
@@ -1721,13 +1795,15 @@
     .ex-lai b:first-child { color: #2E7D32; }
     .ex-lai b.am { color: #C62828; }
     .ex-lai .ic { color: #2E7D32; flex-shrink: 0; }
-    @media (min-width: 821px) {
-      /* Máy tính: 2 cột (theo loại | mặt hàng tốn nhất) — góp ý 24/09: 1 cột dài chiếm quá nhiều chỗ */
-      .ex-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding: 14px 18px; }
+    @media (min-width: 1000px) {
+      /* Máy tính: 2 cột (theo loại | mặt hàng tốn nhất) — góp ý 24/09: 1 cột dài chiếm quá nhiều chỗ. Từ 1000px (23/12/2026):
+         821–999 (iPad dọc, cửa sổ hẹp) chia 2 thì mỗi cột ~230px, tên chỉ còn "Hồng đ…", "Vận chuy…" → giữ 1 cột như điện thoại */
+      /* minmax(0, 1fr): tên mặt hàng dài (không xuống dòng) từng đẩy cột phải ra ngoài thẻ, trang tràn ngang 228px ở 1024px (23/12/2026) */
+      .ex-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; padding: 14px 18px; }
       .ex-card .ex-bar { grid-column: 1 / -1; height: 10px; margin-bottom: 12px; }
       .ex-row { padding: 6px 2px; font-size: .9rem; }
       .ex-cot + .ex-cot { border-left: 1px solid #f0f3ef; padding-left: 32px; margin-left: -1px; }
-      .ex-cot .ex-h5 { margin-top: 0; }
+      .ex-cot .ex-h5, .ex-cot + .ex-cot .ex-h5 { margin-top: 0; }
     }
     /* Nguyên liệu */
     .mt-mo-ta { font-size: .83rem; color: #7a877a; margin-bottom: 12px; }
@@ -1739,15 +1815,17 @@
     .mt-main .mt-name { flex: 1; min-width: 0; font-weight: 600; display: flex; flex-direction: column; }
     .mt-main .mt-name small { font-weight: 600; color: #7a877a; font-size: .76rem; }
     .mt-main .mt-name small .mt-trung { color: #B26A00; }
+    .mt-main .mt-name small .mt-gan { color: #8a978a; }
     .mt-main .mt-price { font-weight: 700; color: #2E7D32; white-space: nowrap; }
+    /* Chip loại trên danh sách nguyên liệu (22/12/2026, cùng kiểu chip loại Sổ chi phí). Hàng nguyên liệu không còn nút thùng rác:
+       bấm hàng → bảng sửa có nút Xoá */
+    #mtLoaiChips { margin: 10px 0 2px; }
+    #mtLoaiChips:empty { display: none; }
     .mt-them { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border: 1px dashed #2E7D32; border-radius: 12px;
                background: #F1F8F1; color: #2E7D32; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
     @media (max-width: 820px) {
       .ex-so { min-width: 84px; }
     }
-    #expensesTable { margin-top: 18px; }
-    td.ex-ghi-o { font-size: .85rem; color: #555; max-width: 200px; }
-    .mc-sub.ex-mc-ghi { color: #555; }
     #materialEditModal { z-index: 1150; }
     #materialEditModal .modal-footer.hai-dau { display: flex; justify-content: space-between; gap: 10px; }
     #saveMaterialBtn { flex: 1; max-width: 260px; }
@@ -1762,8 +1840,10 @@
     @media (max-width: 480px) {
       #materialEditModal .fx-cat button { flex-direction: column; gap: 3px; height: 54px; padding: 0 2px; font-size: .74rem; }
     }
-    #materialEditModal .modal-footer .act-xoa { flex: 0 0 auto; width: auto; padding: 0 14px; gap: 6px; color: #8a5a5a; font-weight: 600; font-size: .86rem; }
-    #materialEditModal .modal-footer .act-xoa .act-txt { display: inline; }
+    /* Nút Xoá có chữ ở chân bảng sửa nguyên liệu + form sửa khoản chi (22/12/2026: danh sách chi điện thoại không còn nút Xoá) */
+    #materialEditModal .modal-footer .act-xoa, #expenseModal .modal-footer .act-xoa {
+      flex: 0 0 auto; width: auto; padding: 0 14px; gap: 6px; color: #8a5a5a; font-weight: 600; font-size: .86rem; }
+    #materialEditModal .modal-footer .act-xoa .act-txt, #expenseModal .modal-footer .act-xoa .act-txt { display: inline; }
 
 
     /* ══ 14 · Tab Báo cáo (+ Công cụ: sao lưu, ảnh nhỏ; đối soát chỉ số) ════════════ */
@@ -1818,6 +1898,7 @@
     .db-tool .bk-mo-ta { font-size: .78rem; color: #7a877a; margin-top: 2px; max-width: none; }
     .db-tool .bk-cuoi { font-size: .78rem; margin-top: 3px; }
     .db-tool .btn-outline { padding: 7px 14px; font-size: .84rem; }
+    /* Thanh kỳ ‹ kỳ › + chip nhanh — Sổ chi phí dùng CHUNG các lớp .bc-loc / .bc-nav / .bc-ky-chips (22/12/2026) */
     .bc-loc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .bc-nav .month-display { min-width: 150px; }
     .bc-nav .month-display .ic { width: 15px; height: 15px; }
@@ -2393,6 +2474,8 @@
     .sp-chips .fx-chip .ic { width: 14px; height: 14px; }
     .sp-chips .fx-chip.canh { border-color: #FFCC80; color: #E65100; }
     .sp-chips .fx-chip.canh.on { background: #FFF3E0; }
+    /* Không còn chip "Tất cả" (22/12/2026, như Đơn hàng): đang lọc thì đầu hàng có nút ✕ (nutBoLoc) — viền mảnh như chip bên cạnh */
+    .sp-chips .st-chip.st-bo { border-width: 1px; border-color: #dfe5de; }
     .sp-tc { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 560px; margin-bottom: 14px;
              background: #fff; border: 1px solid #e6ece5; border-radius: 14px; padding: 9px 12px; }
     .sp-tc-h { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -2722,10 +2805,10 @@
     .panel-topbar h1, .content h2 { font-family: 'Nunito', 'Be Vietnam Pro', sans-serif; color: #1f3a22; }
     /* Thẻ nổi: mọi khối nền trắng của các tab (danh sách dò 06/11/2026 trên test/xem-admin.html) */
     .deliv-calendar, .bst-card, .gallery-admin-item, .ct-muc, .order-card, .m-card, .db-tool,
-    .dv, .ex-card, .ex-lai, .kk-alb, .kh-ds, .sp-ds, .sp-tc, .bc-o, .bc-tt, .data-table, .pg-bar {
+    .dv, .ex-card, .ex-lai, .kk-alb, .kh-ds, .sp-ds, .ex-ds, .sp-tc, .bc-o, .bc-tt, .data-table, .pg-bar {
       border-radius: 18px; box-shadow: 0 1px 2px rgba(70,55,30,.05), 0 10px 28px rgba(70,55,30,.07);
     }
-    .deliv-calendar, .ct-muc, .order-card, .m-card, .db-tool, .ex-card, .ex-lai, .kk-alb, .kh-ds, .sp-ds,
+    .deliv-calendar, .ct-muc, .order-card, .m-card, .db-tool, .ex-card, .ex-lai, .kk-alb, .kh-ds, .sp-ds, .ex-ds,
     .sp-tc, .bc-o, .bc-tt, .pg-bar { border-color: rgba(120,100,60,.1); }
 
 
@@ -2842,7 +2925,7 @@
         <div class="filter-bar">
           <input type="search" id="productSearch" class="filter-search" placeholder="Tìm tên mẫu hoa…" oninput="renderProducts()">
         </div>
-        <!-- Lọc nhanh: Tất cả · Trang chủ · từng BST đang bật · Chưa vào BST (spVeLoc vẽ) -->
+        <!-- Lọc nhanh: Trang chủ · từng BST đang bật · Chưa vào BST (spVeLoc vẽ). Không có "Tất cả": bấm lại chip / nút ✕ = bỏ lọc -->
         <div id="spChips" class="sp-chips"></div>
         <!-- 4 ô trang chủ: web chỉ lấy 4 mẫu nổi bật đầu tiên (loadFeatured, .limit(4)) -->
         <div id="spTrangChu"></div>
@@ -3003,25 +3086,25 @@
           <button class="btn-green an-tren-dt" onclick="openExpenseModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm chi phí</button>
         </div>
       </div>
-      <div class="filter-bar">
-        <div class="month-nav">
-          <button type="button" class="month-arrow" onclick="expenseStepMonth(-1)" title="Tháng trước" aria-label="Tháng trước"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <!-- Thanh kỳ giống Báo cáo (22/12/2026): ‹ kỳ › (bấm chữ kỳ = lịch: 1 ngày / khoảng ngày) · chip Tuần này · Tháng này · Tháng trước.
+           ‹ › đi theo kiểu kỳ đang xem (tháng → tháng, tuần → tuần…). Không còn nút "Xóa lọc": bấm "Tháng này" là về như lúc mới mở. -->
+      <div class="bc-loc ex-ky">
+        <div class="month-nav bc-nav">
+          <button type="button" class="month-arrow" onclick="exBuoc(-1)" title="Kỳ trước" aria-label="Kỳ trước"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
           <input type="hidden" id="expenseMonth">
-          <!-- Bấm chính ô tháng để mở lịch: chọn 1 ngày / khoảng ngày / cả tháng khác -->
           <div class="date-pick-wrap">
             <button type="button" id="expenseMonthDisplay" class="month-display" onclick="lnMo('chi')" title="Chọn ngày / khoảng ngày">—</button>
             <div id="exLocNgayPop" class="date-pop" style="display:none"></div>
           </div>
-          <button type="button" class="month-arrow" onclick="expenseStepMonth(1)" title="Tháng sau" aria-label="Tháng sau"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+          <button type="button" class="month-arrow" onclick="exBuoc(1)" title="Kỳ sau" aria-label="Kỳ sau"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
         </div>
-        <button type="button" id="expenseThisMonthBtn" class="chip-thismonth" onclick="expenseSetThisMonth()">Tháng này</button>
-        <button type="button" class="btn-clear" onclick="exXoaLoc()">Xóa lọc</button>
+        <div id="exKyChips" class="bc-ky-chips"></div>
         <!-- Khoảng ngày tự chọn (trống = cả tháng expenseMonth). exDen trống = đúng 1 ngày exTu -->
         <input type="hidden" id="exTu">
         <input type="hidden" id="exDen">
       </div>
       <div id="expenseSummary"></div>
-      <!-- Lọc danh sách khoản chi (không đổi số tổng hợp ở trên): tìm chữ + loại -->
+      <!-- Lọc danh sách khoản chi (không đổi số tổng hợp ở trên): tìm chữ + chip loại (không có "Tất cả" — đang chọn thì có nút ✕) -->
       <div class="filter-bar ex-loc">
         <input type="search" id="exSearch" class="filter-search" placeholder="Tìm mặt hàng / ghi chú…" oninput="renderExpensesKeep()">
         <span id="exLoaiChips" class="ex-loai-chips"></span>
@@ -3097,7 +3180,7 @@
       <div class="filter-bar">
         <input type="search" id="customerSearch" class="filter-search" placeholder="Tìm theo tên hoặc SĐT…" oninput="renderCustomers()">
       </div>
-      <!-- Lọc nhanh: Tất cả · Khách quen (từ 2 đơn) · Chưa có đơn (khVeLoc vẽ) -->
+      <!-- Lọc nhanh: Khách quen (từ 2 đơn) · Chưa có đơn (khVeLoc vẽ). Không có "Tất cả": bấm lại chip / nút ✕ = bỏ lọc -->
       <div id="khChips" class="sp-chips"></div>
       <div id="customersTable"><div class="loading-state">Đang tải…</div></div>
     </div>
@@ -4068,6 +4151,8 @@
       <!-- Một ô vừa tìm vừa thêm: gõ tên → không thấy thì có nút "Thêm" ngay đầu danh sách -->
       <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="mtSearch" placeholder="Tìm hoặc thêm nguyên liệu…" autocomplete="off"
              oninput="renderMaterialsList()" onkeydown="if(event.key==='Enter'){event.preventDefault();addMaterial()}"></label>
+      <!-- Chip loại (renderMaterialsList vẽ): không có "Tất cả", đang chọn thì có nút ✕ -->
+      <div id="mtLoaiChips" class="ex-loai-chips"></div>
       <div id="materialsList" class="mt-list"></div>
     </div>
   </div>
@@ -4201,6 +4286,8 @@
         </div>
       </div>
       <div class="modal-footer fx-foot">
+        <!-- Chỉ hiện khi SỬA khoản chi (openExpenseModal bật/tắt) -->
+        <button type="button" class="act act-xoa" id="exXoaNut" title="Xoá khoản chi" aria-label="Xoá khoản chi" onclick="exXoaTuForm()" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="act-txt">Xoá</span></button>
         <button type="submit" class="btn-green gian-ra" id="saveExpenseBtn">Lưu</button>
       </div>
     </form>
@@ -4806,7 +4893,7 @@ let bcTabDt = 'mau'               // điện thoại: khối đang hiện dướ
 const BC_SO_THANG = 12
 const BC_CHUA_GHI = 'Chưa ghi'
 const BC_KY = [                   // [tên, cách tính khoảng từ hôm nay]
-  ['7 ngày', hn => [bcCongNgay(hn, -6), hn]],
+  ['Tuần này', hn => tuanCua(hn)],   // thứ Hai → Chủ nhật (22/12/2026, trước là "7 ngày" gần nhất) — cùng chip với Sổ chi phí
   ['Tháng này', hn => thangDauCuoi(hn.slice(0, 7))],
   ['Tháng trước', hn => thangDauCuoi(bcThang(hn.slice(0, 7), -1))],
   ['Quý này', hn => { const dau = bcThang(hn.slice(0, 4) + '-01', Math.floor((Number(hn.slice(5, 7)) - 1) / 3) * 3); return [dau + '-01', thangDauCuoi(bcThang(dau, 2))[1]] }],
@@ -4839,12 +4926,13 @@ function bcSetRange(tu, den) {    // tu trống = về tháng này
 }
 // Mở Báo cáo ở 1 kỳ (trống = tháng này) — nút "Báo cáo chi tiết" ở Tổng quan, dòng lãi ở Sổ chi phí
 function moBaoCao(tu = '', den = '') { bcSetRange(tu, den); moTab('Reports') }
-function bcChonKy(i) { const [a, b] = BC_KY[i][1](todayStr()); bcSetRange(a, b); bcVe() }
+function bcChonKy(i) { const [a, b] = BC_KY[i][1](todayStr()); bcSetRange(a, b); kyBam('bc'); bcVe() }
 // ‹ › : trọn tháng thì lùi/tiến đúng số tháng đó (tháng → tháng, quý → quý, năm → năm), không thì đúng số ngày
 function bcBuoc(d) {
   const { tu, den } = bcKy(), n = bcSoThangTron(tu, den)
   if (n) { const t = bcThang(tu.slice(0, 7), d * n); bcSetRange(t + '-01', thangDauCuoi(bcThang(t, n - 1))[1]) }
   else { const dai = bcSoNgay(tu, den) + 1; bcSetRange(bcCongNgay(tu, d * dai), bcCongNgay(den, d * dai)) }
+  kyBam('bc')
   bcVe()
 }
 // Kỳ đang xem + kỳ để so { ttu, tden }
@@ -4861,11 +4949,12 @@ function bcKhoang() {
   if (hn >= tu && hn < den) { const c = bcCongNgay(ttu, bcSoNgay(tu, hn)); if (c < tden) tden = c }
   return { tu, den, ttu, tden }
 }
-// "Tháng 10/2026" · "Quý 4/2026" · "Năm 2026" · "05/10 – 11/10" · "11/10/2026"
+// "Tháng 10/2026" · "Quý 4/2026" · "Năm 2026" · "Tuần 21/12 – 27/12" · "05/10 – 11/10" · "11/10/2026"
 function bcNhan(tu, den) {
   const n = bcSoThangTron(tu, den), y = tu.slice(0, 4), m = Number(tu.slice(5, 7))
   if (n === 12 && m === 1) return 'Năm ' + y
   if (n === 3 && (m - 1) % 3 === 0) return `Quý ${(m + 2) / 3}/${y}`
+  if (laTuan(tu, den)) return 'Tuần ' + nhanTuan(tu, den)
   return nhanKhoangNgay(tu, den === tu ? '' : den)
 }
 
@@ -5139,6 +5228,7 @@ function bcVe() {
     ${tab}
     ${khoi.map(([k, html]) => html.replace('<section class="bc-o"', `<section class="bc-o${bcTabDt === k ? '' : ' an-dt'}" data-n="${k}"`)).join('')}
   </div>`
+  kyTruot('bc', K.tu, [document.getElementById('bcNoiDung')])   // vừa bấm đổi kỳ → trượt theo hướng thời gian
 }
 
 // Khung 1 khối: tiêu đề + nút (i) + nút phụ bên phải (tuỳ chọn) + thân
@@ -5632,9 +5722,14 @@ function nlKhop(ten) {
   return materials.find(m => tenKhoa(m.name) === k)
     || (!coDau(ten) && materials.find(m => tenTho(m.name) === tenTho(ten))) || null
 }
-// Tên chuẩn để ghi vào Sổ chi phí: theo đúng tên nguyên liệu nếu khớp, không thì gọn dấu cách + Unicode dựng sẵn
-function nlTenChuan(ten) {
+// Tên gọn: Unicode dựng sẵn, bỏ dấu cách thừa, VIẾT HOA chữ đầu ("cành thông" → "Cành thông", 22/12/2026 — chỉ chữ đầu, chữ sau giữ nguyên)
+function tenGon(ten) {
   const t = String(ten ?? '').normalize('NFC').trim().replace(/\s+/g, ' ')
+  return t ? t.charAt(0).toLocaleUpperCase('vi') + t.slice(1) : ''
+}
+// Tên chuẩn để ghi vào Sổ chi phí: theo đúng tên nguyên liệu nếu khớp, không thì tên gọn (tenGon)
+function nlTenChuan(ten) {
+  const t = tenGon(ten)
   return t ? (nlKhop(t)?.name || t) : null
 }
 function saiMotChu(a, b) {   // khác nhau đúng 1 chữ (thêm / bớt / gõ nhầm)
@@ -5756,11 +5851,21 @@ function pickCustomer(key, id) {
   showToast(`Đã chọn khách: ${c.name || c.phone}`)
 }
 
-// Autocomplete ô "Mặt hàng" trong form chi phí — gõ không dấu vẫn ra ("thuy" → "Thúy châu"), khớp từ đầu tên lên trước
+// Tìm kiểu sổ tay (23/12/2026) — Sổ chi phí + Nguyên liệu: mỗi chữ gõ phải khớp ĐẦU một chữ trong dòng, bỏ dấu cả 2 bên.
+// "hong" / "hồng" ra "Hồng đỏ" mà KHÔNG ra "Cành thông" nữa (trước so chuỗi con: "hong" nằm giữa "tHONG"); "tu cau" vẫn ra
+// "Cẩm tú cầu", "giay" ra "Giấy gói". Không dùng cho ô tìm có SĐT (gõ 4 số cuối phải ra) — Khách hàng giữ so chuỗi con.
+function khopTim(go, chu) {
+  const cu = noAccent(go).split(/[^0-9a-z]+/).filter(Boolean)
+  if (!cu.length) return true
+  const tu = noAccent(chu).split(/[^0-9a-z]+/)
+  return cu.every(c => tu.some(t => t.startsWith(c)))
+}
+// Autocomplete ô "Mặt hàng" trong form chi phí + danh sách Nguyên liệu — gõ không dấu vẫn ra ("thuy" → "Thúy châu"),
+// khớp từ đầu tên lên trước
 function nlTim(raw) {
   const q = tenTho(raw)
   if (!q) return materials
-  return materials.map(mt => ({ mt, t: tenTho(mt.name) })).filter(x => x.t.includes(q))
+  return materials.filter(mt => khopTim(raw, mt.name)).map(mt => ({ mt, t: tenTho(mt.name) }))
     .sort((a, b) => (b.t.startsWith(q) - a.t.startsWith(q)) || a.mt.name.localeCompare(b.mt.name, 'vi')).map(x => x.mt)
 }
 // Đã có nguyên liệu trùng / gần như trùng (chỉ khác dấu) → KHÔNG mời "Thêm" nữa, kẻo ra 2 nguyên liệu cùng một thứ
@@ -5817,9 +5922,13 @@ async function addMaterialFromInput() {
 }
 
 // ── Modal quản lý nguyên liệu ──
+let mtLoai = ''   // chip loại đang chọn trong danh sách nguyên liệu ('' = tất cả)
+function mtChonLoai(i) { const c = EXPENSE_CATS[i] || ''; mtLoai = mtLoai === c ? '' : c; resetListLimit('materials'); renderMaterialsList() }
+function mtBoLoai() { mtLoai = ''; resetListLimit('materials'); renderMaterialsList() }
 async function openMaterialsModal() {
   if (!materials.length) await loadMaterials()
   document.getElementById('mtSearch').value = ''
+  mtLoai = ''
   renderMaterialsList()
   document.getElementById('materialsModal').style.display = 'flex'
   // Đếm số lần nhập của từng nguyên liệu (tải lại mỗi lần mở — máy khác có thể vừa ghi thêm)
@@ -5830,28 +5939,38 @@ function closeMaterialsModal() { anModal('materialsModal') }
 function renderMaterialsList() {
   const el = document.getElementById('materialsList')
   const goRaw = document.getElementById('mtSearch').value.trim()
-  const list = nlTim(goRaw)
+  const tim = nlTim(goRaw)
+  const list = tim.filter(m => !mtLoai || m.category === mtLoai)
+  // Chip loại (22/12/2026, cùng kiểu chip loại Sổ chi phí): đếm theo kết quả tìm; không có "Tất cả" — đang chọn thì có nút ✕
+  const demLoai = c => tim.filter(m => m.category === c).length
+  document.getElementById('mtLoaiChips').innerHTML = !materials.length ? '' :
+    nutBoLoc(mtLoai, 'mtBoLoai', 'Bỏ lọc loại') + EXPENSE_CATS.map((c, i) => (demLoai(c) || mtLoai === c)
+      ? `<button type="button" class="st-chip ex-loai ${lopLoai(c)}${mtLoai === c ? ' on' : ''}" onclick="mtChonLoai(${i})">${mtLoai === c ? ic('check') : ''}${esc(c)} <span class="ex-dem">${demLoai(c)}</span></button>`
+      : '').join('')
+  // Nút thêm ghi đúng tên sẽ lưu (viết hoa chữ đầu)
   const nutThem = goRaw && !nlCoSan(goRaw)
-    ? `<button type="button" class="mt-them" onclick="addMaterial()">${ic('plus')}Thêm “${esc(goRaw)}”</button>` : ''
+    ? `<button type="button" class="mt-them" onclick="addMaterial()">${ic('plus')}Thêm “${esc(tenGon(goRaw))}”</button>` : ''
   if (!list.length) {
-    el.innerHTML = nutThem || '<div class="db-empty">Chưa có nguyên liệu nào — gõ tên ở ô trên để thêm.</div>'
+    el.innerHTML = nutThem || (tim.length ? '<div class="db-empty">Không có nguyên liệu nào thuộc loại này.</div>'
+      : '<div class="db-empty">Chưa có nguyên liệu nào — gõ tên ở ô trên để thêm.</div>')
     return
   }
-  const dem = {}, demNL = {}
-  ;(nlDong || []).forEach(e => { dem[e._k] = (dem[e._k] || 0) + 1 })
+  const dem = {}, gan = {}, demNL = {}
+  // nlDong xếp mới → cũ: dòng đầu tiên của mỗi tên = lần mua gần nhất
+  ;(nlDong || []).forEach(e => { dem[e._k] = (dem[e._k] || 0) + 1; if (!gan[e._k]) gan[e._k] = e.expense_date })
   materials.forEach(m => { const k = tenKhoa(m.name); demNL[k] = (demNL[k] || 0) + 1 })   // 2 nguyên liệu chỉ khác kiểu dấu
   const { shown } = limitList('materials', list)
-  // Bấm cả dòng = sửa / xem lịch sử giá; chỉ còn 1 nút xoá
+  const ngan = ds => ds.slice(8, 10) + '/' + ds.slice(5, 7) + (ds.slice(0, 4) === todayStr().slice(0, 4) ? '' : '/' + ds.slice(0, 4))
+  // Bấm cả dòng = sửa / xem lịch sử giá / xoá (nút Xoá nằm trong bảng sửa — hàng không còn thùng rác, 22/12/2026)
   el.innerHTML = nutThem + shown.map(mt => {
-    const n = nlDong ? dem[tenKhoa(mt.name)] || 0 : null
+    const k = tenKhoa(mt.name), n = nlDong ? dem[k] || 0 : null
     return `
 <div class="mt-row">
-  <button type="button" class="mt-main" onclick="openMaterialEditModal(${mt.id})" title="Sửa / xem lịch sử giá">
-    <span class="ex-dot" style="background:${CAT_MAU[mt.category] || '#9E9E9E'}"></span>
-    <span class="mt-name">${esc(mt.name)}<small>${esc(mt.category)}${n == null ? '' : ` · ${n ? n + ' lần nhập' : 'chưa nhập lần nào'}`}${demNL[tenKhoa(mt.name)] > 1 ? ' · <b class="mt-trung">trùng tên — mở để gộp</b>' : ''}</small></span>
+  <button type="button" class="mt-main" onclick="openMaterialEditModal(${mt.id})" title="Sửa / xem lịch sử giá / xoá">
+    <span class="ex-dot ${lopLoai(mt.category)}"></span>
+    <span class="mt-name">${esc(mt.name)}<small>${esc(mt.category)}${n == null ? '' : ` · ${n ? n + ' lần nhập' : 'chưa nhập lần nào'}`}${gan[k] ? ` · <span class="mt-gan">gần nhất ${ngan(gan[k])}</span>` : ''}${demNL[k] > 1 ? ' · <b class="mt-trung">trùng tên — mở để gộp</b>' : ''}</small></span>
     <span class="mt-price">${mt.last_price != null ? fmtVnd(mt.last_price) : '—'}</span>
   </button>
-  ${nutTT('trash', 'Xoá', `deleteMaterial(${mt.id})`, { xoa: true })}
 </div>`
   }).join('') + thanhTrangList('materials', 'renderMaterialsList')
 }
@@ -5996,7 +6115,11 @@ async function saveMaterialEdit(e) {
   const id = parseInt(document.getElementById('meId').value)
   const mt = materials.find(x => x.id === id)
   if (!mt) return
-  const name = nlTenChuan(document.getElementById('meName').value) || ''
+  // Gõ lại CHÍNH tên này chỉ khác hoa / thường ("bóng mờ" → "Bóng mờ") thì giữ đúng chữ vừa gõ — trước 22/12/2026 nlTenChuan trả
+  // về tên cũ của chính nó nên không sửa được chữ hoa. Mở ra bấm Lưu luôn cũng tự viết hoa chữ đầu. Khớp nguyên liệu KHÁC → báo trùng.
+  const go = document.getElementById('meName').value
+  const khop = nlKhop(go)
+  const name = khop && khop.id !== id ? khop.name : tenGon(go)
   if (materials.some(x => x.id !== id && tenKhoa(x.name) === tenKhoa(name))) {
     baoLoiO('meName', 'Đã có nguyên liệu trùng tên'); return
   }
@@ -6063,8 +6186,11 @@ async function deleteMaterial(id) {
 // ── Sổ chi phí ────────────────────────────────────
 let expenses = []
 const EXPENSE_CATS = ['Hoa', 'Phụ kiện', 'Vận chuyển', 'Khác']
-// Màu từng loại chi phí (thanh tỷ trọng ở Sổ chi phí)
-const CAT_MAU = { 'Hoa': '#2E7D32', 'Phụ kiện': '#FB8C00', 'Vận chuyển': '#1E88E5', 'Khác': '#9E9E9E' }
+// Mỗi loại: biểu tượng (cùng bộ với ô chọn Loại trong form) + lớp màu ở CSS phần 13 (chấm --st, ô biểu tượng --nen / --dam).
+// 22/12/2026: thay bảng màu CAT_MAU — màu chỉ còn khai 1 nơi (CSS).
+const CAT_IC = { 'Hoa': 'flower', 'Phụ kiện': 'gift', 'Vận chuyển': 'truck', 'Khác': 'dots' }
+const CAT_LOP = { 'Hoa': 'cp-hoa', 'Phụ kiện': 'cp-pk', 'Vận chuyển': 'cp-vc', 'Khác': 'cp-khac' }
+function lopLoai(c) { return CAT_LOP[c] || 'cp-khac' }
 
 const curMonthStr = () => new Date().toLocaleDateString('sv-SE').slice(0, 7)
 
@@ -6101,10 +6227,57 @@ function expenseStepMonth(delta) {
   loadExpenses()
 }
 
-function expenseSetThisMonth() {
-  document.getElementById('expenseMonth').value = curMonthStr()
-  exSetRange('', '')
+// Chip nhanh trên thanh kỳ (22/12/2026, giống Báo cáo). Tuần = thứ Hai → Chủ nhật của tuần hiện tại (tuanCua)
+const EX_KY = [
+  ['Tuần này', hn => tuanCua(hn)],
+  ['Tháng này', hn => thangDauCuoi(hn.slice(0, 7))],
+  ['Tháng trước', hn => thangDauCuoi(bcThang(hn.slice(0, 7), -1))],
+]
+function exChonKy(i) { const [a, b] = EX_KY[i][1](todayStr()); exSetRange(a, b); kyBam('chi'); loadExpenses() }
+// ‹ › đi theo đúng kiểu kỳ đang xem (như Báo cáo): tháng → tháng, tuần → tuần, 1 ngày → 1 ngày, khoảng tự chọn → đúng bấy nhiêu ngày
+function exBuoc(huong) {
+  const ky = exKy()
+  kyBam('chi')
+  if (!ky.tuChon) { expenseStepMonth(huong); return }
+  const n = bcSoThangTron(ky.tu, ky.den)
+  if (n) { const t = bcThang(ky.tu.slice(0, 7), huong * n); exSetRange(t + '-01', thangDauCuoi(bcThang(t, n - 1))[1]) }
+  else { const dai = bcSoNgay(ky.tu, ky.den) + 1; exSetRange(bcCongNgay(ky.tu, huong * dai), bcCongNgay(ky.den, huong * dai)) }
   loadExpenses()
+}
+// Chữ trên nút kỳ: "Tháng 12/2026" · "Tuần 21/12 – 27/12" · "22/12/2026" · "10/12 – 20/12"
+function nhanKyNut(ky) {
+  if (!ky.tuChon) { const [y, m] = exThangDangXem().split('-').map(Number); return `Tháng ${m}/${y}` }
+  return laTuan(ky.tu, ky.den) ? 'Tuần ' + nhanTuan(ky.tu, ky.den) : nhanKhoangNgay(ky.tu, ky.den === ky.tu ? '' : ky.den)
+}
+// Tên kỳ trong câu: "tháng này" · "tháng trước" · "tháng 10/2026" · "tuần này" · "tuần trước" · "tuần 07/12 – 13/12" ·
+// "hôm nay" · "hôm qua" · "ngày 15/10/2026" · "trong kỳ". Trước 22/12/2026 lùi sang tháng khác vẫn ghi "Lãi gộp tháng này".
+function tenKyChi(ky) {
+  const hn = todayStr()
+  if (!ky.tuChon) {
+    const th = exThangDangXem(), nay = hn.slice(0, 7)
+    return th === nay ? 'tháng này' : th === bcThang(nay, -1) ? 'tháng trước' : `tháng ${Number(th.slice(5))}/${th.slice(0, 4)}`
+  }
+  if (laTuan(ky.tu, ky.den)) {
+    const [dau] = tuanCua(hn)
+    return ky.tu === dau ? 'tuần này' : ky.tu === bcCongNgay(dau, -7) ? 'tuần trước' : 'tuần ' + nhanTuan(ky.tu, ky.den)
+  }
+  if (ky.tu === ky.den) return ky.tu === hn ? 'hôm nay' : ky.tu === bcCongNgay(hn, -1) ? 'hôm qua' : 'ngày ' + fmtDateVN(ky.tu)
+  return 'trong kỳ'
+}
+// Sau "Chưa ghi khoản chi nào …": "trong tuần này" · "hôm nay" · "ngày 15/10/2026" · "trong 10/12 – 20/12"
+function trongKyChi(ky) {
+  const t = tenKyChi(ky)
+  return t === 'trong kỳ' ? 'trong ' + nhanKyChi(ky) : /^(hôm|ngày)/.test(t) ? t : 'trong ' + t
+}
+// "tháng" / "tuần" / "ngày" / "khoảng ngày" — cho câu báo lưu khoản chi ngoài kỳ đang xem
+function loaiKyChi(ky) { return !ky.tuChon ? 'tháng' : laTuan(ky.tu, ky.den) ? 'tuần' : ky.tu === ky.den ? 'ngày' : 'khoảng ngày' }
+function veThanhKyChi(ky) {
+  document.getElementById('expenseMonthDisplay').innerHTML = ic('cal') + esc(nhanKyNut(ky))
+  const hn = todayStr()
+  document.getElementById('exKyChips').innerHTML = EX_KY.map(([nhan, f], i) => {
+    const [a, b] = f(hn)
+    return `<button type="button" class="chip-thismonth${a === ky.tu && b === ky.den ? ' active' : ''}" onclick="exChonKy(${i})">${nhan}</button>`
+  }).join('')
 }
 
 // Lọc danh sách theo loại (Hoa / Phụ kiện…) — '' = tất cả. Chỉ lọc ở máy: cả kỳ đã tải về rồi.
@@ -6112,53 +6285,61 @@ let exLoaiLoc = ''
 function exChonLoai(i) {
   const c = EXPENSE_CATS[i] || ''
   exLoaiLoc = exLoaiLoc === c ? '' : c
+  resetListLimit('expenses')
   renderExpensesKeep()
 }
-// Nút "Xóa lọc" trên cùng: về tháng này + bỏ tìm chữ + bỏ chọn loại
-function exXoaLoc() {
-  exLoaiLoc = ''
-  document.getElementById('exSearch').value = ''
-  expenseSetThisMonth()
-}
+function exBoLoai() { exLoaiLoc = ''; resetListLimit('expenses'); renderExpensesKeep() }   // nút ✕ đầu hàng chip loại
 function exBoLocDS() {
   exLoaiLoc = ''
   document.getElementById('exSearch').value = ''
   renderExpensesKeep()
 }
 function exLocDanhSach(list) {
-  const q = noAccent(document.getElementById('exSearch')?.value || '')   // gõ "hong" vẫn ra "Hồng"
-  return list.filter(e =>
-    (!exLoaiLoc || e.category === exLoaiLoc) &&
-    (!q || noAccent(`${e.item || ''} ${e.note || ''}`).includes(q)))
+  const go = document.getElementById('exSearch')?.value || ''   // gõ "hong" vẫn ra "Hồng" (khopTim: khớp đầu chữ, bỏ dấu)
+  return list.filter(e => (!exLoaiLoc || e.category === exLoaiLoc) && khopTim(go, `${e.item || ''} ${e.note || ''}`))
 }
 
+let _exLuot = 0   // bấm ‹ › liên tục: chỉ vẽ kết quả của LẦN BẤM CUỐI (lượt cũ về sau thì bỏ — trước 22/12/2026 số liệu có thể là của kỳ cũ)
+let _exHenMo = 0  // hẹn giờ làm mờ vùng số liệu khi tải lâu
+// Vùng số liệu của kỳ: dòng lãi + tổng chi, hàng tìm / chip loại, danh sách
+function exVungSo() {
+  return [document.getElementById('expenseSummary'), document.querySelector('#panelExpenses .ex-loc'), document.getElementById('expensesTable')]
+}
 async function loadExpenses() {
   const et = document.getElementById('expensesTable')
   if (et && !expenses.length) et.innerHTML = skeletonTable(5)
   loadMaterials()   // nạp nguyên liệu song song cho autocomplete
-  const month = exThangDangXem()                  // YYYY-MM
-  const ky = exKy()
-  const [y, m] = month.split('-').map(Number)
+  const ky = exKy(), luot = ++_exLuot
+  veThanhKyChi(ky)
+  if (!_exHay || _exHay.ngay !== todayStr()) taiHayMua()   // gợi ý "Hay mua" của form — tải sẵn, mở form là có ngay
+  // Nhãn kỳ đổi NGAY, số liệu về sau: mạng chậm (quá 0,15 giây) thì làm mờ số của kỳ cũ — biết là đang tải, không tưởng số đã
+  // đổi mà không đổi (23/12/2026). Nhanh hơn thì không mờ, đỡ nháy.
+  clearTimeout(_exHenMo)
+  if (expenses.length) _exHenMo = setTimeout(() => exVungSo().forEach(x => x && x.classList.add('dang-doi-ky')), 150)
 
-  // Nhãn kỳ dễ đọc + đánh dấu nút "Tháng này" / nút lịch khi đang chọn ngày riêng
-  const nutKy = document.getElementById('expenseMonthDisplay')   // chính ô tháng là nút mở lịch
-  nutKy.innerHTML = ic('cal') + (ky.tuChon ? nhanKhoangNgay(ky.tu, exRange().den) : `Tháng ${m}/${y}`)
-  nutKy.classList.toggle('dang-loc', ky.tuChon)
-  document.getElementById('expenseThisMonthBtn').classList.toggle('active', !ky.tuChon && month === curMonthStr())
-
-  const { data: exp, error: expErr } = await sb.from('expenses').select('*')
-    .gte('expense_date', ky.tu).lte('expense_date', ky.den)
-    .order('expense_date', { ascending: false })
-  if (expErr) { if (et) et.innerHTML = loadErrorHTML('loadExpenses'); return }
-  expenses = exp || []
+  // Chi phí của kỳ (trong 1 ngày: ghi sau nằm trên) + doanh thu cùng kỳ để tính 1 dòng lãi — tải SONG SONG.
+  // Doanh thu = đơn đã giao, theo NGÀY GIAO như Báo cáo (statAttrDate; chưa hẹn ngày giao thì theo ngày tạo). Doanh thu, tiền đã nhận,
+  // còn phải thu… xem ở Báo cáo (21/10/2026: mỗi tab 1 việc). 22/12/2026: chỉ hỏi đơn TRONG KỲ — trước đó mỗi lần đổi kỳ tải lại MỌI
+  // đơn đã giao từ trước tới giờ. Đơn chưa hẹn ngày giao hỏi riêng theo ngày tạo, nới 1 ngày mỗi đầu (giờ máy chủ ≠ giờ VN) rồi lọc lại
+  // đúng ở máy bằng inKy.
+  const cot = 'id, status, total, delivery_date, created_at'
+  const [chi, coNgay, khongNgay] = await Promise.all([
+    sb.from('expenses').select('*').gte('expense_date', ky.tu).lte('expense_date', ky.den)
+      .order('expense_date', { ascending: false }).order('id', { ascending: false }),
+    docHetTrang(() => sb.from('orders').select(cot).in('status', REVENUE_STATUSES)
+      .gte('delivery_date', ky.tu).lte('delivery_date', ky.den).order('id', { ascending: true })),
+    docHetTrang(() => sb.from('orders').select(cot).in('status', REVENUE_STATUSES).is('delivery_date', null)
+      .gte('created_at', bcCongNgay(ky.tu, -1)).lt('created_at', bcCongNgay(ky.den, 2)).order('id', { ascending: true })),
+  ])
+  if (luot !== _exLuot) return
+  clearTimeout(_exHenMo)
+  exVungSo().forEach(x => x && x.classList.remove('dang-doi-ky'))
+  if (chi.error) { if (et) et.innerHTML = loadErrorHTML('loadExpenses'); return }
+  expenses = chi.data || []
   resetListLimit('expenses')
-
-  // Doanh thu cùng kỳ (đơn đã giao, theo NGÀY GIAO như Tổng quan / Báo cáo) — chỉ để tính 1 dòng lãi.
-  // Doanh thu, tiền đã nhận, còn phải thu… xem ở Báo cáo (21/10/2026: mỗi tab 1 việc, Sổ chi phí chỉ lo tiền chi)
-  const { data: ord } = await docHetTrang(() => sb.from('orders').select('id, status, total, delivery_date, created_at')
-    .in('status', REVENUE_STATUSES).order('id', { ascending: true }))
   const inKy = o => { const d = statAttrDate(o); return d >= ky.tu && d <= ky.den }
-  renderExpenses(congTien((ord || []).filter(inKy)))
+  renderExpenses(congTien([...(coNgay.data || []), ...(khongNgay.data || [])].filter(inKy)))
+  kyTruot('chi', ky.tu, exVungSo())   // vừa bấm đổi kỳ → trượt theo hướng thời gian
 }
 // Dòng lãi → Báo cáo đúng kỳ Sổ chi phí đang xem
 function exSangBaoCao() { const ky = exKy(); moBaoCao(ky.tu, ky.den) }
@@ -6168,15 +6349,26 @@ function nhanKyChi(ky) {
 }
 
 let _lastRevActual = 0   // cho thanh phân trang chi phí vẽ lại không cần query
+// Đầu mỗi ngày trong danh sách: "Hôm nay · T3 22/12" · "Hôm qua · T2 21/12" · "T7 19/12" (năm khác thì thêm năm)
+function nhanNgayChi(ds) {
+  const hn = todayStr()
+  const thu = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(ds + 'T00:00:00').getDay()] + ' ' + ds.slice(8, 10) + '/' + ds.slice(5, 7)
+    + (ds.slice(0, 4) === hn.slice(0, 4) ? '' : '/' + ds.slice(0, 4))
+  const ten = ds === hn ? 'Hôm nay' : ds === bcCongNgay(hn, -1) ? 'Hôm qua' : ''
+  return ten ? `${ten}<small>${thu}</small>` : thu
+}
+// Bấm 1 dòng = mở form sửa (bấm nút / ảnh hoá đơn trong dòng thì để nút đó tự lo)
+function exBamDong(ev, id) { if (!ev.target.closest('button, a, img')) openExpenseModal(id) }
+
 function renderExpenses(revenueActual) {
   _lastRevActual = revenueActual
-  const totalExpense = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0)
+  const vuaLuu = _exVuaLuu; _exVuaLuu = null   // chỉ lần vẽ ngay sau khi lưu mới làm sáng dòng vừa lưu
+  const tong = ds => ds.reduce((s, e) => s + (Number(e.amount) || 0), 0)
+  const totalExpense = tong(expenses)
   const profit = revenueActual - totalExpense
-  const byCat = EXPENSE_CATS.map(c => ({
-    c, sum: expenses.filter(e => e.category === c).reduce((s, e) => s + (Number(e.amount) || 0), 0)
-  })).filter(x => x.sum > 0)
+  const byCat = EXPENSE_CATS.map(c => ({ c, sum: tong(expenses.filter(e => e.category === c)) })).filter(x => x.sum > 0)
 
-  // Tỷ trọng: theo loại + 5 mặt hàng tốn nhiều nhất trong tháng
+  // Tỷ trọng: theo loại + 5 mặt hàng tốn nhiều nhất trong kỳ
   const theoMH = {}
   // Gom theo tenKhoa: "Thuý châu" + "Thúy châu" là 1 mặt hàng; hiện bằng tên nguyên liệu nếu có
   expenses.forEach(e => {
@@ -6187,21 +6379,21 @@ function renderExpenses(revenueActual) {
   const topMH = Object.values(theoMH).sort((a, b) => b.tien - a.tien).slice(0, 5).map(o => [o.ten, o.tien])
   const pt = x => totalExpense ? Math.round(x * 100 / totalExpense) : 0
   const ky = exKy()
-  const kyChu = ky.tuChon ? 'trong ' + nhanKyChi(ky) : 'trong tháng này'
-  // 1 dòng lãi cùng kỳ → bấm sang Báo cáo đúng kỳ này (doanh thu, đã nhận, còn phải thu nằm ở đó)
+  // 1 dòng lãi cùng kỳ → bấm sang Báo cáo đúng kỳ này (doanh thu, đã nhận, còn phải thu nằm ở đó).
+  // Kỳ trống: báo 1 lần ở đây kèm link "Thêm chi phí", danh sách bên dưới để trống (trước 22/12/2026 báo 2 lần)
   document.getElementById('expenseSummary').innerHTML = `
-    <button type="button" class="ex-lai" onclick="exSangBaoCao()"><span>${profit >= 0 ? 'Lãi gộp' : 'Lỗ'} ${ky.tuChon ? 'trong kỳ' : 'tháng này'}
+    <button type="button" class="ex-lai" onclick="exSangBaoCao()"><span>${profit >= 0 ? 'Lãi gộp' : 'Lỗ'} ${tenKyChi(ky)}
       <b class="${profit < 0 ? 'am' : ''}">${fmtVnd(Math.abs(profit))}</b> · doanh thu, tiền đã nhận, còn phải thu xem ở <b>Báo cáo</b></span>${ic('right')}</button>
     <section class="db-sec ex-cp">
       <div class="db-sec-head"><h2>Chi phí</h2><span class="ex-tong">${fmtVnd(totalExpense)}</span></div>
-      ${!totalExpense ? `<div class="db-empty">Chưa ghi khoản chi nào ${kyChu}</div>` : `
+      ${!totalExpense ? `<div class="db-empty">Chưa ghi khoản chi nào ${trongKyChi(ky)}.${expenses.length ? '' : ` <a href="#" class="link-xanh" onclick="openExpenseModal();return false">Thêm chi phí</a>`}</div>` : `
       <div class="ex-card">
-        <div class="ex-bar">${byCat.map(x => `<span style="width:${pt(x.sum)}%;background:${CAT_MAU[x.c] || '#9E9E9E'}" title="${esc(x.c)} ${pt(x.sum)}%"></span>`).join('')}</div>
+        <div class="ex-bar">${byCat.map(x => `<span class="${lopLoai(x.c)}" style="width:${pt(x.sum)}%" title="${esc(x.c)} ${pt(x.sum)}%"></span>`).join('')}</div>
         <div class="ex-cot">
         <div class="ex-h5">Theo loại</div>
         <div class="ex-rows">${byCat.sort((a, b) => b.sum - a.sum).map(x => `
           <div class="ex-row">
-            <span class="ex-dot" style="background:${CAT_MAU[x.c] || '#9E9E9E'}"></span>
+            <span class="ex-dot ${lopLoai(x.c)}"></span>
             <span class="ex-ten">${esc(x.c)}</span>
             <span class="ex-pt">${pt(x.sum)}%</span>
             <span class="ex-so">${fmtVnd(x.sum)}</span>
@@ -6222,35 +6414,46 @@ function renderExpenses(revenueActual) {
       </div>`}
     </section>`
 
-  // Chip loại: chỉ hiện loại có khoản chi trong kỳ (kèm số khoản); đang chọn loại thì luôn hiện
+  // Chip loại: KHÔNG còn "Tất cả" (như Đơn hàng, 22/12/2026) — không chọn = tất cả; đang chọn 1 loại thì đầu hàng có nút ✕.
+  // Chỉ hiện loại có khoản chi trong kỳ (kèm số khoản); loại đang chọn thì luôn hiện
   const demLoai = c => expenses.filter(e => e.category === c).length
   document.getElementById('exLoaiChips').innerHTML = !expenses.length ? '' :
-    `<button type="button" class="st-chip st-all ${exLoaiLoc ? '' : 'on'}" onclick="exChonLoai(-1)">Tất cả</button>` +
+    nutBoLoc(exLoaiLoc, 'exBoLoai', 'Bỏ lọc loại') +
     EXPENSE_CATS.map((c, i) => (demLoai(c) || exLoaiLoc === c)
-      ? `<button type="button" class="st-chip ex-loai ${exLoaiLoc === c ? 'on' : ''}" style="--st:${CAT_MAU[c] || '#9E9E9E'}" onclick="exChonLoai(${i})">${esc(c)} <span class="ex-dem">${demLoai(c)}</span></button>`
+      ? `<button type="button" class="st-chip ex-loai ${lopLoai(c)}${exLoaiLoc === c ? ' on' : ''}" onclick="exChonLoai(${i})">${exLoaiLoc === c ? ic('check') : ''}${esc(c)} <span class="ex-dem">${demLoai(c)}</span></button>`
       : '').join('')
   document.querySelector('#panelExpenses .ex-loc').style.display = expenses.length ? '' : 'none'
 
-  const list = exLocDanhSach(expenses)
-  const dangLoc = list.length !== expenses.length || exLoaiLoc || document.getElementById('exSearch').value.trim()
   const el = document.getElementById('expensesTable')
-  const { shown: expShown } = limitList('expenses', list)
-  const dongLoc = dangLoc
-    ? `<div class="ex-ket-loc">${list.length} khoản · <strong>${fmtVnd(list.reduce((s, e) => s + (Number(e.amount) || 0), 0))}</strong></div>`
-    : ''
-  el.innerHTML = !expenses.length
-    ? `<div class="empty-state">Chưa có chi phí nào ${kyChu}. Bấm nút ＋ để thêm.</div>`
-    : !list.length
-    ? `${dongLoc}<div class="empty-state">Không có khoản chi nào khớp bộ lọc. <a href="#" onclick="exBoLocDS();return false" class="link-xanh">Xem tất cả</a></div>`
-    : `${dongLoc}<div class="table-desktop">
-<table class="data-table">
-<thead><tr><th></th><th>Ngày</th><th>Loại</th><th>Mặt hàng</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th></th></tr></thead>
-<tbody>${expShown.map(e => `
-<tr>
-  <td><div class="thumb">${e.image ? `<img ${srcNho(e.image, 200)} alt="" loading="lazy" class="bam-duoc" onclick="openImageViewer('${jsAttr(e.image)}')">` : ic('receipt')}</div></td>
-  <td>${e.expense_date.split('-').reverse().join('/')}</td>
-  <td><span class="cat-badge">${esc(e.category)}</span></td>
-  <td>${esc(e.item || '—')}</td>
+  if (!expenses.length) { el.innerHTML = ''; return }
+  const list = exLocDanhSach(expenses)
+  const dangLoc = exLoaiLoc || document.getElementById('exSearch').value.trim()
+  const { shown } = limitList('expenses', list)
+  // Dòng đếm: "29 khoản chi"; đang lọc thì kèm tổng tiền của phần lọc
+  const dongDem = `<div class="ex-ket-loc">${dangLoc ? `${list.length} khoản · <strong>${fmtVnd(tong(list))}</strong>` : `${expenses.length} khoản chi`}</div>`
+  if (!list.length) {
+    el.innerHTML = `${dongDem}<div class="empty-state">Không có khoản chi nào khớp bộ lọc. <a href="#" onclick="exBoLocDS();return false" class="link-xanh">Xem tất cả</a></div>`
+    return
+  }
+  // Chia theo NGÀY (shop chọn B, 22/12/2026): tổng mỗi ngày tính trên CẢ danh sách đã lọc — ngày bị cắt sang trang sau vẫn đúng tổng
+  const theoNgay = {}
+  list.forEach(e => { const o = theoNgay[e.expense_date] || (theoNgay[e.expense_date] = { n: 0, tien: 0 }); o.n++; o.tien += Number(e.amount) || 0 })
+  const dauNgay = (e, i) => i === 0 || shown[i - 1].expense_date !== e.expense_date
+  const tomNgay = ds => `${theoNgay[ds].n} khoản · <strong>${fmtVnd(theoNgay[ds].tien)}</strong>`
+  // Ô đầu dòng: ảnh hoá đơn (bấm = phóng to), không có ảnh thì biểu tượng loại tô màu
+  const hinh = e => e.image
+    ? `<div class="thumb"><img ${srcNho(e.image, 200)} alt="Ảnh hoá đơn" loading="lazy" class="bam-duoc" onclick="openImageViewer('${jsAttr(e.image)}')"></div>`
+    : `<div class="ex-ic ${lopLoai(e.category)}" title="${esc(e.category)}">${ic(CAT_IC[e.category] || 'dots')}</div>`
+  const slGia = e => e.quantity != null ? `${e.quantity} × ${e.unit_price != null ? fmtVnd(e.unit_price) : '—'}` : ''
+  el.innerHTML = `${dongDem}<div class="table-desktop">
+<table class="data-table bang-chi">
+<thead><tr><th></th><th>Loại</th><th>Mặt hàng</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th><th></th></tr></thead>
+<tbody>${shown.map((e, i) => `${dauNgay(e, i) ? `
+<tr class="ex-nhom"><td colspan="8"><div class="ex-nhom-o"><b>${nhanNgayChi(e.expense_date)}</b><span>${tomNgay(e.expense_date)}</span></div></td></tr>` : ''}
+<tr data-id="${e.id}" onclick="exBamDong(event, ${e.id})" title="Bấm để sửa">
+  <td>${hinh(e)}</td>
+  <td><span class="st-pill ${lopLoai(e.category)}">${esc(e.category)}</span></td>
+  <td class="ex-mh">${esc(e.item || '—')}</td>
   <td>${e.quantity ?? '—'}</td>
   <td>${e.unit_price != null ? fmtVnd(e.unit_price) : '—'}</td>
   <td><strong>${fmtVnd(e.amount)}</strong></td>
@@ -6261,22 +6464,18 @@ function renderExpenses(revenueActual) {
   </td>
 </tr>`).join('')}</tbody></table>
 </div>
-<div class="cards-mobile">${expShown.map(e => `
-  <div class="m-card exp-card">
-    <div class="thumb">${e.image ? `<img ${srcNho(e.image, 200)} alt="" loading="lazy" onclick="openImageViewer('${jsAttr(e.image)}')">` : ic('receipt')}</div>
-    <div class="exp-info">
-      <div class="mc-row">
-        <span class="mc-title">${esc(e.item || '—')}</span>
-        <strong>${fmtVnd(e.amount)}</strong>
-      </div>
-      <div class="mc-sub">${e.expense_date.split('-').reverse().join('/')} · <span class="cat-badge">${esc(e.category)}</span>${e.quantity != null ? ` · ${e.quantity} × ${e.unit_price != null ? fmtVnd(e.unit_price) : '—'}` : ''}</div>
-      ${e.note ? `<div class="mc-sub ex-mc-ghi">${esc(e.note)}</div>` : ''}
-      <div class="mc-actions">
-        ${nutTT('pen', 'Sửa', `openExpenseModal(${e.id})`)}
-        ${nutTT('trash', 'Xoá', `deleteExpense(${e.id})`, { xoa: true })}
-      </div>
+<div class="cards-mobile ex-ds">${shown.map((e, i) => `${dauNgay(e, i) ? `
+  <div class="ex-nhom-dt"><b>${nhanNgayChi(e.expense_date)}</b><span>${tomNgay(e.expense_date)}</span></div>` : ''}
+  <div class="ex-hang" data-id="${e.id}" onclick="exBamDong(event, ${e.id})">
+    ${hinh(e)}
+    <div class="ex-tt">
+      <div class="ex-ten-h">${esc(e.item || '—')}</div>
+      <div class="ex-phu">${[`<span class="ex-loai-chu ${lopLoai(e.category)}">${esc(e.category)}</span>`, slGia(e)].filter(Boolean).join(' · ')}</div>
+      ${e.note ? `<div class="ex-ghi-h">${esc(e.note)}</div>` : ''}
     </div>
+    <div class="ex-tien-h">${fmtVnd(e.amount)}</div>
   </div>`).join('')}</div>${thanhTrangList('expenses', 'renderExpensesKeep', 'khoản chi')}`
+  if (vuaLuu) exToVuaLuu(vuaLuu)
 }
 
 // Sang trang chi phí: vẽ lại với số liệu doanh thu đang có (không query lại)
@@ -6318,12 +6517,23 @@ function exCalcNote() {
   else note.textContent = 'Gõ đơn giá, số tiền ở đầu form tự điền.'
 }
 
-// Mặt hàng hay mua (đếm trong các dòng chi phí đang tải) → chip bấm 1 chạm
+// "Hay mua" = mặt hàng ghi nhiều nhất trong 30 NGÀY GẦN NHẤT, không theo kỳ đang xem (23/12/2026 — trước đếm trong kỳ đang
+// xem: xem 1 tuần / tháng cũ thì gợi ý nghèo hoặc lạc). Hỏi riêng 1 câu nhỏ, tải sẵn lúc mở Sổ chi phí (mở form là có ngay, chip
+// không nhảy chỗ dưới ngón tay); thêm / sửa / xoá khoản chi thì hỏi lại. Chưa về kịp thì tạm đếm trong kỳ đang xem.
+const HAY_MUA_NGAY = 30
+let _exHay = null   // { ngay: hôm nay lúc tải, ds: [{ item }] }
+async function taiHayMua() {
+  const hn = todayStr()
+  const { data, error } = await sb.from('expenses').select('item, expense_date').gte('expense_date', bcCongNgay(hn, 1 - HAY_MUA_NGAY))
+    .lte('expense_date', hn).order('expense_date', { ascending: false }).order('id', { ascending: false }).limit(1000)
+  if (!error) _exHay = { ngay: hn, ds: data || [] }
+}
+// Mặt hàng hay mua → chip bấm 1 chạm
 function veExQuickItems() {
   const box = document.getElementById('exQuickItems')
   if (!box) return
   const dem = {}, tenCua = {}
-  ;(expenses || []).forEach(e => {
+  ;(_exHay ? _exHay.ds : expenses || []).forEach(e => {
     if (!e.item || !e.item.trim()) return
     const k = tenKhoa(e.item)
     dem[k] = (dem[k] || 0) + 1
@@ -6391,6 +6601,7 @@ function openExpenseModal(id = null) {
     segSet('exCategory', exLoaiNho())
     setExpenseImagePreview('')
   }
+  document.getElementById('exXoaNut').style.display = id ? '' : 'none'   // nút Xoá chỉ có khi sửa khoản đã ghi
   fdSync('exDate')
   exCalcNote()
   veExQuickItems()
@@ -6432,20 +6643,53 @@ async function saveExpense(e) {
   btn.textContent = 'Lưu'; btn.disabled = false
   if (!daLuu) return
   if (!id) try { localStorage.setItem('lt_loaiChiCuoi', data.category) } catch (e) {}
+  _exHay = null   // "Hay mua" đếm lại
   // Đồng bộ sổ nguyên liệu: thêm mới nếu chưa có, giá gần nhất = lần nhập mới nhất theo ngày
   nlSauKhiDoiChi(data.item, data.category, itemCu, data.unit_price)
-  showToast(id ? 'Đã cập nhật chi phí!' : 'Đã thêm chi phí!')
+  // Ngày chi nằm ngoài kỳ đang xem → lưu xong không thấy trong danh sách, dễ tưởng chưa lưu: nói rõ đã ghi vào ngày nào (22/12/2026)
+  const ky = exKy(), nd = data.expense_date
+  const ngoai = nd < ky.tu || nd > ky.den
+  const ngayChu = nd.slice(0, 4) === todayStr().slice(0, 4) ? nd.slice(8, 10) + '/' + nd.slice(5, 7) : fmtDateVN(nd)
+  showToast(ngoai ? `${id ? 'Đã lưu' : 'Đã thêm'} vào ngày ${ngayChu} — ngoài ${loaiKyChi(ky)} đang xem`
+    : id ? 'Đã cập nhật chi phí!' : 'Đã thêm chi phí!')
+  if (!ngoai) {
+    // Trong kỳ: vẽ xong thì dòng vừa lưu sáng lên 1 nhịp (exToVuaLuu). Đang lọc loại / tìm chữ mà dòng đó bị ẩn → bỏ lọc để thấy nó
+    _exVuaLuu = Number(id) || daLuu[0]?.id || null
+    if (!exLocDanhSach([data]).length) { exLoaiLoc = ''; document.getElementById('exSearch').value = '' }
+  }
   closeExpenseModal()
   loadExpenses()
 }
+// Khoản vừa thêm / sửa: nền xanh nhạt rồi nhạt dần (1,6 giây) + cuộn tới nếu đang khuất — lưu xong thấy ngay nó nằm đâu (23/12/2026)
+let _exVuaLuu = null
+function exToVuaLuu(id) {
+  const dong = [...document.querySelectorAll(`#expensesTable [data-id="${id}"]`)].find(x => x.offsetParent)
+  if (!dong) return
+  dong.classList.add('ex-vua')
+  setTimeout(() => dong.classList.remove('ex-vua'), 1700)
+  const khung = document.querySelector('.content')
+  if (!khung) return
+  const a = khung.getBoundingClientRect(), b = dong.getBoundingClientRect()
+  // khuất sau thanh trên / thanh tab + nút ＋ dưới đáy (điện thoại) → cuộn cho dòng ra giữa khung
+  if (b.top < a.top + 40 || b.bottom > a.bottom - 120)
+    khung.scrollTo({ top: khung.scrollTop + b.top - a.top - (a.height - b.height) / 2, behavior: giamChuyenDong() ? 'auto' : 'smooth' })
+}
 
+// Trả true nếu đã xoá (nút Xoá trong form dựa vào đó để đóng form)
 async function deleteExpense(id) {
-  if (!(await askConfirm({ title: 'Xóa dòng chi phí?', message: 'Số tiền này sẽ không còn được tính vào tổng chi tháng.', okLabel: 'Xóa' }))) return
+  if (!(await askConfirm({ title: 'Xóa khoản chi này?', message: 'Số tiền này sẽ không còn được tính vào tổng chi.', okLabel: 'Xóa' }))) return false
   const itemCu = expenses.find(x => x.id === id)?.item
-  if (!(await ghiDb(sb.from('expenses').delete().eq('id', id).select('id'), 'xoá'))) return
+  if (!(await ghiDb(sb.from('expenses').delete().eq('id', id).select('id'), 'xoá'))) return false
+  _exHay = null   // "Hay mua" đếm lại
   if (itemCu) nlSauKhiDoiChi(null, null, itemCu)   // xoá lần nhập mới nhất → giá gợi ý về lại lần trước đó
   showToast('Đã xóa chi phí')
   loadExpenses()
+  return true
+}
+// Nút Xoá ở chân form sửa (22/12/2026: danh sách điện thoại không còn nút — bấm dòng mở form, xoá ở đây như Nguyên liệu)
+async function exXoaTuForm() {
+  const id = Number(document.getElementById('exId').value)
+  if (id && await deleteExpense(id)) closeExpenseModal()
 }
 
 // ── Products ─────────────────────────────────────
@@ -6494,7 +6738,9 @@ function spSao(p) {
     aria-label="Hiện ở trang chủ" aria-pressed="${p.featured}" title="${p.featured ? 'Đang ở trang chủ — bấm để bỏ' : 'Bấm để đưa lên trang chủ'}">${ic('star')}</button>`
 }
 
-function spChonLoc(k) { spLoc = k; resetListLimit('products'); renderProducts() }
+// Không có chip "Tất cả" (22/12/2026, như Đơn hàng / Sổ chi phí): bấm lại chip đang chọn hoặc nút ✕ đầu hàng = bỏ lọc
+function spChonLoc(k) { spLoc = spLoc === k ? 'all' : k; resetListLimit('products'); renderProducts() }
+function spBoLoc() { spChonLoc('all') }
 
 function spVeLoc() {
   const el = document.getElementById('spChips')
@@ -6506,8 +6752,10 @@ function spVeLoc() {
   if (spLoc === 'khong' && !khong) spLoc = 'all'
   const chip = (k, nhan, dem, cls = '') =>
     `<button type="button" class="fx-chip ${cls}${spLoc === k ? ' on' : ''}" onclick="spChonLoc('${k}')">${nhan} <small>${dem}</small></button>`
+  // Tổng số mẫu (trước nằm trên chip "Tất cả") → chữ mờ trong ô tìm
+  document.getElementById('productSearch').placeholder = `Tìm trong ${products.length} mẫu hoa…`
   el.innerHTML = [
-    chip('all', 'Tất cả', products.length),
+    nutBoLoc(spLoc !== 'all', 'spBoLoc', 'Bỏ lọc'),
     chip('nb', `${ic('star')}Trang chủ`, `${nb}/${SP_TRANG_CHU}`, nb > SP_TRANG_CHU ? 'canh' : ''),
     // Nút lọc KHÔNG kèm emoji BST (emoji là nội dung — chỉ giữ ở thẻ bìa, nhãn)
     ...bstBat.map(c => chip(String(c.id), esc(spTenBst(c, false)), bstSoMau(c.id))),
@@ -9159,6 +9407,29 @@ function thangDauCuoi(ym) {
   const [y, m] = ym.split('-').map(Number)
   return [ym + '-01', ym + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0')]
 }
+// Tuần chứa ngày ds = thứ Hai → Chủ nhật (lịch admin cũng bắt đầu từ T2) — chip "Tuần này" ở Sổ chi phí + Báo cáo (22/12/2026)
+function tuanCua(ds) {
+  const lui = (new Date(ds + 'T00:00:00').getDay() + 6) % 7, dau = bcCongNgay(ds, -lui)
+  return [dau, bcCongNgay(dau, 6)]
+}
+function laTuan(tu, den) { return !!tu && !!den && bcSoNgay(tu, den) === 6 && new Date(tu + 'T00:00:00').getDay() === 1 }
+// "21/12 – 27/12" · tuần không thuộc năm nay: "28/12 – 03/01/2027" (năm ghi 1 lần ở cuối — nút kỳ trên điện thoại hẹp)
+function nhanTuan(tu, den) {
+  const ngan = x => x.slice(8, 10) + '/' + x.slice(5, 7), nam = todayStr().slice(0, 4)
+  return ngan(tu) + ' – ' + ngan(den) + (tu.slice(0, 4) !== nam || den.slice(0, 4) !== nam ? '/' + den.slice(0, 4) : '')
+}
+// Đổi kỳ BẰNG TAY (‹ › / chip / lịch) ở Sổ chi phí + Báo cáo (23/12/2026): nội dung mới trượt nhẹ theo HƯỚNG THỜI GIAN — lùi về
+// trước thì vào từ trái, tới sau thì vào từ phải (cùng kiểu trượt khi đổi tab dưới đáy, ngắn hơn vì bấm liên tục). Mở tab, lưu,
+// lọc loại / tìm chữ thì KHÔNG trượt: chỉ nơi bấm đổi kỳ gọi kyBam(k) trước khi vẽ. Giảm chuyển động (cài đặt máy) → bỏ.
+const _kyTruot = { chi: { tu: '', bam: false }, bc: { tu: '', bam: false } }
+function kyBam(k) { _kyTruot[k].bam = true }
+function kyTruot(k, tu, vung) {   // trả hướng: -1 vào từ trái · 1 vào từ phải · 0 không trượt
+  const t = _kyTruot[k], huong = t.bam && t.tu && tu !== t.tu ? (tu < t.tu ? -1 : 1) : 0
+  t.tu = tu; t.bam = false
+  if (huong && !giamChuyenDong()) vung.forEach(el => el && el.animate && el.animate(
+    [{ opacity: 0, translate: huong * 14 + 'px 0' }, { opacity: 1, translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)' }))
+  return huong
+}
 // Chữ ngắn cho nút lịch / câu "không có đơn": "15/10/2026", "Tháng 10/2026", "10/10 – 20/10"
 function nhanKhoangNgay(tu, den) {
   if (!tu) return ''
@@ -9424,9 +9695,9 @@ const moneySet = (id, v) => {
 const LOC_NGAY = {
   don: { pop: 'orderDatePicker', lay: () => ordRange(), dat: (tu, den) => ordSetRange(tu, den), xong: () => applyOrderFilters(),
          thangMacDinh: () => todayStr().slice(0, 7), nhanBo: 'Bỏ lọc ngày' },
-  chi: { pop: 'exLocNgayPop', lay: () => exRange(), dat: (tu, den) => exSetRange(tu, den), xong: () => loadExpenses(),
+  chi: { pop: 'exLocNgayPop', lay: () => exRange(), dat: (tu, den) => exSetRange(tu, den), xong: () => { kyBam('chi'); loadExpenses() },
          thangMacDinh: () => exThangDangXem(), nhanBo: 'Về cả tháng' },
-  bc:  { pop: 'bcLocNgayPop', lay: () => bcRange(), dat: (tu, den) => bcSetRange(tu, den), xong: () => bcVe(),
+  bc:  { pop: 'bcLocNgayPop', lay: () => bcRange(), dat: (tu, den) => bcSetRange(tu, den), xong: () => { kyBam('bc'); bcVe() },
          thangMacDinh: () => bcKy().den.slice(0, 7), nhanBo: 'Về tháng này' },
 }
 // thang = tháng đang xem trên lịch; tam = ngày vừa bấm lần 1 (đang chờ có bấm thêm ngày thứ 2 không)
@@ -10824,7 +11095,9 @@ function khAvatar(c, cls = '') {
 }
 function khSdtDep(s) { return esc(String(s || '').replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')) }
 function khNgay(ymd) { return ymd ? ymd.slice(8, 10) + '/' + ymd.slice(5, 7) : '' }
-function khChonLoc(k) { khLoc = k; resetListLimit('customers'); renderCustomers() }
+// Không có chip "Tất cả" (22/12/2026, như Đơn hàng / Sổ chi phí): bấm lại chip đang chọn hoặc nút ✕ đầu hàng = bỏ lọc
+function khChonLoc(k) { khLoc = khLoc === k ? 'all' : k; resetListLimit('customers'); renderCustomers() }
+function khBoLoc() { khChonLoc('all') }
 function khVeLoc() {
   const el = document.getElementById('khChips')
   if (!el) return
@@ -10832,7 +11105,9 @@ function khVeLoc() {
   const chua = customers.filter(c => !khSo(c).n).length
   const chip = (k, nhan, dem) =>
     `<button type="button" class="fx-chip${khLoc === k ? ' on' : ''}" onclick="khChonLoc('${k}')">${nhan} <small>${dem}</small></button>`
-  el.innerHTML = chip('all', 'Tất cả', customers.length) + chip('quen', 'Khách quen', quen) + chip('chua', 'Chưa có đơn', chua)
+  el.innerHTML = nutBoLoc(khLoc !== 'all', 'khBoLoc', 'Bỏ lọc') + chip('quen', 'Khách quen', quen) + chip('chua', 'Chưa có đơn', chua)
+  // Tổng số khách (trước nằm trên chip "Tất cả") → chữ mờ trong ô tìm
+  document.getElementById('customerSearch').placeholder = customers.length ? `Tìm tên / SĐT trong ${customers.length} khách…` : 'Tìm theo tên hoặc SĐT…'
 }
 
 function openCustomerModal(id) {
@@ -11116,7 +11391,8 @@ function showToast(msg, type = 'success') {
 
 // Ghi database rồi BÁO THẬT: trước đây xoá/sửa lỗi vẫn hiện "Đã xoá". Truyền câu lệnh có
 // .select('id') ở cuối → phát hiện luôn trường hợp "không lỗi mà không dòng nào đổi" (hết phiên
-// đăng nhập → database coi như khách lạ, lặng lẽ bỏ qua lệnh). Trả true nếu ghi được.
+// đăng nhập → database coi như khách lạ, lặng lẽ bỏ qua lệnh). Ghi được → trả về CÁC DÒNG đã ghi (vd lấy id khoản vừa thêm;
+// câu không .select thì true), hỏng → false. Nơi gọi chỉ cần `if (!(await ghiDb(…)))`.
 async function ghiDb(q, viec) {
   const { data, error } = await q
   if (error) { showToast(`Chưa ${viec} được: ${error.message}`, 'error'); return false }
@@ -11124,7 +11400,7 @@ async function ghiDb(q, viec) {
     showToast(`Chưa ${viec} được — có thể phiên đăng nhập đã hết. Tải lại trang (F5) rồi thử lại nhé.`, 'error')
     return false
   }
-  return true
+  return Array.isArray(data) ? data : true
 }
 
 // Nút ↑ quay lại đầu trang — admin cuộn trong khung .content nên theo dõi khung đó

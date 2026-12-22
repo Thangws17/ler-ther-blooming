@@ -89,5 +89,9 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
   lớn / số lẻ). Gõ đơn giá là số tiền đầu form tự điền (SL × giá); sửa dòng cũ không có SL thì hiện 1.
 - **Nút thao tác trong danh sách admin dùng `nutTT(ten, nhan, onclick, {xoa, tat})`**: máy tính chỉ hiện biểu
   tượng (rê chuột ra tên), thẻ điện thoại `.mc-actions` hiện cả chữ. Đừng viết lại nút "✏️ Sửa / 🗑 Xóa" kiểu cũ.
+- **Ô tìm `.filter-search`: luật `:focus` chỉ được đổi `background-color`, KHÔNG viết tắt `background:` (22/12/2026)** — kính
+  lúp là `background-image` của ô; `.filter-search:focus { background: #fff }` xoá luôn ảnh → bấm vào ô là kính lúp biến mất, ở MỌI
+  tab (lỗi có từ lâu, shop chụp màn hình báo). Nút × của ô `type="search"` tự vẽ cùng tông (`::-webkit-search-cancel-button`,
+  ngay dưới khối kính lúp ở phần 5), đừng để nút × xanh dương mặc định của trình duyệt.
 - **Dải trượt ngang + chuột**: hàng chip trên máy tính phải xuống dòng (CSS `(hover: hover) and (pointer: fine)`), hàng thẻ
   thì nhấn-giữ-kéo được nhờ `keoNgangBangChuot()` (dungchung.js) — dải trượt ngang mới thêm vào `KEO_NGANG`.

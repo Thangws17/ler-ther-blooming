@@ -146,10 +146,13 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Form Thêm đơn + Thêm chi phí kiểu mới
 - Nút thao tác trong danh sách admin dùng `nutTT(ten, nhan, onclick, {xoa, tat})`
 - Dải trượt ngang + chuột
+- Ô tìm `.filter-search`: `:focus` chỉ đổi `background-color`, KHÔNG viết tắt `background:` (xoá mất kính lúp, 22/12/2026)
 
 **[Admin — từng tab (Đơn hàng, Báo cáo, Khách hàng, Sản phẩm…)](huong-dan/ky-thuat/admin-tung-tab.md)**
 - Mảng `orders` CHỈ chứa trang đơn đang xem, không phải cả bảng
 - Tab Báo cáo (`panelReports`, 11/10/2026)
+- Sổ chi phí kiểu B dùng CHUNG lớp thanh kỳ `.bc-nav` với Báo cáo — tìm mũi tên phải ghi rõ `#panelReports` (22/12/2026)
+- Sổ chi phí làm mượt (23/12/2026): bảng chỉ từ 1280px, "Hay mua" 30 ngày, tìm theo đầu chữ `khopTim`, trượt kỳ `kyTruot`
 - Tra đơn theo id phải dùng `orderById(id)`
 - Lịch sử mua hàng của khách (`viewCustomerOrders`) tự truy vấn theo `customer_id`
 - Số đỏ trên biểu tượng
@@ -193,6 +196,8 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 **[Kiểm thử (test) và xem thử bằng dữ liệu giả](huong-dan/ky-thuat/kiem-thu.md)**
 - Xem admin với dữ liệu giả
 - Trang test chạy trong khung ẩn NGOÀI màn hình → trình duyệt dừng hiệu ứng chuyển động giữa chừng
+- Database giả phải LỌC THẬT với lệnh admin đang dùng (`.is()` từng là lệnh rỗng, 22/12/2026)
+- Web khách đọc contact THẬT — shop gạt công tắc trưng bày là test đổi theo (22/12/2026)
 
 ## Quy ước khi sửa code
 
@@ -207,6 +212,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
   không thì ảnh gốc. Cỡ xin > 640 (trang chi tiết 1000, bìa BST lớn) luôn là ảnh gốc.
 - **Ghi database trong admin phải kiểm kết quả**: `if (!(await ghiDb(sb.from(…).delete().eq(…).select('id'), 'xoá'))) return`.
   `.select('id')` để bắt trường hợp hết phiên đăng nhập (không lỗi mà 0 dòng đổi). Đừng `await sb.from(…)` suông rồi báo "Đã xoá".
+  Thành công thì `ghiDb` trả về các dòng đã ghi (mảng, từ 23/12/2026) — cần `id` của dòng vừa thêm thì lấy ở đó.
 - **Thư viện Supabase nạp bản CỐ ĐỊNH `@2.117.1/dist/umd/supabase.js` + `integrity`** — giờ CHỈ ở admin (web khách dùng
   `taoSbNhe`, test-bao-mat cấm trang khách nạp script từ nơi khác). Nâng phiên bản: tính lại sha384 (`openssl dgst -sha384 -binary f.js | openssl base64 -A`). Đừng dùng file `.min.js` của jsDelivr (tự sinh, vân tay đổi).
 - **Không thêm thư viện/framework/build step.** Giữ HTML+CSS+JS thuần.
