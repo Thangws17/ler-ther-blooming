@@ -935,7 +935,7 @@ function nenDoLuong(tenMay = location.hostname) {
 }
 
 // Script GA4 / Clarity CHỜ NẠP (11/10/2026): hàng chờ sự kiện (dataLayer / clarity.q) dựng NGAY, còn tải script thì đợi
-// trang hiện xong — sau sự kiện load + lúc máy rảnh (chậm nhất 4 giây), hoặc ngay khi khách chạm / gõ phím. Trước đó nạp
+// trang hiện xong (lúc nào: xem henNapDoLuong bên dưới, lùi thêm 23/12/2026). Trước đó nạp
 // lúc trang còn đang dựng: đo trên điện thoại chậm, 2 script chặn máy ~1 giây, chữ / ảnh chính hiện trễ (trang Sản phẩm 8,5 giây).
 // Lượt xem vẫn đủ (lệnh config nằm sẵn trong dataLayer); chỉ khách thoát trong vài giây đầu là có thể không được đếm.
 let _doLuongScript = [];
@@ -943,17 +943,24 @@ function napScriptDoLuong() {
   const ds = _doLuongScript; _doLuongScript = [];
   ds.forEach(sc => document.head.appendChild(sc));
 }
+// 23/12/2026: lùi thêm — đo trên điện thoại tầm trung, script Google chạy ~1,5 giây liền; trước nạp ngay lúc rảnh đầu tiên sau
+// load (ảnh chính trang chủ còn đang hiện) hoặc NGAY khi khách chạm (chạm = bắt đầu cuộn → máy khựng đúng lúc khách đang lướt).
+// Giờ: 3 giây sau load rồi chờ máy rảnh; khách chạm / gõ thì nạp ở lúc rảnh kế tiếp (chậm nhất 1,5 giây), không nạp giữa thao tác.
 function henNapDoLuong() {
   const SU_KIEN = ['pointerdown', 'keydown'];
   let xong = false;
   const nap = () => {
     if (xong) return; xong = true;
-    SU_KIEN.forEach(e => removeEventListener(e, nap, true));
     napScriptDoLuong();
   };
-  SU_KIEN.forEach(e => addEventListener(e, nap, { capture: true, passive: true }));
-  const khiRanh = () => (window.requestIdleCallback ? requestIdleCallback(nap, { timeout: 4000 }) : setTimeout(nap, 1500));
-  if (document.readyState === 'complete') khiRanh(); else addEventListener('load', khiRanh, { once: true });
+  const khiRanh = cho => (window.requestIdleCallback ? requestIdleCallback(nap, { timeout: cho }) : setTimeout(nap, Math.min(cho, 1500)));
+  const khiCham = () => {
+    SU_KIEN.forEach(e => removeEventListener(e, khiCham, true));
+    khiRanh(1500);
+  };
+  SU_KIEN.forEach(e => addEventListener(e, khiCham, { capture: true, passive: true }));
+  const sauLoad = () => setTimeout(() => khiRanh(4000), 3000);
+  if (document.readyState === 'complete') sauLoad(); else addEventListener('load', sauLoad, { once: true });
 }
 
 function initDoLuong(cfg, tenMay = location.hostname) {
@@ -2064,6 +2071,44 @@ function primeHero() {
   _setHeroImg('heroBg', docNho('heroImageUrl'));
 }
 
+// Tải trước trang kế tiếp (23/12/2026): khách đặt tay (điện thoại) / rê chuột (máy tính) lên link trong web → Chrome, Edge,
+// Android tải sẵn trang đó (chỉ tải, KHÔNG chạy mã nên không tính lượt xem) → bấm là mở gần như ngay. Safari, Firefox chưa
+// hỗ trợ: bỏ qua, không ảnh hưởng gì. Không tải trước admin. Mỗi trang chỉ là 1 file HTML nhỏ (dữ liệu vẫn hỏi sau khi mở).
+function taiTruocTrangKe() {
+  if (!window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+  const s = document.createElement('script');
+  s.type = 'speculationrules';
+  s.textContent = JSON.stringify({ prefetch: [{
+    where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin/*' } }] },
+    eagerness: 'moderate',
+  }] });
+  document.head.appendChild(s);
+}
+
+// Web lưu sẵn trong máy (23/12/2026): đăng ký "người giữ nhà" /sw.js — cách làm, cách tắt khẩn cấp: đầu file sw.js.
+// CHỈ bật trên tên miền thật. Máy chạy thử (localhost) thì gỡ người giữ nhà cũ nếu có → luôn thấy đúng bản đang sửa;
+// muốn thử nó ở máy: mở http://localhost:8765/?sw=1 (nhớ cho tới khi đóng thẻ trình duyệt đó).
+// Đăng ký khi trang đã hiện xong + máy rảnh: lần đầu nó tải trước ~200 KB khung trang, không giành mạng với ảnh.
+const SW_BAT = true;   // false = tắt khẩn cấp (đi kèm TU_GO = true trong sw.js)
+function dangKyLuuSan() {
+  if (!('serviceWorker' in navigator)) return;
+  let thu = false;
+  try {
+    if (new URLSearchParams(location.search).get('sw') === '1') sessionStorage.setItem('lt_sw', '1');
+    thu = sessionStorage.getItem('lt_sw') === '1';
+  } catch {}
+  const goc = location.origin + '/';
+  if (!SW_BAT || !(location.hostname === 'lertherblooming.vn' || thu)) {
+    navigator.serviceWorker.getRegistrations()
+      .then(ds => ds.forEach(d => { if (d.scope === goc) d.unregister(); }))
+      .catch(() => {});
+    return;
+  }
+  const dangKy = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+  const sauLoad = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(dangKy, { timeout: 5000 }) : dangKy()), 4000);
+  if (document.readyState === 'complete') sauLoad(); else addEventListener('load', sauLoad, { once: true });
+}
+
 // Nút ↑ quay lại đầu trang — chỉ hiện khi đã cuộn xuống đủ xa
 function initBackToTop() {
   const btn = document.createElement('button');
@@ -2109,7 +2154,7 @@ function chayRieng(fn) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  [initNav, injectZaloIcons, primeHero, primeBanner, initBackToTop, initViewportFix].forEach(chayRieng);
+  [initNav, injectZaloIcons, primeHero, primeBanner, initBackToTop, initViewportFix, taiTruocTrangKe, dangKyLuuSan].forEach(chayRieng);
   // Năm © tự cập nhật (khỏi lỗi thời)
   document.querySelectorAll('.footer-bottom').forEach(el => {
     el.textContent = el.textContent.replace(/©\s*\d{4}/, '© ' + new Date().getFullYear());

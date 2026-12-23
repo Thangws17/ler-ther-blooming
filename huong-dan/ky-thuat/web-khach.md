@@ -20,8 +20,10 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   (cờ `lt_mayCuaShop`, đặt trong `showApp()`). Ghi thao tác bằng `doLuong(ten, thamSo)` — gọi sớm cũng được,
   nó tự xếp hàng chờ tới khi biết có bật hay không. Lưu form Liên hệ phải bỏ cột database chưa có
   (`_contactCot`), không thì chưa chạy SQL 20 là hỏng cả form.
-  **Script GA4/Clarity nạp TRỄ (11/10/2026)**: `initDoLuong` dựng hàng chờ ngay nhưng script chỉ gắn vào trang sau `load` + lúc
-  rảnh (≤ 4 giây) hoặc khi khách chạm/gõ (`henNapDoLuong` / `napScriptDoLuong`) — nạp sớm làm điện thoại chậm bị chặn ~1 giây.
+  **Script GA4/Clarity nạp TRỄ (11/10/2026, lùi thêm 23/12/2026)**: `initDoLuong` dựng hàng chờ ngay nhưng script chỉ gắn vào
+  trang **3 giây sau `load`** rồi chờ lúc rảnh (≤ 4 giây); khách chạm / gõ thì nạp ở lúc rảnh kế tiếp (≤ 1,5 giây), KHÔNG nạp giữa
+  thao tác (`henNapDoLuong` / `napScriptDoLuong`). Đo điện thoại tầm trung: script Google chạy ~1,5 giây liền, nạp sớm là khựng
+  đúng lúc khách đang lướt. Đổi lại: khách thoát trong vài giây đầu có thể không được đếm (shop đã biết).
 - **Tắt một BST KHÔNG được làm mất mẫu hoa.** Nút "🌸 Tất cả" trên trang Sản phẩm luôn hiện
   **mọi** mẫu, kể cả mẫu không thuộc BST nào — đây là lá chắn duy nhất sau khi bỏ danh mục, đừng
   viết lại bộ lọc thành "phải thuộc một BST". Admin cũng cảnh báo mẫu chưa thuộc BST nào.
@@ -150,3 +152,41 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
 - **Ô đồng ý điều khoản dữ liệu trong form đặt hoa (21/12/2026, Luật BVDLCN 2025)**: `#orderDongY` KHÔNG tick sẵn; chưa tick thì
   `submitOrder` báo tại ô (`khungCuaO` nhận `.dy-o`). Tóm tắt 5 ý trong form ↔ mục `#du-lieu` ở `chinh-sach.html` — sửa 1 bên thì
   sửa cả bên kia. Shop chốt: chính sách KHÔNG nêu tên công cụ (test-do-luong kiểm), không ghi mốc lưu cố định.
+- **Web lưu sẵn trong máy — người giữ nhà `/sw.js` (service worker, 23/12/2026)**. Đọc khối chú thích đầu `sw.js` trước khi sửa.
+  - **Khung** (`KHUNG` = 7 trang + `css/style.css` + `js/dungchung.js` + `js/main.js` + `images/zalo.svg`) lấy thẳng trong máy
+    nếu đã đối chiếu máy chủ trong **24 giờ** (`TUOI_TOI_DA`); quá thì lấy mạng (mất mạng mới dùng bản cũ). Mỗi lượt mở trang:
+    quá **10 phút** (`KIEM_CACH`) từ lần đối chiếu trước → 3 giây sau hỏi lại cả bộ (`cache: 'no-cache'`), **so nội dung từng byte**
+    (GitHub Pages đổi ETag / Last-Modified của MỌI file sau mỗi lần push, kể cả file không sửa → không dùng được). Khác → cất
+    trọn bộ vào ngăn MỚI `lt-khung-<lúc>-<mã>` có dấu `/__bo-khung-du__` rồi mới xoá ngăn cũ → HTML / CSS / JS luôn cùng 1 bộ.
+    Sau mỗi lần push, khách mở lần đầu còn bản cũ, **lần mở kế tiếp** mới là bản mới (shop đã biết, có ghi ở 03-khi-co-su-co).
+  - **Thêm trang mới / file CSS-JS mới / đổi tên file** → sửa `TRANG` / `KHUNG` trong `sw.js` (test-luu-san đối chiếu CSS/JS +
+    font tải trước của từng trang). 1 file trong `KHUNG` trả 404 → người giữ nhà tự BỎ hết bộ khung, web chạy thẳng mạng
+    (an toàn nhưng mất nhanh). Trang lạ (404, /admin/, /test/, /demo/) không bao giờ bị đụng.
+  - **Font**: lưu mãi theo TÊN (`lt-font-<FONT_BAN>`). Đổi font = đặt **tên file mới**; lỡ ghi đè file cùng tên → tăng `FONT_BAN`.
+  - **Dữ liệu Supabase**: LUÔN hỏi mạng trước (giá, số tài khoản, công tắc trưng bày không bao giờ cũ), mất mạng mới dùng bản
+    đọc gần nhất (giữ 40 lượt, `lt-du-lieu`). Chỉ nhận lệnh ĐỌC **không có header** (= bộ đọc nhẹ `taoSbNhe`); thư viện Supabase
+    của admin luôn gửi `apikey` + `Authorization` → không bao giờ bị lưu. Gửi đơn (POST), `rpc/`, ảnh kho: không đụng.
+  - **BẪY ĐÃ GẶP (23/12/2026): phải ĐỌC HẾT nội dung ngay khi nhận** (`taiFile`). Bản đầu chờ đủ 11 câu trả lời rồi mới đọc →
+    Chrome giữ đường truyền của câu trả lời chưa đọc → các lượt sau xếp hàng mãi → người giữ nhà **treo ở bước cài** (chỉ lộ trên
+    Chrome thật; trình duyệt giả của test giờ giả lập 3 đường truyền nên bắt được). Câu trả lời lỗi thì `body.cancel()`.
+    Bản cất được dựng lại chỉ giữ `Content-Type` (bỏ header nén / độ dài, không mang dấu "đã chuyển hướng").
+  - **Đăng ký**: `dangKyLuuSan()` (main.js) 4 giây sau `load` + lúc rảnh, CHỈ trên `lertherblooming.vn`. Máy chạy thử (localhost)
+    tự GỠ người giữ nhà cũ → luôn thấy đúng bản đang sửa; muốn thử nó ở máy: mở `http://localhost:8765/?sw=1` (nhớ trong
+    `sessionStorage.lt_sw` tới khi đóng thẻ), DevTools → Application → Service workers → tick **Offline** để thử mất mạng.
+  - **Tắt khẩn cấp**: `TU_GO = true` (sw.js: tự xoá bộ lưu + tự gỡ) **và** `SW_BAT = false` (main.js: thôi đăng ký) rồi push.
+    test-luu-san báo đỏ nếu 2 công tắc lệch nhau.
+- **Font tự lưu ở `fonts/` (23/12/2026)** — hết tải từ Google Fonts (khách lần đầu nhanh hơn, CSP chỉ còn `font-src 'self'`).
+  18 file woff2 lấy NGUYÊN từ Google (giấy phép OFL để cạnh: `OFL-*.txt`), `@font-face` ở đầu `css/style.css`; admin chép
+  y hệt khối đó (test-cu-phap so khớp 2 bản + kiểm file có thật + không trang nào còn gọi `fonts.googleapis/gstatic`); `404.html`
+  có bộ nhỏ riêng (Nunito + Be Vietnam Pro 700) với đường dẫn `/fonts/…`. **Thứ tự khai báo là cố ý**: mỗi font khai
+  latin-ext → vietnamese → latin — trình duyệt xét khai báo SAU trước, nên trang tiếng Việt chỉ tải 2 file latin + vietnamese
+  (đổi thứ tự là tải thêm latin-ext ~35 KB). Nunito là font "biến thiên" → 1 file mỗi bảng chữ (`font-weight: 200 1000`).
+  Mỗi trang `<link rel="preload">` 4 file: Nunito + Be Vietnam Pro 400, latin + vietnamese (khớp `FONT_CHINH` trong sw.js).
+  Bỏ bớt font (vd Be Vietnam Pro) = đổi giao diện chữ toàn web → phải dựng bản so sánh cho shop chọn (font B đã chốt 24/09).
+- **Ảnh nền trang chủ hiện ngay khi tải xong (23/12/2026)**: `<head>` của `index.html` có `datAnh(u)`: đặt biến CSS
+  `--anh-hero` lên `<html>` (`.hero-card` dùng `background-image: var(--anh-hero)`), tải trước, `new Image()` xong là gắn
+  `html.hero-xong` → hiệu ứng "chào khách" hiện ảnh luôn (`html.chao.hero-xong .hero-card::before`), không chờ main.js chạy.
+  Gọi 2 lần: link nhớ trong máy (`localStorage`) rồi link mới từ contact; chỉ nhận ảnh trong kho Supabase của shop.
+- **Tải trước trang kế tiếp (23/12/2026, `taiTruocTrangKe()`)**: thẻ `<script type="speculationrules">` — Chrome / Edge / Android
+  tải sẵn trang khách đặt tay / rê chuột lên link (`eagerness: 'moderate'`), không tải admin. Chỉ tải, không chạy mã → không
+  đếm lượt xem. Safari / Firefox bỏ qua.

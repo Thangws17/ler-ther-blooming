@@ -7,10 +7,10 @@ Claude sẽ mở sẵn đúng màn hình đó trên máy để xem cùng.
 
 | Triệu chứng | Nguyên nhân hay gặp | Làm gì |
 |---|---|---|
-| Vừa đưa bản mới lên mà web chưa đổi | GitHub cần ~1–2 phút; trình duyệt còn giữ bản cũ | Đợi 2 phút → **Ctrl+F5**. Vẫn chưa đổi: mở GitHub → repo → tab **Actions**, xem dòng "pages build and deployment" có bị **đỏ** không (xem mục "Đưa lên mạng bị lỗi" bên dưới) |
+| Vừa đưa bản mới lên mà web chưa đổi | GitHub cần ~1–2 phút; trình duyệt còn giữ bản cũ. Từ 23/12/2026 máy khách **giữ sẵn khung web** để mở nhanh: lần mở đầu sau khi đưa bản mới vẫn là bản cũ, **mở lại lần nữa** mới là bản mới (giá, mẫu hoa, công tắc trưng bày thì luôn mới ngay) | Đợi 2 phút → mở web → đợi vài giây → **tải lại trang**. Vẫn chưa đổi: mở GitHub → repo → tab **Actions**, xem dòng "pages build and deployment" có bị **đỏ** không (xem mục "Đưa lên mạng bị lỗi" bên dưới) |
 | Web trắng, hoặc chỉ hiện khung xám chờ mãi | Supabase tạm dừng / mạng chập chờn / lỗi code mới | Mở <https://supabase.com>: dự án có bị **Paused** không (gói miễn phí tự dừng nếu cả tuần không ai dùng) → bấm **Restore**. Nếu vừa đưa bản mới lên → báo Claude ngay, kèm ảnh chụp |
 | Mẫu hoa / bộ sưu tập không hiện | Bộ sưu tập đang tắt hoặc chưa tới ngày hẹn | Admin → **Bộ sưu tập**: xem nhãn "Đang tắt / Chờ tới …". Nút **Tất cả** trên trang Sản phẩm luôn hiện mọi mẫu |
-| Ảnh tải chậm | Ảnh cũ chưa có bản nhỏ | Admin → **Báo cáo** → cuối trang, Công cụ → **Tạo ảnh nhỏ cho ảnh cũ** → Bắt đầu (bấm 1 lần là xong) |
+| Ảnh tải chậm | Ảnh cũ chưa có bản nhỏ | Admin → mục **Công cụ** → **Tạo ảnh nhỏ cho ảnh cũ** → Bắt đầu (bấm 1 lần là xong) |
 | Khách báo "không gửi được đơn", web mời nhắn Zalo | Chống spam: 1 số điện thoại tối đa 3 đơn / 10 phút, cả web tối đa 20 đơn / 10 phút | Bình thường, chỉ để chặn kẻ phá. Nhận đơn qua Zalo rồi tự lên đơn trong admin |
 | Gõ `lertherblooming.vn` không vào được | Tên miền hết hạn / cài đặt tên miền bị đổi / mất file `CNAME` | Kiểm hạn tên miền ở **PA Việt Nam**. GitHub → repo → **Settings → Pages**: ô Custom domain phải là `lertherblooming.vn`. File `CNAME` phải còn trong thư mục dự án |
 
@@ -24,6 +24,9 @@ Claude sẽ mở sẵn đúng màn hình đó trên máy để xem cùng.
 | Danh sách đơn trống trơn | Đang bật bộ lọc (ngày, trạng thái, ô tìm) | Bấm **Xóa lọc** |
 | Chip "Khách tới từ" không hiện | Chưa chạy `33_nguon_khach.sql` | Chạy file đó |
 | Máy mới vào admin bị đếm vào lượt xem web | Máy đó chưa đăng nhập admin lần nào | Đăng nhập admin 1 lần trên máy đó (nhớ theo từng máy, từng trình duyệt) |
+| Đăng nhập xong bị hỏi **mã 6 số** | Tài khoản đã bật xác thực 2 lớp, đây là máy / trình duyệt / app mới | Mở app lấy mã trên điện thoại, gõ 6 số. **Mất điện thoại:** làm theo [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 1 |
+| Báo "Mã chưa đúng" dù gõ đúng | Giờ trên điện thoại lệch | Bật **giờ tự động** trong cài đặt điện thoại rồi thử mã mới |
+| Bị văng ra màn đăng nhập trên mọi máy | Ai đó bấm **Đăng xuất mọi máy** (mục Công cụ → Bảo mật tài khoản) | Đăng nhập lại. Không phải hai bạn bấm → đổi mật khẩu ngay |
 
 ## Email tự động không tới
 

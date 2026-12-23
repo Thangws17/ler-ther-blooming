@@ -7,7 +7,7 @@
 
 ```bash
 python serve.py                 # cửa sổ 1: chạy web ở máy
-python test/chay-tat-ca.py      # cửa sổ 2: chạy CẢ 12 trang test, in bảng ✓/✕ (~4–6 phút)
+python test/chay-tat-ca.py      # cửa sổ 2: chạy CẢ 15 trang test, in bảng ✓/✕ (~4–6 phút)
 python test/chay-tat-ca.py gia  # chỉ chạy trang có chữ "gia" trong tên
 ```
 
@@ -30,6 +30,16 @@ mấy trang test chạy trong trình duyệt (vẫn server 8765 đó):
 - `/test/test-form-chi-phi.html` — ô ngày + ô tiền + chip / mục gấp của form chi phí và form thêm đơn
 - `/test/test-phan-trang-don.html` — phân trang đơn: kiểm đúng URL truy vấn gửi lên Supabase
 - `/test/test-sao-luu.html` — bộ tạo Excel + nút sao lưu thật trong admin (xuất file mẫu base64 để mở lại bằng openpyxl)
+- `/test/test-xac-thuc.html` — xác thực 2 lớp (23/12/2026): đăng nhập hỏi mã 6 số, mở lại trang, máy khác vừa bật, bật / tắt,
+  đăng xuất mọi máy, nhập lại mật khẩu không làm rớt phiên, hàm `la_quan_tri` file 24 = file 40. Tài khoản GIẢ: thay
+  `sb.auth.*` + `sb.auth.mfa.*` bằng bản giả (`gia-lap-sb.js` không giả phần đăng nhập)
+- `/test/test-luu-san.html` — web lưu sẵn trong máy (`sw.js`) + admin cài như app (23/12/2026). Chạy mã người giữ nhà trong
+  "trình duyệt giả" (máy chủ, mạng, bộ lưu, đồng hồ giả) → thử mở lần sau, mất mạng, đưa bản mới lên, 24 giờ sau, đồng hồ
+  lùi, file mất, tắt khẩn cấp; đối chiếu `KHUNG` với CSS / JS / font của từng trang thật; manifest + biểu tượng admin; tự tải
+  lại app sau 30 phút. **Mạng giả giữ đường truyền như Chrome** (3 đường; câu trả lời chưa đọc nội dung là giữ chỗ) → bắt
+  được lỗi treo khi cài (23/12/2026). Mốc thời gian trong test là số CỐ ĐỊNH (24 giờ, 10 phút), không đọc từ sw.js — sửa
+  số trong sw.js là test báo. Phần cuối **đăng ký người giữ nhà THẬT** rồi gỡ sạch → trang này phải chạy **CUỐI** bộ test
+  (đã xếp cuối ở cả `chay-tat-ca.py` lẫn `test/index.html`)
 - `/test/test-do-luong.html` — Google Analytics + Clarity: khi nào đếm / không đếm, kiểm mã, hàng chờ thao tác
 - `/test/test-bo-suu-tap.html` — bộ sưu tập: luật hiện/ẩn, đuôi link, tắt bộ không làm mất mẫu hoa
 - `/test/test-nguoi-nhan.html` — người nhận + giờ giao: web ghép vào ghi chú đơn, admin tách ra (bấm thật, database giả)
@@ -101,3 +111,9 @@ Công cụ xem thử (không phải test, không tự chấm điểm):
 - **Web khách đọc contact THẬT** (đoạn hỏi sớm trong `<head>` đi thẳng Supabase): shop gạt công tắc ở admin là test đổi theo.
   Lỗi thật 22/12/2026: shop bật chế độ trưng bày → bài "tắt chế độ → nút trở lại dấu +" trả về contact thật (vẫn trưng bày) và
   hỏng oan. Test đổi chế độ phải tự đặt `dat_hang_web` bằng contact giả, xong trả lại contact thật.
+- **Trình duyệt giả không bắt được lỗi riêng của trình duyệt thật (23/12/2026)**: test-luu-san bản đầu đạt 68/68 mà người giữ
+  nhà thật vẫn treo ở bước cài trên Chrome (chờ đủ câu trả lời rồi mới đọc → hết đường truyền). Với code chạy NGẦM trong trình
+  duyệt (service worker, worker…): luôn thử thêm 1 lần trên Chrome thật (`/?sw=1`, DevTools → Application), và khi làm giả
+  thì làm giả cả GIỚI HẠN của trình duyệt (số đường truyền, nội dung chỉ chảy khi có người đọc: `ReadableStream` với
+  `highWaterMark: 0`). Thử "làm hỏng cố ý" vài chỗ trong code xem test có báo đỏ không — lần này lộ ra 2 chỗ test tự giãn
+  theo số trong code (mốc 24 giờ) và 1 chỗ không kiểm tên ngăn.

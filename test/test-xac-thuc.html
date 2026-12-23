@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test xác thực 2 lớp — Ler &amp; Ther Blooming</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 24px; font: 14px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #FAF8F5; color: #2B2B2B; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6B6B6B; margin: 0 0 20px; }
+  .sub code { background: #EFEAE3; padding: 1px 5px; border-radius: 4px; }
+  #tongket { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 18px; }
+  .ok-box   { background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+  .fail-box { background: #FFEBEE; color: #B71C1C; border: 1px solid #EF9A9A; }
+  h2 { font-size: 15px; margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #E5DFD7; }
+  .ca { display: flex; gap: 8px; padding: 5px 0; align-items: baseline; }
+  .dau { flex: 0 0 18px; font-weight: 700; }
+  .ok .dau { color: #2E7D32; }
+  .fail .dau { color: #C62828; }
+  .fail { background: #FFF5F5; border-radius: 6px; padding-left: 6px; }
+  .ten { flex: 1; }
+  .chitiet { display: block; color: #C62828; font-family: ui-monospace, Consolas, monospace;
+             font-size: 12.5px; white-space: pre-wrap; margin-top: 2px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 Test xác thực 2 lớp + bảo mật tài khoản</h1>
+  <p class="sub">Đăng nhập hỏi mã 6 số, bật / tắt 2 lớp, đăng xuất mọi máy, nhập lại mật khẩu không làm rớt phiên, file SQL 40.
+     Tài khoản + database đều <b>giả</b> (thay <code>sb.auth</code>, <code>sb.from</code>, <code>sb.rpc</code>) — không đụng Supabase thật.</p>
+  <div id="tongket">Đang chạy…</div>
+  <div id="kq"></div>
+</div>
+<iframe id="dt" src="../admin/index.html" style="width:390px;height:740px;border:0;position:absolute;left:-9999px;top:0"></iframe>
+
+<script src="gia-lap-sb.js"></script>
+<script>
+let soOk = 0, soFail = 0
+const boxKq = document.getElementById('kq')
+const cho = ms => new Promise(r => setTimeout(r, ms))
+function nhom(ten) { const h = document.createElement('h2'); h.textContent = ten; boxKq.appendChild(h) }
+function test(ten, fn) {
+  const row = document.createElement('div')
+  row.className = 'ca'
+  row.innerHTML = '<span class="dau"></span><span class="ten"></span>'
+  const dau = row.querySelector('.dau'), t = row.querySelector('.ten')
+  t.textContent = ten
+  try { fn(); soOk++; row.classList.add('ok'); dau.textContent = '✓' }
+  catch (e) {
+    soFail++; row.classList.add('fail'); dau.textContent = '✕'
+    const ct = document.createElement('span'); ct.className = 'chitiet'; ct.textContent = e.message; t.appendChild(ct)
+  }
+  boxKq.appendChild(row)
+}
+function bang(thuc, mong, ghiChu = '') {
+  const a = JSON.stringify(thuc), b = JSON.stringify(mong)
+  if (a !== b) throw new Error((ghiChu ? ghiChu + '\n' : '') + 'mong đợi: ' + b + '\nnhận được: ' + a)
+}
+function co(dk, loi) { if (!dk) throw new Error(loi) }
+function tongKet() {
+  const tk = document.getElementById('tongket')
+  tk.className = soFail ? 'fail-box' : 'ok-box'
+  tk.textContent = soFail ? '✕ ' + soFail + ' ca FAIL / ' + (soOk + soFail) + ' ca' : '✓ Tất cả ' + soOk + ' ca đều PASS'
+}
+
+;(async () => {
+  try {
+    const f = document.getElementById('dt')
+    if (!f.contentDocument || f.contentDocument.readyState !== 'complete') await new Promise(r => f.addEventListener('load', r, { once: true }))
+    await cho(1200)                         // init() của admin chạy xong (không có phiên → màn đăng nhập)
+    const w = f.contentWindow, d = f.contentDocument, id = x => d.getElementById(x)
+    const loiTrang = []
+    w.addEventListener('error', e => loiTrang.push(e.message))
+    w.addEventListener('unhandledrejection', e => loiTrang.push('Promise: ' + (e.reason && e.reason.message || e.reason)))
+
+    // ── Database giả + tài khoản giả ──
+    giaLapSb(w, duLieuMau().bang)
+    const sb = w.eval('sb'), auth = sb.auth, rpcGia = sb.rpc
+    const T = { session: false, aal: 'aal1', factors: [], mang: false, quanTri: true, goi: [], soLanLamMoi: 0 }
+    sb.rpc = (ten, ts) => ten === 'la_quan_tri' ? Promise.resolve({ data: T.quanTri, error: null })
+      : ten === 'phien_2_lop' && T.thieuHam ? Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } })
+      : rpcGia(ten, ts)
+    const daBat = () => T.factors.some(x => x.status === 'verified')
+    const loiMang = { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }
+    const QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#000"/></svg>'
+    auth.getSession = async () => ({ data: { session: T.session ? { user: { email: 'shop@vi-du.com' }, access_token: 'gia' } : null }, error: null })
+    auth.signInWithPassword = async ({ password }) => {
+      T.goi.push('dangNhapChinh')
+      if (password !== 'dung') return { data: {}, error: { status: 400, message: 'Invalid login credentials' } }
+      T.session = true; T.aal = 'aal1'; return { data: {}, error: null }
+    }
+    auth.signOut = async (o = {}) => { T.goi.push('dangXuat:' + (o.scope || 'mac-dinh')); T.session = false; return { error: null } }
+    auth.refreshSession = async () => { T.soLanLamMoi++; return { data: {}, error: null } }
+    auth.mfa = {
+      getAuthenticatorAssuranceLevel: async () => ({ error: null, data: T.session
+        ? { currentLevel: T.aal, nextLevel: daBat() ? 'aal2' : T.aal } : { currentLevel: null, nextLevel: null } }),
+      listFactors: async () => T.mang ? { data: null, error: loiMang }
+        : { data: { all: T.factors.map(x => ({ ...x })), totp: T.factors.filter(x => x.status === 'verified').map(x => ({ ...x })) }, error: null },
+      challengeAndVerify: async ({ factorId, code }) => {
+        T.goi.push('kiemMa:' + factorId + ':' + code)
+        if (T.mang) return { data: null, error: loiMang }
+        const x = T.factors.find(y => y.id === factorId)
+        if (!x) return { data: null, error: { status: 404, message: 'Factor not found' } }
+        if (code !== x.ma) return { data: null, error: { status: 422, code: 'mfa_verification_failed', message: 'Invalid TOTP code entered' } }
+        x.status = 'verified'; T.aal = 'aal2'; return { data: {}, error: null }
+      },
+      enroll: async o => {
+        T.goi.push('taoMa:' + o.factorType + ':' + o.issuer)
+        const x = { id: 'moi' + T.goi.length, status: 'unverified', ma: '654321' }
+        T.factors.push(x)
+        return { error: null, data: { id: x.id, type: 'totp', totp: { qr_code: 'data:image/svg+xml;utf-8,' + QR_SVG,
+          secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Ler%20%26%20Ther%20Blooming:shop@vi-du.com?secret=JBSWY3DPEHPK3PXP' } } }
+      },
+      unenroll: async ({ factorId }) => { T.goi.push('go:' + factorId); T.factors = T.factors.filter(x => x.id !== factorId); return { data: {}, error: null } },
+    }
+    const hien = x => id(x).style.display !== 'none' && getComputedStyle(id(x)).display !== 'none'
+    const dangHoiMa = () => id('loginWrap').classList.contains('buoc-ma') && hien('loginWrap') && !hien('appWrap')
+    const daVao = () => hien('appWrap') && !hien('loginWrap')
+    const loiO = x => { const k = id(x).closest('.field-group') || id(x); const t = k.parentElement.querySelector('.loi-o'); return t ? t.textContent : '' }
+    async function go(x, chu) { const o = id(x); o.value = chu; o.dispatchEvent(new Event('input', { bubbles: true })); await cho(40) }
+    async function dangNhap(mk = 'dung') {
+      w.showLogin(); id('emailInput').value = 'shop@vi-du.com'; id('passInput').value = mk
+      await w.handleLogin({ preventDefault() {} }); await cho(30)
+    }
+
+    // ════════ 1. Tài khoản ĐÃ bật 2 lớp ════════
+    nhom('1. Đăng nhập — tài khoản đã bật 2 lớp')
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }]
+    await dangNhap()
+    test('Mật khẩu đúng → CHƯA vào, hiện bước nhập mã 6 số', () => co(dangHoiMa(), 'không thấy bước mã'))
+    test('Bước mã: ẩn form mật khẩu, hiện form mã, tiêu đề "Nhập mã xác thực"', () => {
+      bang([hien('loginForm'), hien('maForm'), id('loginTieuDe').textContent], [false, true, 'Nhập mã xác thực'])
+    })
+    test('Ô mã: bàn phím số + iPhone tự điền mã (one-time-code), chữ ≥ 16px (iPhone không phóng to)', () => {
+      const o = id('maInput')
+      bang([o.inputMode, o.autocomplete], ['numeric', 'one-time-code'])
+      co(parseFloat(getComputedStyle(o).fontSize) >= 16, 'cỡ chữ ' + getComputedStyle(o).fontSize)
+    })
+    let soLanKiem = T.goi.filter(x => x.startsWith('kiemMa')).length
+    id('maInput').value = '1234'; await w.xacNhanMa({ preventDefault() {} }); await cho(30)
+    test('Mới gõ 4 số mà bấm Xác nhận → báo tại ô "6 chữ số", KHÔNG hỏi máy chủ', () => {
+      co(/6 chữ số/.test(loiO('maInput')), 'lời báo: ' + loiO('maInput'))
+      bang(T.goi.filter(x => x.startsWith('kiemMa')).length, soLanKiem)
+    })
+    await go('maInput', '000000')
+    test('Gõ đủ 6 số là TỰ GỬI (khỏi bấm nút); mã sai → báo tại ô, vẫn chưa vào', () => {
+      co(T.goi.includes('kiemMa:mayA:000000'), 'không gửi mã: ' + T.goi.join(','))
+      co(/Mã chưa đúng/.test(loiO('maInput')), 'lời báo: ' + loiO('maInput'))
+      co(dangHoiMa(), 'đã thoát bước mã')
+    })
+    test('Mã sai → ô mã được xoá trắng để gõ lại', () => bang(id('maInput').value, ''))
+    T.mang = true
+    await go('maInput', '111111')
+    test('Mất mạng lúc kiểm mã → báo "xem lại mạng", không báo nhầm "mã sai"', () =>
+      co(/mạng/.test(loiO('maInput')) && !/chưa đúng/.test(loiO('maInput')), 'lời báo: ' + loiO('maInput')))
+    T.mang = false
+    await go('maInput', '111 111')
+    test('Dán "111 111" (có dấu cách) → tự bỏ dấu cách, mã đúng → VÀO trang quản lý', () => {
+      co(T.goi.includes('kiemMa:mayA:111111'), T.goi.join(','))
+      co(daVao(), 'chưa vào')
+    })
+    test('Vào xong: màn đăng nhập trở lại bình thường (lần sau không kẹt ở bước mã)', () =>
+      bang(id('loginWrap').classList.contains('buoc-ma'), false))
+
+    // Hai máy quét 2 mã QR khác nhau → mã của máy nào cũng được
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }, { id: 'mayB', status: 'verified', ma: '222222' }]
+    await dangNhap(); await go('maInput', '222222')
+    test('Tài khoản có 2 app lấy mã (2 máy) → mã của máy thứ 2 cũng vào được', () => co(daVao(), T.goi.slice(-3).join(',')))
+
+    await dangNhap('sai')
+    test('Mật khẩu sai → báo lỗi, không sang bước mã', () => {
+      co(hien('loginError') && !dangHoiMa(), 'trạng thái sai')
+      bang([id('loginBtn').disabled, id('loginBtn').textContent], [false, 'Đăng nhập'])
+    })
+
+    // ════════ 2. Tài khoản chưa bật ════════
+    nhom('2. Tài khoản CHƯA bật 2 lớp → như cũ')
+    T.factors = []
+    await dangNhap()
+    test('Mật khẩu đúng → vào thẳng, không hỏi mã', () => co(daVao() && !id('loginWrap').classList.contains('buoc-ma'), 'không vào được'))
+
+    // ════════ 3. Mở lại trang ════════
+    nhom('3. Mở lại trang quản lý (F5, mở lại app)')
+    const moLai = async () => { w.showLogin(); await w.init(); await cho(30) }
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }]; T.session = true; T.aal = 'aal1'
+    await moLai()
+    test('Phiên mới qua mật khẩu (tải lại trang ở bước mã) → vẫn hỏi mã, không lọt vào', () => co(dangHoiMa(), 'không hỏi mã'))
+    T.aal = 'aal2'; await moLai()
+    test('Phiên đã qua mã (máy quen) → vào thẳng, KHÔNG hỏi lại', () => co(daVao(), 'bị hỏi lại'))
+    T.factors = []; T.aal = 'aal1'; await moLai()
+    test('Tài khoản chưa bật 2 lớp → vào thẳng', () => co(daVao(), 'không vào'))
+    T.session = false; await moLai()
+    test('Không có phiên → màn đăng nhập (form mật khẩu)', () => co(hien('loginWrap') && hien('loginForm') && !hien('maForm'), 'sai màn'))
+
+    // ════════ 4. Kiểm quyền ════════
+    nhom('4. Máy khác vừa bật 2 lớp — máy này đang mở sẵn')
+    T.session = true; T.aal = 'aal1'; T.factors = []
+    await moLai()
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }]; T.quanTri = false
+    await w.kiemQuyenQuanTri(); await cho(20)
+    test('Database báo "chưa phải quản trị" vì chưa qua mã → HỎI MÃ, không báo đỏ "không có trong danh sách"', () => {
+      co(dangHoiMa(), 'không hỏi mã'); bang(id('canhBaoQuyen').style.display, 'none')
+    })
+    T.factors = []; w.showApp(); await cho(30)
+    await w.kiemQuyenQuanTri(); await cho(20)
+    test('Không có app lấy mã nào mà database vẫn báo "chưa phải quản trị" → cảnh báo đỏ như cũ', () =>
+      bang(id('canhBaoQuyen').style.display, ''))
+    T.quanTri = true; await w.kiemQuyenQuanTri()
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }]; T.aal = 'aal1'
+    auth._notifyAllSubscribers('TOKEN_REFRESHED', null, false); await cho(60)   // false: không báo sang tab khác
+    test('Vé đăng nhập vừa làm mới mà tài khoản đã bật 2 lớp ở máy khác → hỏi mã ngay', () => co(dangHoiMa(), 'không hỏi mã'))
+    T.goi.length = 0
+    await w.doiTaiKhoan(); await cho(20)
+    test('"Đăng nhập tài khoản khác" → thoát phiên TRÊN MÁY NÀY + về form mật khẩu', () => {
+      co(T.goi.includes('dangXuat:local'), T.goi.join(','))
+      co(hien('loginForm') && !hien('maForm'), 'sai màn')
+      bang(id('loginTieuDe').textContent, 'Đăng nhập quản trị')
+    })
+    T.session = true; T.aal = 'aal2'; await moLai()
+    auth._notifyAllSubscribers('SIGNED_OUT', null, false); await cho(60)
+    test('Phiên bị thu hồi (máy khác bấm "Đăng xuất mọi máy") → máy đang mở tự về màn đăng nhập', () =>
+      co(hien('loginWrap') && !hien('appWrap'), 'vẫn mở trang quản lý'))
+
+    // ════════ 5. Bật 2 lớp ════════
+    nhom('5. Bật 2 lớp (tab Công cụ › Bảo mật tài khoản)')
+    T.session = true; T.aal = 'aal1'; T.factors = [{ id: 'boDo', status: 'unverified', ma: '999999' }]
+    await moLai(); await w.veBaoMat(); await w.veNhacDon()
+    test('Chưa bật → thẻ cam, ghi rõ "Chưa bật", nút "Bật 2 lớp"', () => {
+      bang([id('baoMatBox').classList.contains('chua-bat'), id('bm2LopBtn').textContent], [true, 'Bật 2 lớp'])
+      co(/Chưa bật/.test(id('bm2LopTinh').textContent), id('bm2LopTinh').textContent)
+    })
+    test('Dải nhắc đầu Đơn hàng có "Chưa bật xác thực 2 lớp"', () => co(/Chưa bật xác thực 2 lớp/.test(id('donNhac').textContent), id('donNhac').textContent))
+    T.goi.length = 0
+    await w.bam2Lop(); await cho(40)
+    test('Bấm "Bật 2 lớp" → mở hộp, dọn lần bật dở cũ, xin mã QR tên "Ler & Ther Blooming"', () => {
+      co(hien('hai2LopDialog'), 'hộp chưa mở')
+      co(T.goi.includes('go:boDo'), 'không dọn mục cũ: ' + T.goi.join(','))
+      co(T.goi.includes('taoMa:totp:Ler & Ther Blooming'), T.goi.join(','))
+    })
+    test('Ảnh QR hiện được: link ảnh được mã hoá lại (dấu # trong mã màu không làm cụt ảnh)', () => {
+      const img = d.querySelector('#bmQr img')
+      co(img, 'không có ảnh QR')
+      co(img.src.startsWith('data:image/svg+xml;charset=utf-8,') && img.src.includes('%23000') && !img.src.includes('#'), img.src.slice(0, 120))
+    })
+    await cho(120)
+    test('Ảnh QR vẽ ra thật (trình duyệt đọc được ảnh)', () => { const img = d.querySelector('#bmQr img'); co(img.complete && img.naturalWidth > 0, 'ảnh hỏng') })
+    test('Khoá gõ tay hiện theo nhóm 4 chữ, nút Xác nhận mở', () => {
+      bang(id('bmKhoa').textContent, 'JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')
+      bang([id('bmKhoaDong').hidden, id('bmOk').disabled], [false, false])
+    })
+    test('Hộp vừa màn 390px (cuộn được bên trong, không tràn ra ngoài)', () => {
+      const r = d.querySelector('.bm-hop').getBoundingClientRect()
+      co(r.top >= 0 && r.bottom <= w.innerHeight + 1 && r.right <= w.innerWidth, JSON.stringify([r.top, r.bottom, w.innerHeight]))
+    })
+    await go('bmMa', '123456')
+    test('Mã sai → báo tại ô, hộp vẫn mở, chưa bật', () => {
+      co(/Mã chưa đúng/.test(loiO('bmMa')), 'lời báo: ' + loiO('bmMa'))
+      co(hien('hai2LopDialog') && !daBat(), 'trạng thái sai')
+    })
+    await go('bmMa', '654321')
+    test('Mã đúng → bật xong: đóng hộp, thẻ xanh "✓ Đã bật", nút thành "Tắt 2 lớp"', () => {
+      co(!hien('hai2LopDialog') && daBat(), 'chưa bật')
+      bang([id('baoMatBox').classList.contains('chua-bat'), id('bm2LopBtn').textContent], [false, 'Tắt 2 lớp'])
+      co(/Đã bật/.test(id('bm2LopTinh').textContent), id('bm2LopTinh').textContent)
+    })
+    await cho(60)
+    test('Bật xong → dải nhắc đầu Đơn hàng thôi nhắc', () => co(!/xác thực 2 lớp/.test(id('donNhac').textContent), id('donNhac').textContent))
+    // Bỏ ngang giữa chừng
+    T.factors = []; T.aal = 'aal1'; T.goi.length = 0
+    await w.mo2Lop(); await cho(30)
+    const dangDo = T.factors.find(x => x.status === 'unverified')
+    w.dong2Lop(); await cho(30)
+    test('Bấm Hủy giữa chừng → gỡ luôn mục chưa xác nhận (không để rác)', () => co(dangDo && T.goi.includes('go:' + dangDo.id), T.goi.join(',')))
+    w.applyTab('Tools'); await w.mo2Lop(); await cho(30); w.applyTab('Orders'); await cho(30)
+    test('Chuyển tab lúc hộp đang mở → hộp đóng + dọn mục dở', () => co(!hien('hai2LopDialog') && !T.factors.length, JSON.stringify(T.factors)))
+
+    // ════════ 6. Tắt 2 lớp ════════
+    nhom('6. Tắt 2 lớp')
+    T.factors = [{ id: 'mayA', status: 'verified', ma: '111111' }]; T.aal = 'aal2'
+    const confirmGoc = w.askConfirm, mkGoc = w.hoiMatKhau
+    w.askConfirm = async () => true
+    w.hoiMatKhau = async () => false
+    await w.bam2Lop(); await cho(20)
+    test('Nhập lại mật khẩu sai / bấm Hủy → KHÔNG tắt', () => bang(daBat(), true))
+    w.hoiMatKhau = async () => true
+    const lamMoi = T.soLanLamMoi
+    await w.bam2Lop(); await cho(20)
+    test('Đồng ý + đúng mật khẩu → gỡ hết app lấy mã, làm mới vé, thẻ về "Chưa bật"', () => {
+      bang(T.factors.length, 0); co(T.soLanLamMoi > lamMoi, 'không làm mới vé')
+    })
+
+    // ════════ 7. Đăng xuất mọi máy ════════
+    nhom('7. Đăng xuất khỏi mọi máy')
+    T.session = true; T.aal = 'aal2'; await moLai(); T.goi.length = 0
+    w.askConfirm = async () => false
+    await w.dangXuatMoiMay()
+    test('Bấm Hủy ở hộp hỏi → không đăng xuất', () => co(!T.goi.length && daVao(), T.goi.join(',')))
+    w.askConfirm = async () => true
+    await w.dangXuatMoiMay(); await cho(20)
+    test('Đồng ý → thu hồi MỌI phiên (scope global) + máy này về màn đăng nhập', () => {
+      co(T.goi.includes('dangXuat:global'), T.goi.join(','))
+      co(hien('loginWrap') && !hien('appWrap'), 'vẫn trong trang quản lý')
+    })
+    w.askConfirm = confirmGoc; w.hoiMatKhau = mkGoc
+    T.session = true; T.aal = 'aal2'; await moLai(); T.goi.length = 0
+    await w.handleLogout(); await cho(20)
+    test('Nút "Đăng xuất" thường chỉ thoát MÁY NÀY (scope local) — máy người kia không bị văng ra', () => {
+      bang(T.goi, ['dangXuat:local']); co(hien('loginWrap') && !hien('appWrap'), 'vẫn trong trang quản lý')
+    })
+
+    // ════════ 8. Nhập lại mật khẩu (đổi tài khoản nhận tiền / tắt 2 lớp) ════════
+    nhom('8. Nhập lại mật khẩu KHÔNG làm rớt phiên đã qua mã')
+    T.session = true; T.aal = 'aal2'; await moLai(); T.goi.length = 0
+    const taoGoc = w.supabase.createClient, phu = []
+    w.supabase.createClient = (u, k, o) => { phu.push(o); return { auth: {
+      signInWithPassword: async ({ password }) => ({ data: {}, error: password === 'dung' ? null : { status: 400, message: 'Invalid' } }),
+      signOut: async o2 => { phu.push('thoat:' + (o2 && o2.scope)); return { error: null } } } } }
+    w.eval('_sbKiemMk = null')
+    let hua = w.hoiMatKhau('Thử'); id('mkInput').value = 'sai'; await w.mkXacNhan(); await cho(20)
+    test('Mật khẩu sai → báo "chưa đúng", hộp vẫn mở', () => co(!id('mkLoi').hidden && hien('mkDialog'), 'không báo'))
+    id('mkInput').value = 'dung'; await w.mkXacNhan()
+    const kqMk = await hua
+    test('Mật khẩu đúng → xác nhận được', () => bang(kqMk, true))
+    test('Kiểm bằng máy khách PHỤ không lưu phiên — KHÔNG đăng nhập lại trên phiên đang dùng (phiên aal2 giữ nguyên)', () => {
+      bang(T.goi.filter(x => x === 'dangNhapChinh').length, 0)
+      const o = phu.find(x => x && x.auth)
+      co(o && o.auth.persistSession === false && o.auth.storageKey === 'lt-kiem-mat-khau' && o.auth.autoRefreshToken === false, JSON.stringify(o))
+      co(phu.includes('thoat:local'), 'phiên phụ chưa đăng xuất')
+      bang(T.aal, 'aal2')
+    })
+    test('Máy khách phụ tạo 1 lần, dùng lại (không cảnh báo "nhiều máy khách")', () => bang(phu.filter(x => x && x.auth).length, 1))
+    w.supabase.createClient = taoGoc
+
+    // ════════ 9. Nhắc chạy SQL 40 ════════
+    nhom('9. Database: file SQL 40')
+    const [s24, s40] = await Promise.all(['24_chi_quan_tri', '40_xac_thuc_2_lop'].map(t =>
+      fetch('../supabase/' + t + '.sql', { cache: 'no-store' }).then(r => r.text())))
+    const ham = s => { const a = s.indexOf('create or replace function la_quan_tri()'), b = s.indexOf('to anon, authenticated;', a)
+      if (a < 0 || b < 0) throw new Error('không thấy hàm la_quan_tri'); return s.slice(a, b).replace(/\r\n/g, '\n') }
+    test('Hàm la_quan_tri() ở file 24 GIỐNG HỆT file 40 (chạy lại 24 không làm mất lớp mã)', () => bang(ham(s24), ham(s40)))
+    test('la_quan_tri(): đã bật 2 lớp thì phải aal2; chưa bật thì như cũ', () => {
+      const h = ham(s40)
+      for (const k of ["'aal2'", 'auth.mfa_factors', "status = 'verified'", 'security definer set search_path = public', 'quan_tri where user_id = auth.uid()'])
+        co(h.includes(k), 'thiếu: ' + k)
+    })
+    test('phien_2_lop(): người lạ (anon) không gọi được', () =>
+      co(/revoke all on function phien_2_lop\(\) from public, anon;/.test(s40) && /grant execute on function phien_2_lop\(\) to authenticated;/.test(s40), 'thiếu revoke/grant'))
+    test('SQL 40 có hướng dẫn gỡ 2 lớp khi mất điện thoại', () => co(/delete from auth\.mfa_factors/.test(s40), 'thiếu'))
+    T.thieuHam = true
+    const thieu = await w.kiemSqlDaChay()
+    test('Chưa chạy SQL 40 (database không có hàm phien_2_lop) → khung vàng nhắc ĐÚNG file 40', () =>
+      bang((thieu || []).map(x => x[0]), ['40_xac_thuc_2_lop']))
+    T.thieuHam = false
+    const du = await w.kiemSqlDaChay()
+    test('Đã chạy SQL 40 → không nhắc', () => bang(du, []))
+
+    test('Không có lỗi JavaScript nào trong trang quản lý suốt các bước trên', () => bang(loiTrang, []))
+  } catch (e) {
+    test('Chạy hết bài kiểm', () => { throw e })
+  }
+  tongKet()
+})()
+</script>
+</body>
+</html>

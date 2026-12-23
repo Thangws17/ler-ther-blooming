@@ -368,7 +368,7 @@ select cron.schedule('daily-delivery-reminder', '30 1 * * *', $$select send_deli
 --   brevo_from_email   = 'email_da_xac_minh',     -- Senders: email đã xác minh
 --   brevo_from_name    = 'Ler & Ther Blooming',
 --   -- Email NHẬN thông báo của shop (nhiều mail cách nhau dấu phẩy):
---   reminder_email     = 'thangvh@sapo.vn, lept2@sapo.vn',
+--   reminder_email     = 'email_cua_ban@vi-du.com, email_thu_hai@vi-du.com',
 --   -- Không dùng Telegram/Resend nữa → dọn sạch:
 --   telegram_bot_token = null,
 --   telegram_chat_id   = null,

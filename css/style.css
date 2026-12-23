@@ -1,3 +1,49 @@
+/* ══ Font đặt ngay trên web (23/12/2026) ═══════════════════════════════════════════════════════════════════════════
+   Trước lấy từ Google Fonts: thêm 2 kết nối riêng + 1 file CSS chặn vẽ trang, 13 file font về lắt nhắt (mỗi lần 1 file về,
+   máy xếp chữ lại cả trang). Giờ là file GỐC của Google (fonts/, giấy phép SIL OFL — fonts/OFL-*.txt), không sửa gì.
+   Mỗi kiểu chữ chia 3 phần theo bảng chữ (unicode-range): latin, vietnamese, latin-ext — trình duyệt chỉ tải phần trang cần.
+   THỨ TỰ CỐ Ý latin-ext → vietnamese → latin: khai SAU được xét TRƯỚC. Chữ "đ ơ ư ă ĩ ũ" có trong cả vietnamese lẫn
+   latin-ext; Google khai vietnamese trước nên trang tiếng Việt phải tải thêm latin-ext. Đảo lại → mỗi kiểu chữ chỉ cần 2 file.
+   Nunito là font "biến thiên": 1 file đủ mọi độ đậm (200–1000). Trang HTML tải trước 4 file chính (<link rel="preload">).
+   Admin khai y hệt khối này trong thẻ style của nó (cùng đường dẫn ../fonts/). Đổi font = đổi TÊN file (bộ nhớ đệm giữ file
+   cũ theo tên) + sửa cả 2 nơi. Không có chữ Cyrillic / ký hiệu toán: gặp thì trình duyệt dùng font máy. ══ */
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(../fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(../fonts/nunito-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url(../fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-400-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-500-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-600-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-700-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(../fonts/be-vietnam-pro-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+  src: url(../fonts/lora-italic-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+  src: url(../fonts/lora-italic-500-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+  src: url(../fonts/lora-italic-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 /* MỤC LỤC CSS — mỗi phần giao diện 1 chỗ (sắp xếp lại 07/11/2026; trước đó xếp theo đợt sửa, một kiểu bị khai
    rải rác 2–5 nơi). Tìm phần: Ctrl+F "══ <số>". Kiểu của phần nào viết vào ĐÚNG phần đó, kể cả bản điện thoại
    (@media đặt ngay trong phần). Đừng dán thêm khối "đợt sửa" xuống cuối nữa.
@@ -439,14 +485,16 @@ html:active-view-transition-type(sang-trai)::view-transition-new(root) { animati
 .hero-card {
   position: relative; display: flex; align-items: flex-end; min-height: 520px; border-radius: 24px; overflow: hidden;
   background: #E6DECD center / cover no-repeat;
+  background-image: var(--anh-hero, none);   /* đoạn script đầu index.html gắn ngay khi biết link (23/12/2026) */
 }
 /* "Chào khách" lần đầu mở trang chủ trong 1 lượt xem (html.chao — đoạn script đầu index.html; 07/11/2026, shop chọn):
    ảnh nền hiện dần + thu từ 108% về 100% (lớp ::before mượn ảnh của khung; khung tự ẩn ảnh của mình), chữ + nút + 3 cam kết
-   hiện lần lượt. Ảnh tải xong main.js mới gắn .da-tai. Lần sau quay lại trang chủ: hiện ngay như thường. */
+   hiện lần lượt. Ảnh về là hiện (23/12/2026): đoạn script đầu index.html gắn html.hero-xong, không chờ main.js (.da-tai —
+   dự phòng). Lần sau quay lại trang chủ: hiện ngay như thường. */
 html.chao .hero-card { background-size: 0 0; }
 html.chao .hero-card::before { content: ''; position: absolute; inset: 0; background: inherit; background-size: cover;
   opacity: 0; scale: 1.08; transition: opacity .6s ease, scale 1.6s var(--ease-out); }
-html.chao .hero-card.da-tai::before { opacity: 1; scale: 1; }
+html.chao .hero-card.da-tai::before, html.chao.hero-xong .hero-card::before { opacity: 1; scale: 1; }
 html.chao .hero-content > *, html.chao .trust3 > div { animation: chaoChu .7s var(--ease-out) backwards; }
 html.chao .hero-content > :nth-child(2) { animation-delay: .08s; }
 html.chao .hero-content > :nth-child(3) { animation-delay: .16s; }

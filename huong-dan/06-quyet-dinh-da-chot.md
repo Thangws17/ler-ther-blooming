@@ -12,6 +12,13 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | Supabase **gói miễn phí** → ảnh nhỏ do admin tự làm khi đăng ảnh (không dùng tính năng thu nhỏ ảnh của gói Pro) | 25/09 + 01/10/2026 | Tiết kiệm. Nếu sau này cần chi tiền, ưu tiên nâng Supabase Pro trước |
 | **Không thêm thư viện / framework / bước build**: HTML + CSS + JS thuần | từ đầu | Dễ bảo trì cho 2 người, không bị "thư viện hết hạn" |
 | Email qua **Brevo**, bỏ Telegram / Resend | 25–26/09/2026 | Một kênh cho cả mail khách lẫn mail shop |
+| Đợt bảo mật + tốc độ: làm **đợt 1, 2, 3, 5**; **không làm đợt 4** (tự gửi sao lưu qua email + nén ảnh). Shop tự bấm **Tải file sao lưu** mỗi tháng 1 lần | 23/12/2026 | "Dữ liệu đa số chưa quá quan trọng"; nút nhắc 30 ngày đã có sẵn |
+| **Xác thực 2 lớp** bằng app lấy mã (Google / Microsoft Authenticator, app Mật khẩu iPhone…): chỉ hỏi mã khi đăng nhập ở **máy mới**; database cũng đòi mã (SQL 40) | 23/12/2026 | Lộ mật khẩu vẫn an toàn mà không phiền hằng ngày. Không dùng SMS (tốn tiền, dễ bị chiếm sim) |
+| Nút **Đăng xuất** chỉ thoát máy đang dùng; thoát mọi máy là nút riêng trong mục Công cụ | 23/12/2026 | Trước đó bấm Đăng xuất là văng cả máy người kia |
+| **Font tự lưu trên web** (thư mục `fonts/`), không tải từ Google nữa. **Giữ nguyên 3 font** đang dùng (Nunito, Be Vietnam Pro, Lora) | 23/12/2026 | Khách lần đầu mở web nhanh hơn, không phụ thuộc Google. Bỏ bớt font (Be Vietnam Pro) là đổi giao diện → chưa làm, muốn thì dựng bản so sánh trước |
+| **Web lưu sẵn trong máy khách** (người giữ nhà `sw.js`): khung web dùng thẳng tối đa **24 giờ**, sau đó lấy mạng; dữ liệu (giá, mẫu, công tắc) **luôn hỏi mạng trước** | 23/12/2026 | Lần sau mở gần như ngay, mất mạng vẫn xem mẫu + nhắn Zalo. Đổi lại: sau khi đưa bản mới, khách thấy bản mới từ **lần mở kế tiếp** |
+| Google Analytics / Clarity nạp **3 giây sau khi trang hiện xong** | 23/12/2026 | Bớt khựng máy khi khách vừa vào. Đổi lại: khách thoát trong vài giây đầu có thể không được đếm |
+| **Chưa làm**: thông báo đẩy về điện thoại khi có đơn mới, admin tự cập nhật đơn tức thì giữa 2 máy | 23/12/2026 | Để sau đợt này; email báo đơn mới vẫn chạy |
 
 ## Cách quản lý
 
@@ -25,11 +32,13 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | **Cọc không bắt buộc, không có chip gợi ý 30% / 50%**, shop tự gõ số tiền. Không có nút "đã hoàn cọc" | 08/10/2026 | Mỗi đơn mỗi khác. Đơn huỷ thì trả tiền lại, đã không tính doanh thu |
 | Trạng thái **thanh toán tách riêng** trạng thái đơn (Chưa / Đã cọc / Đã thanh toán), mã QR qua VietQR, shop tự bấm "Đã nhận tiền" | 08/10/2026 | Tự nhận biết tiền về (SePay/Casso) để sau, khi thật cần |
 | Báo cáo là **tab riêng**, ít chữ, giải thích để sau nút (i) | 11/10/2026 | "Nhìn phát là rõ vấn đề" |
-| **Bỏ tab Tổng quan**: admin mở vào Đơn hàng, việc gấp (trễ hẹn, đơn mới, chưa sao lưu) thành dải nhắc ở đầu Đơn hàng; Công cụ dời xuống cuối Báo cáo | 06/11/2026 | Trang cũ chỉ chép lại Lịch giao + Báo cáo, "vào không biết để làm gì". Đã thử 3 hướng (Việc cần làm / Nhịp tuần / Bỏ), chọn Bỏ |
+| **Bỏ tab Tổng quan**: admin mở vào Đơn hàng, việc gấp (trễ hẹn, đơn mới, chưa sao lưu) thành dải nhắc ở đầu Đơn hàng; Công cụ dời xuống cuối Báo cáo (24/12/2026 thành mục riêng, dòng dưới) | 06/11/2026 | Trang cũ chỉ chép lại Lịch giao + Báo cáo, "vào không biết để làm gì". Đã thử 3 hướng (Việc cần làm / Nhịp tuần / Bỏ), chọn Bỏ |
+| **Công cụ là mục riêng** trong menu (cuối danh sách, biểu tượng cờ lê): sao lưu, bảo mật tài khoản, tạo ảnh nhỏ. Không nằm cuối Báo cáo nữa | 24/12/2026 | Shop thấy công cụ nên tách biệt khỏi số liệu báo cáo |
 | Admin **"Nội dung nổi"**: menu bên trên nền kem đậm, phần làm việc là 1 tấm sáng bo góc | 06/11/2026 | Menu cùng màu nội dung thì không biết đâu là menu. Đã thử Menu trắng / xanh rêu / nội dung nổi |
 | **Nguồn khách** chọn bằng chip (Facebook / Instagram / Zalo / Web / Giới thiệu / Khác) | 11/10/2026 | |
 | **Chế độ trưng bày**: công tắc "Đặt hàng trên web" (admin → Liên hệ). Tắt = web chỉ để xem mẫu, nút trên thẻ mẫu kiểu nút nhắn màu Zalo, bấm ra bảng Zalo / Messenger / Instagram / Threads / Gọi (khách đặt đa kênh); nút trên thẻ ghi "Liên hệ"; không ô nhập nào; database chặn đơn từ web; tắt Clarity. Giá vẫn hiện. Form đặt hoa giữ lại (có ô tick đồng ý điều khoản dữ liệu) cho lúc mở lại | 21/12/2026 | Tạm không làm thủ tục thông báo website bán hàng (Luật TMĐT 2025) + bớt thu dữ liệu khách (Luật Bảo vệ dữ liệu cá nhân 2025). Thử 3 kiểu, chọn dáng nút kiểu A + bảng kiểu B |
 | Trang Chính sách có mục **Bảo vệ dữ liệu cá nhân**: KHÔNG nhắc tên công cụ / thương hiệu, KHÔNG ghi mốc lưu cố định (chỉ "trong thời gian cần, khách yêu cầu là xoá"). Chưa xoá email khách cũ | 21/12/2026 | Shop không muốn nêu tên công cụ; đã dừng thu dữ liệu nên chưa cần mốc lưu |
+| Admin **cài được như app** (biểu tượng bông hoa nền xanh): app không lưu bản cũ, luôn lấy admin mới nhất; để chạy nền quá 30 phút thì tự tải lại khi mở (trừ lúc đang mở form) | 23/12/2026 | App không có nút tải lại như trình duyệt |
 | Hoãn: nhập đơn bằng giọng nói | 28/06/2026 | Để sau. Nếu làm thì làm kiểu "mic cho từng ô", miễn phí |
 | Hoãn: tối ưu cho >1.000 đơn ở Lịch giao | 07/10/2026 | Làm khi shop có khoảng 600 đơn (tab Báo cáo đã tự xử lý) |
 | Không làm nút "AI tự viết mô tả mẫu" trong admin | 24/09/2026 | Cần khoá AI trả phí, mà khoá đặt trong trình duyệt là lộ. Nhờ Claude viết theo đợt |

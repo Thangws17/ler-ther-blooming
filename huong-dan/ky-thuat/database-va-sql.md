@@ -59,3 +59,9 @@ Bảng, hàm SQL, luật bảo mật, cách viết/chạy file SQL, sao lưu. Đ
   Thêm bảng mới vào database thì thêm vào `SAO_LUU_BANG`; cột lạ tự nối vào cuối nên không mất dữ liệu,
   nhưng khai báo thì có tên cột tiếng Việt. **Tuyệt đối không thêm `app_settings`** (chứa token). Ngày sao
   lưu gần nhất nhớ theo TỪNG MÁY (localStorage `lt_saoLuuCuoi`), không phải toàn shop.
+- **`la_quan_tri()` có ở CẢ file 24 lẫn file 40 (23/12/2026) — sửa thì sửa cả hai, y hệt nhau** (test-xac-thuc so khớp từng
+  chữ). Bản hiện tại: có trong `quan_tri` VÀ (phiên `aal2` HOẶC tài khoản chưa có mã nào `verified` trong `auth.mfa_factors`).
+  Chạy lại file 24 bản cũ là MẤT lớp mã → vì vậy file 24 cũng mang bản mới. Mọi luật "chi quan tri", kho ảnh (27), tạo đơn
+  (15/35), chốt trưng bày (38) đều hỏi hàm này → khoá theo hết. File 40 thêm `phien_2_lop()` (chỉ `authenticated` gọi được,
+  chỉ trả tình trạng của chính người hỏi) để admin biết file đã chạy. **Mất điện thoại**: câu `delete from auth.mfa_factors …`
+  trong khung đầu file 40 → ai vào được Supabase là gỡ được 2 lớp, nên tài khoản Supabase phải bật 2 lớp (huong-dan/07).

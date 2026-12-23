@@ -25,22 +25,30 @@ ler-ther-blooming/
 │                           biểu tượng, ảnh nhỏ, kiểm số điện thoại, bánh xe chọn giờ…)
 ├── images/ ............... Ảnh cố định: ảnh chia sẻ link (og-cover.jpg), biểu tượng Zalo.
 │                           (Ảnh mẫu hoa KHÔNG nằm đây mà nằm trong kho ảnh Supabase.)
+├── fonts/ ................ Font chữ của web + admin (Nunito, Be Vietnam Pro, Lora) + giấy phép.
+│                           Đổi font thì đặt TÊN file mới (máy khách nhớ font theo tên).
+├── sw.js ................. "Người giữ nhà": máy khách giữ sẵn khung web → lần sau mở gần như ngay,
+│                           mất mạng vẫn xem được mẫu. Thêm trang mới phải thêm tên trang vào đây.
 │
 ├── admin/
 │   ├── index.html ........ TOÀN BỘ trang quản lý trong 1 file (~10.000 dòng).
 │   │                       Có MỤC LỤC ở đầu file → dùng Ctrl+F để tìm phần cần sửa.
-│   └── xlsx.js ........... Tạo file Excel cho nút "Tải file sao lưu"
+│   ├── xlsx.js ........... Tạo file Excel cho nút "Tải file sao lưu"
+│   ├── manifest.json ..... Cho phép cài trang quản lý thành app trên điện thoại / máy tính
+│   ├── sw.js ............. Người giữ nhà của admin: chỉ hiện trang "Chưa có mạng" (không lưu bản cũ)
+│   └── icon-*.png, apple-touch-icon.png  Biểu tượng app (bông hoa nền xanh)
 │
-├── supabase/ ............. Các file SQL dựng kho dữ liệu, ĐÁNH SỐ theo thứ tự chạy (01 → 35).
+├── supabase/ ............. Các file SQL dựng kho dữ liệu, ĐÁNH SỐ theo thứ tự chạy (01 → 40).
 │   └── README.md ......... Bảng liệt kê từng file: làm gì, đã chạy chưa ← đọc trước khi chạy
 │
 ├── test/ ................. Kiểm tra tự động (dùng dữ liệu GIẢ, không đụng dữ liệu thật)
 │   ├── index.html ........ Mở /test/ → bấm "Chạy tất cả"
 │   ├── chay-tat-ca.py .... Cùng việc đó nhưng chạy bằng dòng lệnh
-│   ├── test-*.html ....... 13 trang kiểm tra, mỗi trang kiểm 1 nhóm chức năng
+│   ├── test-*.html ....... 15 trang kiểm tra, mỗi trang kiểm 1 nhóm chức năng
 │   ├── gia-lap-sb.js ..... "Database giả" cho các trang kiểm tra
 │   ├── xem-admin.html .... Xem trang quản lý với dữ liệu giả (để xem / chụp màn hình giao diện)
-│   └── xem-web.html ...... Xem web khách, mở sẵn form đặt hoa (không gửi đơn thật)
+│   ├── xem-web.html ...... Xem web khách, mở sẵn form đặt hoa (không gửi đơn thật)
+│   └── tao-bieu-tuong-app.html  Vẽ lại biểu tượng app admin (khi muốn đổi màu / hình)
 │
 ├── huong-dan/ ............ Bạn đang ở đây: tài liệu cho người mới
 │   └── ky-thuat/ ......... Ghi chú kỹ thuật cho người sửa code (mọi lỗi đã gặp + cách tránh)
@@ -50,6 +58,7 @@ ler-ther-blooming/
 ├── serve.py .............. Chạy web thử trên máy: python serve.py → http://localhost:8765
 ├── serve.ps1 ............. Như trên + in link để mở thử trên điện thoại (cùng wifi)
 ├── CNAME ................. ⛔ Gắn tên miền lertherblooming.vn. Xoá file này là MẤT tên miền.
+├── _config.yml ........... Danh sách file / thư mục nội bộ KHÔNG đưa lên tên miền (tài liệu, SQL, test…)
 ├── sitemap.xml, robots.txt  Chỉ đường cho Google (robots chặn Google vào /admin/)
 ├── .gitignore ............ Liệt kê những thứ KHÔNG đưa lên mạng (vd thư mục demo/)
 └── .vscode/settings.json . Cài đặt VS Code: ẩn rác do Python tự sinh (__pycache__) khỏi khung thư mục

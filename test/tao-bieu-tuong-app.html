@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Tạo biểu tượng app admin</title></head><body>
+<!-- Vẽ biểu tượng app admin (23/12/2026): admin/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png.
+     Không phải trang kiểm tra (không nằm trong "Chạy tất cả"). Cách dùng: mở http://localhost:8765/test/tao-bieu-tuong-app.html,
+     bấm "Tải 4 ảnh" → chép 4 file vào thư mục admin/ (đè file cũ). Đổi màu / hình: sửa hàm ve() bên dưới. -->
+<p>Biểu tượng app admin: <button type="button" id="nut">Tải 4 ảnh</button></p><div id="xem"></div>
+<script src="../js/dungchung.js"></script>
+<script>
+// Biểu tượng app admin: bông hoa (bộ biểu tượng Hai tông của web, Phosphor MIT) màu kem trên nền xanh lá
+async function ve(co, kieu) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><g fill="#F8F5EE">' +
+    BIEU_TUONG.flower.replace(/opacity:var\(--ic-nen,\.2\)/g, 'opacity:.28') + '</g></svg>'
+  const img = new Image()
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+  await img.decode()
+  const c = document.createElement('canvas'); c.width = c.height = co
+  const g = c.getContext('2d')
+  const nen = '#2E7D32'   // màu phẳng: PNG nhẹ hơn ~6 lần so với nền chuyển màu
+  g.fillStyle = nen
+  if (kieu === 'tron') {            // "any": góc bo, ngoài góc trong suốt
+    const r = co * 0.22; g.beginPath(); g.roundRect(0, 0, co, co, r); g.fill()
+  } else g.fillRect(0, 0, co, co)   // đầy ô: iPhone + Android tự cắt góc
+  const ti = kieu === 'mask' ? 0.56 : 0.66   // maskable: hình nằm trong vùng an toàn 80%
+  const s = co * ti; g.drawImage(img, (co - s) / 2, (co - s) / 2, s, s)
+  return c.toDataURL('image/png')
+}
+window.taoHet = async () => JSON.stringify({
+  'icon-192.png': await ve(192, 'tron'), 'icon-512.png': await ve(512, 'tron'),
+  'icon-maskable-512.png': await ve(512, 'mask'), 'apple-touch-icon.png': await ve(180, 'day'),
+})
+
+document.getElementById('nut').onclick = async () => {
+  const ds = JSON.parse(await taoHet())
+  for (const [ten, du] of Object.entries(ds)) { const a = document.createElement('a'); a.href = du; a.download = ten; a.click() }
+}
+taoHet().then(j => { for (const [ten, du] of Object.entries(JSON.parse(j))) document.getElementById('xem').insertAdjacentHTML('beforeend',
+  '<figure style="display:inline-block;margin:8px;text-align:center"><img src="' + du + '" width="96" height="96" alt=""><figcaption>' + ten + '</figcaption></figure>') })
+</script></body></html>

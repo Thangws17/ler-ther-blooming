@@ -46,9 +46,17 @@ begin
 end $$;
 
 -- 2) Hàm hỏi "người đang đăng nhập có phải quản trị không?"
+--    Từ 23/12/2026 (file 40): tài khoản đã bật xác thực 2 lớp thì phiên phải qua bước mã 6 số (aal2) mới tính.
+--    Hàm này có ở CẢ file 24 lẫn 40, giống hệt nhau (test-do-tin-cay kiểm) — sửa thì sửa cả hai, kẻo chạy lại file
+--    24 là mất lớp mã ở database.
 create or replace function la_quan_tri() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from quan_tri where user_id = auth.uid())
+     and (
+       coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+       or not exists (select 1 from auth.mfa_factors f
+                      where f.user_id = auth.uid() and f.status = 'verified')
+     )
 $$;
 grant execute on function la_quan_tri() to anon, authenticated;
 

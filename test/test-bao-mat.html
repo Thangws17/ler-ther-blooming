@@ -156,7 +156,7 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     const quet = buoc => dauVet(d).forEach(x => lot.add(`[${buoc}] ${x}`))
 
     nhom(`A. Admin ${rong}px — mở từng tab, từng form với dữ liệu độc`)
-    const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact']
+    const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact', 'Tools']
     for (const tab of TABS) { try { w.applyTab(tab) } catch (e) { loi.push(tab + ': ' + e.message) } await cho(300); quet(tab) }
     w.cacheOrders(dl.orders)
     const buoc = [
@@ -515,7 +515,7 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     test('Admin có noindex (Google không đưa trang quản trị lên tìm kiếm)', () => bang(/<meta name="robots" content="noindex/.test(html), true))
     test('Admin có mã chặn bị nhúng vào khung web lạ', () => bang(/window\.top\.location\.origin !== location\.origin/.test(html), true))
     const { dl } = duLieuMau(); giaLapSb(w, dl)
-    for (const tab of ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Contact']) { w.applyTab(tab); await cho(250) }
+    for (const tab of ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Contact', 'Tools']) { w.applyTab(tab); await cho(250) }
     test('Mở mọi tab admin: CSP không chặn nhầm thứ gì (ảnh Supabase, font, thư viện)', () =>
       bang(viPham.filter(x => !/example\.com/.test(x)), []))
     A.f.remove()

@@ -11,9 +11,11 @@
            từng tab theo thứ tự dưới đây), có mục lục riêng ở đầu thẻ style; tìm phần bằng Ctrl+F "══ <số>".
   PHẦN 2 · KHUNG TỪNG TAB (HTML) — mỗi tab mở đầu bằng 1 dòng chú thích HTML mang tên tab:
       "Đơn hàng"  "Lịch giao"  "Khách hàng"  "Sổ chi phí"  "Báo cáo"
-      "Sản phẩm"  "Bộ sưu tập:"  "Khoảnh khắc"  "Đánh giá"  "Nhật ký cập nhật"  "Liên hệ"
+      "Sản phẩm"  "Bộ sưu tập:"  "Khoảnh khắc"  "Đánh giá"  "Nhật ký cập nhật"  "Liên hệ"  "Công cụ"
   PHẦN 3 · CÁCH CHẠY (JavaScript) — cuối trang. Mỗi mục mở đầu bằng 1 dòng mốc: 2 dấu /, 2 gạch ──, rồi tên mục:
-      Dùng chung   "Auth" (đăng nhập)  "Tabs" (chuyển tab)  "Chống mất dữ liệu"
+      Dùng chung   "Auth" (đăng nhập)  "Xác thực 2 lớp" (mã 6 số, đăng xuất mọi máy)  "Tabs" (chuyển tab)
+                   "App trên màn hình chính" (cài admin như app)
+                   "Chống mất dữ liệu"
                    "Toast" (thông báo nhỏ)  "Phân trang dùng chung"  "Nén ảnh trước khi upload"
                    "Bộ chọn ngày DÙNG CHUNG"  "Lịch lọc ngày"  "Ô tiền trong form"
                    "Form kiểu mới: chip"
@@ -47,19 +49,29 @@
          'unsafe-inline' vì admin dùng onclick; 'unsafe-eval' vì trang test gọi eval() trong khung.
          Thêm dịch vụ ngoài mới (ảnh, API…) thì phải thêm tên miền vào đây, không là bị chặn. -->
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co wss://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io https://qr.sepay.vn; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co wss://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io https://qr.sepay.vn; object-src 'none'; base-uri 'self'; form-action 'self'">
   <script>
     // Chặn web lạ nhúng trang quản trị vào khung ẩn để lừa bấm (clickjacking). Trang test cùng
     // web vẫn nhúng được (cùng nguồn); khung khác nguồn đọc top.location sẽ lỗi → giấu trang.
     try { if (window.top !== window.self && window.top.location.origin !== location.origin) throw 0 }
     catch { document.documentElement.style.display = 'none' }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@1,500&family=Nunito:wght@700&display=swap" rel="stylesheet">
+  <!-- Font đặt ngay trên web (23/12/2026; khai trong thẻ style bên dưới — mục "══ 1", file trong ../fonts/): tải trước 4 file
+       chữ chính (Be Vietnam Pro thường + đậm vừa 600 — admin dùng nhiều nhất, phần chữ Latin + tiếng Việt) -->
+  <link rel="preload" href="../fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/be-vietnam-pro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/be-vietnam-pro-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/be-vietnam-pro-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Màu thanh trình duyệt trên điện thoại = màu thanh trên / tấm nội dung (#F8F5EE) → liền một khối như app -->
   <meta name="theme-color" content="#F8F5EE">
+  <!-- Cài admin như app trên màn hình chính (23/12/2026): mục "App trên màn hình chính" trong phần JS -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Ler &amp; Ther">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Quản trị — Ler & Ther Blooming</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
   <style>
@@ -79,7 +91,7 @@
          11. Tab Lịch giao
          12. Tab Khách hàng
          13. Tab Sổ chi phí + Nguyên liệu
-         14. Tab Báo cáo (+ Công cụ: sao lưu, ảnh nhỏ; đối soát chỉ số)
+         14. Tab Báo cáo (đối soát chỉ số) + tab Công cụ (sao lưu, bảo mật, ảnh nhỏ)
          15. Tab Bộ sưu tập
          16. Tab Sản phẩm (danh sách, form kiểu C, ô giá, Thông tin chung)
          17. Tab Khoảnh khắc (album, ảnh, chọn nhiều, kéo-thả, nhóm ảnh)
@@ -91,6 +103,44 @@
 
 
     /* ══ 1 · Nền tảng: biến màu, chữ, thẻ HTML gốc, biểu tượng, thanh cuộn ═════════ */
+    /* Font đặt ngay trên web (23/12/2026) — GIỐNG HỆT khối đầu css/style.css (giải thích ở đó; test-cu-phap so 2 khối).
+       Thứ tự latin-ext → vietnamese → latin là cố ý: trang tiếng Việt chỉ tải 2 file / kiểu chữ. */
+    @font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+      src: url(../fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+      src: url(../fonts/nunito-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap;
+      src: url(../fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-400-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 400; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-500-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-600-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 600; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-700-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 700; font-display: swap;
+      src: url(../fonts/be-vietnam-pro-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+      src: url(../fonts/lora-italic-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+      src: url(../fonts/lora-italic-500-vietnamese.woff2) format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+    @font-face { font-family: 'Lora'; font-style: italic; font-weight: 500; font-display: swap;
+      src: url(../fonts/lora-italic-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     /* ⚠️ KHÔNG dùng 100vh cho body. Trên iPhone 100vh = chiều cao màn hình lúc thanh
        công cụ trình duyệt ĐÃ ẨN → cao hơn vùng thật sự nhìn thấy → trang có chỗ để
@@ -163,6 +213,16 @@
     /* Đang hỏi "máy này đăng nhập sẵn chưa" (init) → ẨN form: trước 08/11/2026 form hiện thoáng qua, trình duyệt kịp tự điền /
        tự bấm Đăng nhập khi ô còn trống → báo "chưa điền" đè lên màn quản trị dù đã vào được */
     #loginWrap.cho-phien { visibility: hidden; }
+    /* Bước nhập mã 6 số (xác thực 2 lớp, 23/12/2026): #loginWrap.buoc-ma — ẩn form mật khẩu, hiện form mã */
+    #maForm, #loginWrap.buoc-ma #loginForm { display: none; }
+    #loginWrap.buoc-ma #maForm { display: block; animation: cfPop .22s var(--ease-out, ease); }
+    .ma-giai { font-size: .9rem; color: #5A6B59; line-height: 1.6; margin: -12px 0 18px; }
+    .field-group .ma-o { text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: .32em; padding-left: calc(14px + .32em);
+                         font-variant-numeric: tabular-nums; }
+    .field-group .ma-o::placeholder { color: #d5dcd4; }
+    #maBtn { width: 100%; padding: 12px; }
+    .ma-doi { display: block; margin: 14px auto 0; background: none; border: 0; padding: 6px 8px; font: inherit; font-size: .88rem;
+              color: #5A6B59; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 
     /* ══ 3 · Khung trang: menu bên, thanh trên (điện thoại), thanh tab dưới, nút nổi, tấm nội dung ════ */
@@ -1417,6 +1477,27 @@
     .mk-loi { color: #C62828; font-size: .84rem; margin-bottom: 8px; }
     #mkDialog .confirm-box p { margin-bottom: 14px; }
     #mkDialog .confirm-icon .ic { color: #2E7D32; }
+    /* Hộp "Bật xác thực 2 lớp" (23/12/2026): 3 bước + mã QR + khoá gõ tay + ô mã. Dài hơn hộp xác nhận → cuộn trong hộp */
+    #hai2LopDialog .confirm-icon { background: #E8F5E9; }
+    #hai2LopDialog .confirm-icon .ic { color: #2E7D32; }
+    .bm-hop { max-width: 420px; max-height: calc(var(--vvh, 100dvh) - 40px); overflow-y: auto; overscroll-behavior: contain; }
+    .bm-buoc { text-align: left; font-size: .88rem; color: #4a5a49; line-height: 1.55; margin: 4px 0 14px; padding-left: 20px; }
+    .bm-buoc li + li { margin-top: 4px; }
+    .bm-qr { width: 196px; height: 196px; margin: 0 auto 10px; border: 1px solid #e3e8e2; border-radius: 14px; background: #fff;
+             display: flex; align-items: center; justify-content: center; padding: 8px; }
+    .bm-qr img { width: 100%; height: 100%; image-rendering: pixelated; }
+    .bm-qr-cho { font-size: .84rem; color: #7a877a; }
+    .bm-qr-loi { font-size: .82rem; color: #BF360C; line-height: 1.5; padding: 0 6px; }
+    .bm-hop .bm-mo-app { display: block; font-size: .88rem; font-weight: 600; color: #2E7D32; margin: 0 0 10px; }
+    .bm-hop .bm-mo-app[hidden], .bm-khoa[hidden] { display: none; }
+    .bm-khoa { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font-size: .8rem; color: #6b7a6a; margin-bottom: 10px; }
+    .bm-khoa span { flex: 1 1 100%; }
+    .bm-khoa code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; background: #f3f6f2; border-radius: 6px;
+                    padding: 4px 8px; color: #1f2a1f; word-break: break-all; user-select: all; }
+    .bm-khoa .btn-outline { padding: 5px 10px; font-size: .78rem; }
+    .bm-hop p.bm-du-phong { font-size: .8rem; color: #7a877a; line-height: 1.5; margin: 0 0 12px; }
+    .bm-ma { text-align: center; font-size: 1.25rem; font-weight: 700; letter-spacing: .25em; font-variant-numeric: tabular-nums; }
+    .bm-ma::placeholder { font-size: .9rem; font-weight: 500; letter-spacing: 0; }
     .qr-nut .btn-green:disabled { opacity: .45; cursor: not-allowed; }
     .qr-chua { text-align: center; padding: 10px 6px 4px; color: #5d6b5c; }
     .qr-chua > .ic { width: 34px; height: 34px; color: #E65100; }
@@ -1846,7 +1927,7 @@
     #materialEditModal .modal-footer .act-xoa .act-txt, #expenseModal .modal-footer .act-xoa .act-txt { display: inline; }
 
 
-    /* ══ 14 · Tab Báo cáo (+ Công cụ: sao lưu, ảnh nhỏ; đối soát chỉ số) ════════════ */
+    /* ══ 14 · Tab Báo cáo (đối soát chỉ số) + tab Công cụ (sao lưu, bảo mật, ảnh nhỏ) ═══ */
     .stat-explain { background: #F1F8F1; border: 1px solid #DCEBDC; border-radius: 10px; padding: 10px 14px; font-size: .85rem; color: #4E6B4E; margin-bottom: 14px; line-height: 1.5; }
     /* Thẻ đơn gọn 2 tầng (08/11/2026 — trước 3 nhãn xếp chồng bên phải, mỗi thẻ cao gấp đôi): mã · khách / mẫu | tiền,
        hàng dưới: ngày giao · trạng thái · thanh toán */
@@ -1884,13 +1965,21 @@
                 color: #7a877a; font-size: .88rem; font-weight: 600; background: #fff; }
     .db-empty .ic { color: #43A047; }
     .db-ma { font-weight: 700; color: #2E7D32; white-space: nowrap; }
-    /* Công cụ: 2 dòng nhỏ */
+    /* Tab Công cụ (24/12/2026 tách khỏi Báo cáo): mỗi công cụ 1 thẻ gọn, không kéo dài hết màn máy tính */
+    .cc-mo-ta { font-size: .85rem; color: #557355; margin: -14px 0 18px; }
     .db-tools { display: flex; flex-direction: column; gap: 8px; }
-    .db-tool.backup-box, .db-tool.optimizer-box {
+    .db-tools.cong-cu { gap: 10px; max-width: 860px; }
+    .db-tool.backup-box, .db-tool.optimizer-box, .db-tool.bm-box {
       display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0; padding: 12px 14px;
       background: #fff; border: 1px solid #e3e8e2; border-radius: 12px; flex-direction: row;
     }
     .db-tool.backup-box.qua-han { background: #FFF8F5; border-color: #FFCCBC; }
+    /* Bảo mật tài khoản (23/12/2026): cam nhạt khi chưa bật 2 lớp, chữ tình trạng xanh / cam như khung sao lưu */
+    .db-tool.bm-box.chua-bat { background: #FFF8F5; border-color: #FFCCBC; }
+    .bm-box .bk-cuoi { font-weight: 600; color: #2E7D32; }
+    .bm-box.chua-bat .bk-cuoi { color: #BF360C; }
+    .bm-box .bk-cuoi:empty { display: none; }
+    .bm-nut { display: flex; gap: 8px; flex-wrap: wrap; }
     .db-tool-ic { width: 36px; height: 36px; border-radius: 10px; background: #f0f3ef; color: #5d6b5c;
                   display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .db-tool-txt { flex: 1; min-width: 180px; }
@@ -2150,6 +2239,7 @@
     }
     @media (max-width: 820px) {
       .db-tool .btn-outline { width: 100%; }
+      .bm-nut { width: 100%; }
     }
     .sr-nhan .status-select { cursor: pointer; font-size: .72rem; padding-top: 3px; padding-bottom: 3px; padding-right: 9px; }
     #statDetailModal { z-index: 950; }
@@ -2834,7 +2924,7 @@
 <div id="loginWrap" class="cho-phien">
   <div class="login-card">
     <div class="login-brand">🌸 Ler & Ther Blooming</div>
-    <h2>Đăng nhập quản trị</h2>
+    <h2 id="loginTieuDe">Đăng nhập quản trị</h2>
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="field-group">
         <label>Email</label>
@@ -2846,6 +2936,16 @@
       </div>
       <button type="submit" class="btn-green" id="loginBtn">Đăng nhập</button>
       <div id="loginError" class="msg-error">Sai email hoặc mật khẩu, thử lại.</div>
+    </form>
+    <!-- Bước 2 khi tài khoản đã bật xác thực 2 lớp (23/12/2026): mã 6 số trong app lấy mã. #loginWrap.buoc-ma = đang ở bước này -->
+    <form id="maForm" onsubmit="xacNhanMa(event)" novalidate>
+      <p class="ma-giai">Mở app lấy mã trên điện thoại (Google Authenticator, Microsoft Authenticator, app Mật khẩu của iPhone…), nhập mã 6 số của <b>Ler &amp; Ther Blooming</b>.</p>
+      <div class="field-group">
+        <label for="maInput">Mã 6 số</label>
+        <input type="text" id="maInput" class="ma-o" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" oninput="goMa(this, xacNhanMa)">
+      </div>
+      <button type="submit" class="btn-green" id="maBtn">Xác nhận</button>
+      <button type="button" class="ma-doi" onclick="doiTaiKhoan()">Đăng nhập tài khoản khác</button>
     </form>
   </div>
 </div>
@@ -2866,6 +2966,7 @@
       <button class="nav-item" data-tab="Testimonials" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><span>Đánh giá</span></button>
       <button class="nav-item" data-tab="Changelog" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Cập nhật</span></button>
       <button class="nav-item" data-tab="Contact" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg><span>Liên hệ</span></button>
+      <button class="nav-item" data-tab="Tools" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span>Công cụ</span></button>
     </nav>
     <div class="sidebar-bottom">
       <a href="../" target="_blank" class="view-site-btn"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span>Xem website</span></a>
@@ -3137,38 +3238,6 @@
       </div>
       <div id="bcNoiDung"><div class="loading-state">Đang tải…</div></div>
       <div id="bcGiaiPop" class="bc-giai" role="dialog" aria-label="Giải thích"></div>
-      <!-- Công cụ (06/11/2026 chuyển từ Tổng quan đã bỏ): việc làm mỗi tháng 1 lần. Dải nhắc đầu Đơn hàng dẫn tới đây. -->
-      <section class="db-sec bc-cong-cu" id="congCu">
-        <div class="db-sec-head"><h2>Công cụ</h2><span class="db-sub">sao lưu dữ liệu · ảnh web</span></div>
-        <div class="db-tools">
-          <!-- Sao lưu dữ liệu ra Excel (id + chữ nút giữ nguyên: test-sao-luu kiểm) -->
-          <div class="db-tool backup-box" id="backupBox">
-            <span class="db-tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span>
-            <div class="db-tool-txt">
-              <strong>Sao lưu dữ liệu ra Excel</strong>
-              <p class="bk-mo-ta">Đơn, khách, chi phí, sản phẩm… trong 1 file. Nên tải mỗi tháng, cất Google Drive.</p>
-              <p class="bk-cuoi" id="backupLast"></p>
-            </div>
-            <button class="btn-outline" id="backupBtn" type="button" onclick="taiSaoLuu()">Tải file sao lưu</button>
-            <p class="bk-trang-thai" id="backupStatus" role="status" aria-live="polite"></p>
-          </div>
-          <!-- Công cụ tối ưu ảnh cũ -->
-          <div class="db-tool optimizer-box">
-            <span class="db-tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span>
-            <div class="db-tool-txt">
-              <strong>Tạo ảnh nhỏ cho ảnh cũ</strong>
-              <p class="bk-mo-ta">Làm bản nhỏ (nhẹ) cho ảnh chưa có, và làm nhẹ thêm ~20% bản nhỏ đăng trước 17/11 — web khách tải nhanh hơn. Nên bấm trên máy tính, 1 lần là xong, ảnh gốc vẫn giữ.</p>
-            </div>
-            <button class="btn-outline" id="optimizeBtn" onclick="optimizeOldImages()">Bắt đầu</button>
-            <div id="optimizeProgress" style="display:none">
-              <div class="progress-bar">
-                <div id="optProgFill"></div>
-              </div>
-              <p id="optProgText"></p>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
 
     <!-- Khách hàng -->
@@ -3438,6 +3507,55 @@
         <button class="btn-green" onclick="openTestimonialModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm đánh giá</button>
       </div>
       <div id="testimonialsList"><div class="loading-state">Đang tải…</div></div>
+    </div>
+
+    <!-- Công cụ (24/12/2026 tách khỏi Báo cáo thành mục riêng — shop thấy nên để riêng): việc làm thỉnh thoảng — sao lưu
+         mỗi tháng, bảo mật tài khoản, làm nhẹ ảnh cũ. Dải nhắc đầu Đơn hàng dẫn tới đây (denCongCu). Trước đó (06/11) nằm cuối
+         Báo cáo, trước nữa ở Tổng quan. id các ô giữ nguyên: test-sao-luu, test-xac-thuc kiểm. -->
+    <div id="panelTools" class="panel" style="display:none">
+      <div class="panel-topbar"><h1>Công cụ</h1></div>
+      <p class="cc-mo-ta">Việc làm thỉnh thoảng: sao lưu dữ liệu mỗi tháng, bảo mật tài khoản, làm nhẹ ảnh cũ cho web.</p>
+      <div class="db-tools cong-cu" id="congCu">
+        <!-- Sao lưu dữ liệu ra Excel (id + chữ nút giữ nguyên: test-sao-luu kiểm) -->
+        <div class="db-tool backup-box" id="backupBox">
+          <span class="db-tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span>
+          <div class="db-tool-txt">
+            <strong>Sao lưu dữ liệu ra Excel</strong>
+            <p class="bk-mo-ta">Đơn, khách, chi phí, sản phẩm… trong 1 file. Nên tải mỗi tháng, cất Google Drive.</p>
+            <p class="bk-cuoi" id="backupLast"></p>
+          </div>
+          <button class="btn-outline" id="backupBtn" type="button" onclick="taiSaoLuu()">Tải file sao lưu</button>
+          <p class="bk-trang-thai" id="backupStatus" role="status" aria-live="polite"></p>
+        </div>
+        <!-- Bảo mật tài khoản (23/12/2026): xác thực 2 lớp + đăng xuất khỏi mọi máy. Mục JS "── Xác thực 2 lớp" -->
+        <div class="db-tool bm-box" id="baoMatBox">
+          <span class="db-tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span>
+          <div class="db-tool-txt">
+            <strong>Bảo mật tài khoản</strong>
+            <p class="bk-mo-ta">Xác thực 2 lớp: đăng nhập ở máy mới phải nhập thêm mã 6 số trong app trên điện thoại — lộ mật khẩu cũng không ai vào được. Máy đang dùng không bị hỏi lại.</p>
+            <p class="bk-cuoi" id="bm2LopTinh"></p>
+          </div>
+          <div class="bm-nut">
+            <button class="btn-outline" id="bm2LopBtn" type="button" onclick="bam2Lop()">Bật 2 lớp</button>
+            <button class="btn-outline" id="bmThoatHetBtn" type="button" onclick="dangXuatMoiMay()">Đăng xuất mọi máy</button>
+          </div>
+        </div>
+        <!-- Tạo ảnh nhỏ cho ảnh cũ (optimizeOldImages) -->
+        <div class="db-tool optimizer-box">
+          <span class="db-tool-ic"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></span>
+          <div class="db-tool-txt">
+            <strong>Tạo ảnh nhỏ cho ảnh cũ</strong>
+            <p class="bk-mo-ta">Làm bản nhỏ (nhẹ) cho ảnh chưa có, và làm nhẹ thêm ~20% bản nhỏ đăng trước 17/11 — web khách tải nhanh hơn. Nên bấm trên máy tính, 1 lần là xong, ảnh gốc vẫn giữ.</p>
+          </div>
+          <button class="btn-outline" id="optimizeBtn" onclick="optimizeOldImages()">Bắt đầu</button>
+          <div id="optimizeProgress" style="display:none">
+            <div class="progress-bar">
+              <div id="optProgFill"></div>
+            </div>
+            <p id="optProgText"></p>
+          </div>
+        </div>
+      </div>
     </div>
 
   </main>
@@ -4335,6 +4453,32 @@
   </form>
 </div>
 
+<!-- Bật xác thực 2 lớp (23/12/2026): quét mã QR bằng app lấy mã → nhập mã 6 số app hiện để xác nhận. Mục JS "── Xác thực 2 lớp" -->
+<div id="hai2LopDialog" class="confirm-overlay" style="display:none">
+  <form class="confirm-box bm-hop" onsubmit="event.preventDefault(); xacNhan2Lop()" novalidate>
+    <div class="confirm-icon"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></div>
+    <h3>Bật xác thực 2 lớp</h3>
+    <ol class="bm-buoc">
+      <li>Cài 1 app lấy mã: <b>Google Authenticator</b> hoặc <b>Microsoft Authenticator</b>. iPhone dùng luôn app <b>Mật khẩu</b> có sẵn.</li>
+      <li>Trong app bấm <b>＋</b> → quét mã QR dưới đây.</li>
+      <li>Gõ mã 6 số app vừa hiện vào ô cuối.</li>
+    </ol>
+    <div class="bm-qr" id="bmQr" aria-live="polite"></div>
+    <a class="bm-mo-app" id="bmMoApp" href="#" hidden>Đang mở trên điện thoại? Bấm để thêm thẳng vào app lấy mã</a>
+    <div class="bm-khoa" id="bmKhoaDong" hidden>
+      <span>Không quét được thì gõ khoá này vào app:</span>
+      <code id="bmKhoa"></code>
+      <button type="button" class="btn-outline" onclick="chepKhoa2Lop()">Chép khoá</button>
+    </div>
+    <p class="bm-du-phong">Nên quét <b>cùng mã này</b> trên 2 máy (vd điện thoại của cả 2 người) — mất 1 máy vẫn còn máy kia.</p>
+    <input type="text" id="bmMa" class="mk-input bm-ma" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="Mã 6 số trong app" aria-label="Mã 6 số trong app" oninput="goMa(this, xacNhan2Lop)">
+    <div class="confirm-actions">
+      <button type="button" class="btn-outline" onclick="dong2Lop()">Hủy</button>
+      <button type="submit" class="btn-green" id="bmOk">Bật 2 lớp</button>
+    </div>
+  </form>
+</div>
+
 <!-- ── Toast ──────────────────────────────────────── -->
 <div id="toast" class="toast" style="display:none"></div>
 
@@ -4363,7 +4507,9 @@ async function init() {
   let session = null
   try { ({ data: { session } } = await sb.auth.getSession()) } catch {}
   clearTimeout(henHien)
-  session ? showApp() : showLogin()
+  if (!session) return showLogin()
+  // Đăng nhập dở: qua mật khẩu rồi mà chưa nhập mã 6 số (tải lại trang ở bước mã) → hỏi mã tiếp, chưa cho vào
+  ;(await canMa()) ? hienBuocMa() : showApp()
 }
 
 async function handleLogin(e) {
@@ -4377,23 +4523,25 @@ async function handleLogin(e) {
     email: document.getElementById('emailInput').value,
     password: document.getElementById('passInput').value,
   })
-  if (error) {
-    document.getElementById('loginError').style.display = 'block'
-    btn.textContent = 'Đăng nhập'
-    btn.disabled = false
-  } else {
-    showApp()
-  }
+  btn.textContent = 'Đăng nhập'
+  btn.disabled = false
+  if (error) document.getElementById('loginError').style.display = 'block'
+  else if (await canMa()) hienBuocMa()   // tài khoản đã bật xác thực 2 lớp → hỏi mã 6 số
+  else showApp()
 }
 
+// Chỉ thoát MÁY NÀY (23/12/2026). Mặc định của thư viện Supabase là thoát MỌI máy: trước đây bấm Đăng xuất trên laptop là
+// điện thoại người kia cũng bị văng ra. Thoát mọi máy giờ là nút riêng: tab Công cụ › "Đăng xuất mọi máy".
 async function handleLogout() {
-  await sb.auth.signOut()
+  try { await sb.auth.signOut({ scope: 'local' }) } catch {}
   showLogin()
 }
 
 function showLogin() {
-  document.getElementById('loginWrap').classList.remove('cho-phien')
-  document.getElementById('loginWrap').style.display = 'flex'
+  const lw = document.getElementById('loginWrap')
+  lw.classList.remove('cho-phien', 'buoc-ma')
+  document.getElementById('loginTieuDe').textContent = 'Đăng nhập quản trị'
+  lw.style.display = 'flex'
   document.getElementById('appWrap').style.display = 'none'
 }
 
@@ -4403,7 +4551,7 @@ function showApp() {
   // đánh dấu "máy của shop" để công cụ đo lường KHÔNG đếm lượt xem của shop
   try { localStorage.setItem('lt_mayCuaShop', '1') } catch {}
   const lw = document.getElementById('loginWrap')
-  lw.style.display = 'none'; lw.classList.remove('cho-phien')
+  lw.style.display = 'none'; lw.classList.remove('cho-phien', 'buoc-ma')
   xoaLoiTrong(lw); document.getElementById('loginError').style.display = 'none'
   const t = document.getElementById('toast'); if (t) { clearTimeout(t._timer); t.style.display = 'none' }   // lời báo của màn đăng nhập không theo vào trong
   document.getElementById('appWrap').style.display = 'flex'
@@ -4422,6 +4570,7 @@ function showApp() {
   applyTab(startTab)
   baoSqlThieu()          // chạy ngầm, chỉ hiện khung vàng ở đầu Đơn hàng khi database thật sự thiếu file
   veSaoLuuCuoi()
+  veBaoMat()
 }
 
 // Đăng nhập được chưa chắc là QUẢN TRỊ: database chỉ mở dữ liệu cho tài khoản trong bảng quan_tri
@@ -4430,9 +4579,261 @@ function showApp() {
 async function kiemQuyenQuanTri() {
   try {
     const { data, error } = await sb.rpc('la_quan_tri')
+    // "Không phải quản trị" vì CHƯA QUA BƯỚC MÃ (máy khác vừa bật 2 lớp, vé đăng nhập trong máy này chưa biết) → hỏi mã,
+    // đừng báo nhầm "tài khoản chưa có trong danh sách quản trị"
+    if (!error && data === false && await canMaTuoi()) return hienBuocMa()
     document.getElementById('canhBaoQuyen').style.display = !error && data === false ? '' : 'none'
   } catch {}
 }
+
+// ── Xác thực 2 lớp + bảo mật tài khoản (23/12/2026) ──
+// Tài khoản đã bật 2 lớp: mật khẩu đúng mới ra phiên "aal1" → phải nhập mã 6 số trong app lấy mã (Google Authenticator,
+// Microsoft Authenticator, app Mật khẩu của iPhone…) → phiên "aal2" mới vào được. Database cũng chỉ mở dữ liệu cho aal2
+// (supabase/40_xac_thuc_2_lop.sql, hàm la_quan_tri) → kẻ có mật khẩu gọi thẳng database cũng vô dụng.
+// Phiên đã qua mã được giữ như mọi phiên khác → máy quen KHÔNG bị hỏi lại; chỉ hỏi khi đăng nhập ở máy mới / sau đăng xuất.
+// Mỗi lần quét mã QR rồi xác nhận = 1 "factor" của Supabase. Quét CÙNG mã QR trên 2 máy → cả 2 ra cùng 1 mã.
+// Mất hết máy lấy mã → gỡ bằng SQL (đầu file 40) → đăng nhập bằng mật khẩu → bật lại. Hướng dẫn shop: huong-dan/07.
+
+// true = tài khoản đã bật 2 lớp mà phiên này chưa qua bước mã. Đọc vé đăng nhập trong máy, không hỏi mạng.
+async function canMa() {
+  try {
+    const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel()
+    return !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2'
+  } catch { return false }
+}
+// Như canMa() nhưng hỏi máy chủ danh sách app lấy mã mới nhất (vé trong máy có thể chưa biết máy khác vừa bật)
+async function canMaTuoi() {
+  try {
+    const [{ data: ds }, { data: muc }] = await Promise.all([sb.auth.mfa.listFactors(), sb.auth.mfa.getAuthenticatorAssuranceLevel()])
+    return !!ds && ds.totp.length > 0 && !!muc && !!muc.currentLevel && muc.currentLevel !== 'aal2'
+  } catch { return false }
+}
+function hienBuocMa() {
+  const lw = document.getElementById('loginWrap')
+  lw.classList.remove('cho-phien'); lw.classList.add('buoc-ma')
+  document.getElementById('loginTieuDe').textContent = 'Nhập mã xác thực'
+  lw.style.display = 'flex'
+  document.getElementById('appWrap').style.display = 'none'
+  closeAllModals()
+  const o = document.getElementById('maInput')
+  o.value = ''; xoaLoiO(o)
+  setTimeout(() => { try { o.focus({ preventScroll: true }) } catch { o.focus() } }, 60)
+}
+// Ô mã: chỉ giữ chữ số (dán "123 456" cũng được); đủ 6 số là tự gửi, khỏi bấm nút
+function goMa(o, khiDu) {
+  const so = o.value.replace(/\D/g, '').slice(0, 6)
+  if (o.value !== so) o.value = so
+  xoaLoiO(o)
+  if (so.length === 6) khiDu({ preventDefault() {} })
+}
+// Thử mã với từng app lấy mã của tài khoản (dsId: chỉ thử những cái này) → true | false (sai mã) | 'mang' | 'nhieu' |
+// 'het' (tài khoản không còn app lấy mã nào — vd shop vừa gỡ bằng SQL lúc mất máy → không cần mã nữa)
+async function kiemMa(ma, dsId) {
+  let ids = dsId
+  if (!ids) {
+    const { data, error } = await sb.auth.mfa.listFactors()
+    if (error || !data) return 'mang'
+    ids = data.totp.map(f => f.id)
+    if (!ids.length) return 'het'
+  }
+  let kq = false
+  for (const factorId of ids) {
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: ma })
+    if (!error) return true
+    if (error.status === 429) kq = 'nhieu'
+    else if ((error.name === 'AuthRetryableFetchError' || !error.status) && kq === false) kq = 'mang'
+  }
+  return kq
+}
+function chuLoiMa(kq) {
+  return kq === 'mang' ? 'Chưa kiểm được mã — xem lại mạng rồi thử lại'
+    : kq === 'nhieu' ? 'Nhập sai nhiều lần quá — chờ vài phút rồi thử lại'
+    : 'Mã chưa đúng — nhập mã ĐANG hiện trong app (mã đổi mỗi 30 giây)'
+}
+let _dangKiemMa = false
+async function xacNhanMa(e) {
+  e.preventDefault()
+  if (_dangKiemMa) return
+  const o = document.getElementById('maInput'), ma = o.value.replace(/\D/g, '')
+  if (ma.length !== 6) return baoLoiO(o, 'Mã gồm 6 chữ số — mở app lấy mã để xem')
+  const nut = document.getElementById('maBtn')
+  _dangKiemMa = true; nut.disabled = true; nut.textContent = 'Đang kiểm…'
+  const kq = await kiemMa(ma)
+  _dangKiemMa = false; nut.disabled = false; nut.textContent = 'Xác nhận'
+  o.value = ''
+  if (kq === true || kq === 'het') return showApp()
+  baoLoiO(o, chuLoiMa(kq))
+}
+async function doiTaiKhoan() {
+  try { await sb.auth.signOut({ scope: 'local' }) } catch {}
+  showLogin()
+}
+
+// Máy khác bấm "Đăng xuất mọi máy" / phiên bị thu hồi → thư viện báo SIGNED_OUT khi không làm mới được vé → về màn đăng
+// nhập (trước đây admin vẫn mở, danh sách trống, lưu thì báo lỗi). Vé mới mà tài khoản vừa bật 2 lớp ở máy khác → hỏi mã.
+// Gọi lại thư viện ngay trong lúc nó đang báo tin dễ kẹt khoá phiên → setTimeout cho chạy sau.
+sb.auth.onAuthStateChange(su => {
+  const dangMo = () => document.getElementById('appWrap').style.display === 'flex'
+  if (su === 'SIGNED_OUT') setTimeout(() => { if (dangMo()) showLogin() })
+  else if (su === 'TOKEN_REFRESHED') setTimeout(async () => { if (dangMo() && await canMa()) hienBuocMa() })
+})
+
+// Thẻ "Bảo mật tài khoản" (tab Công cụ): đọc vé đăng nhập trong máy, không hỏi mạng
+async function da2Lop() {
+  try { const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return data || {} } catch { return {} }
+}
+async function veBaoMat() {
+  const hop = document.getElementById('baoMatBox')
+  if (!hop) return
+  const { currentLevel, nextLevel } = await da2Lop()
+  const bat = nextLevel === 'aal2'
+  hop.classList.toggle('chua-bat', !!currentLevel && !bat)
+  document.getElementById('bm2LopTinh').textContent = !currentLevel ? ''
+    : bat ? '✓ Đã bật xác thực 2 lớp — đăng nhập ở máy mới cần mã 6 số'
+    : 'Chưa bật xác thực 2 lớp — ai có mật khẩu là vào được'
+  document.getElementById('bm2LopBtn').textContent = bat ? 'Tắt 2 lớp' : 'Bật 2 lớp'
+}
+async function bam2Lop() {
+  const { nextLevel } = await da2Lop()
+  nextLevel === 'aal2' ? tat2Lop() : mo2Lop()
+}
+
+// Bật: dọn lần bật dở cũ → xin mã QR mới → người dùng quét → nhập mã app hiện → xác nhận (phiên lên aal2 luôn)
+let _2lop = null      // { id, khoa } của lần bật đang làm dở
+async function mo2Lop() {
+  const qr = document.getElementById('bmQr'), o = document.getElementById('bmMa')
+  qr.innerHTML = '<span class="bm-qr-cho">Đang tạo mã QR…</span>'
+  document.getElementById('bmMoApp').hidden = true
+  document.getElementById('bmKhoaDong').hidden = true
+  o.value = ''; xoaLoiO(o)
+  document.getElementById('bmOk').disabled = true
+  document.getElementById('hai2LopDialog').style.display = 'flex'
+  try {   // quét rồi bỏ ngang lần trước → Supabase vẫn giữ 1 mục "chưa xác nhận", dọn đi cho gọn
+    const { data } = await sb.auth.mfa.listFactors()
+    for (const f of (data?.all || []).filter(f => f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id })
+  } catch {}
+  const { data, error } = await sb.auth.mfa.enroll({
+    factorType: 'totp', issuer: 'Ler & Ther Blooming',
+    friendlyName: 'Ler & Ther ' + new Date().toLocaleString('sv-SE'),   // Supabase bắt tên khác nhau mỗi lần
+  }).catch(e => ({ data: null, error: e }))
+  if (document.getElementById('hai2LopDialog').style.display === 'none') {   // bấm Hủy trong lúc chờ → dọn luôn
+    if (data) sb.auth.mfa.unenroll({ factorId: data.id }).catch(() => {})
+    return
+  }
+  if (error || !data?.totp) {
+    const tat = /not.?enabled|disabled/i.test(String(error?.code || '') + ' ' + String(error?.message || ''))
+    qr.innerHTML = '<span class="bm-qr-loi">' + esc(tat
+      ? 'Supabase đang tắt tính năng mã 6 số. Vào Supabase → Authentication → Multi-Factor → bật "TOTP (App Authenticator)" rồi thử lại.'
+      : 'Chưa tạo được mã QR — xem lại mạng rồi bấm Hủy, mở lại.') + '</span>'
+    return
+  }
+  _2lop = { id: data.id, khoa: data.totp.secret }
+  // Ảnh QR Supabase trả dạng "data:image/svg+xml;utf-8,<svg…>" chưa mã hoá — dấu # trong mã màu làm cụt link → mã hoá lại
+  const svg = String(data.totp.qr_code).replace(/^data:[^,]*,/, '')
+  const img = new Image()
+  img.alt = 'Mã QR — quét bằng app lấy mã'
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+  qr.replaceChildren(img)
+  document.getElementById('bmKhoa').textContent = data.totp.secret.replace(/(.{4})(?=.)/g, '$1 ')
+  document.getElementById('bmKhoaDong').hidden = false
+  const lk = document.getElementById('bmMoApp')
+  lk.href = data.totp.uri
+  lk.hidden = !matchMedia('(pointer: coarse)').matches   // link otpauth:// chỉ có tác dụng trên điện thoại
+  document.getElementById('bmOk').disabled = false
+}
+async function xacNhan2Lop() {
+  if (!_2lop || _dangKiemMa) return
+  const o = document.getElementById('bmMa'), ma = o.value.replace(/\D/g, '')
+  if (ma.length !== 6) return baoLoiO(o, 'Gõ mã 6 số app vừa hiện')
+  const nut = document.getElementById('bmOk')
+  _dangKiemMa = true; nut.disabled = true; nut.textContent = 'Đang kiểm…'
+  const kq = await kiemMa(ma, [_2lop.id])
+  _dangKiemMa = false; nut.disabled = false; nut.textContent = 'Bật 2 lớp'
+  if (kq !== true) { o.value = ''; return baoLoiO(o, chuLoiMa(kq)) }
+  _2lop = null
+  dong2Lop()
+  showToast('Đã bật xác thực 2 lớp — đăng nhập ở máy mới sẽ hỏi mã 6 số')
+  veBaoMat(); veNhacDon()
+}
+function dong2Lop() {
+  document.getElementById('hai2LopDialog').style.display = 'none'
+  xoaLoiO('bmMa')
+  if (_2lop) { sb.auth.mfa.unenroll({ factorId: _2lop.id }).catch(() => {}); _2lop = null }   // bỏ ngang → dọn mục chưa xác nhận
+}
+function chepKhoa2Lop() {
+  if (_2lop) chepChu(_2lop.khoa, 'Đã chép khoá — dán vào app lấy mã (chọn "Nhập khoá")')
+}
+
+// Tắt: hỏi chắc + nhập lại mật khẩu (lỡ ai cầm máy đang mở sẵn) → gỡ mọi app lấy mã của tài khoản
+async function tat2Lop() {
+  if (!(await askConfirm({ title: 'Tắt xác thực 2 lớp?', icon: 'shield', okLabel: 'Tắt 2 lớp',
+    message: 'Đăng nhập sẽ chỉ còn cần mật khẩu — ai biết mật khẩu là vào được. Chỉ nên tắt khi đổi điện thoại, rồi bật lại ngay.' }))) return
+  if (!(await hoiMatKhau('Bạn đang TẮT xác thực 2 lớp của tài khoản này.'))) return
+  const { data, error } = await sb.auth.mfa.listFactors()
+  if (error || !data) return showToast('Chưa tắt được — xem lại mạng rồi thử lại', 'error')
+  for (const f of data.all) {
+    const r = await sb.auth.mfa.unenroll({ factorId: f.id })
+    if (r.error) { veBaoMat(); return showToast('Chưa tắt được: ' + r.error.message, 'error') }
+  }
+  try { await sb.auth.refreshSession() } catch {}   // vé trong máy còn ghi "có 2 lớp" tới lần làm mới → làm mới ngay
+  showToast('Đã tắt xác thực 2 lớp')
+  veBaoMat(); veNhacDon()
+}
+
+// Mất / đổi điện thoại, nghi người lạ đăng nhập: thu hồi MỌI phiên của tài khoản (cả máy này). Máy khác còn dùng được tới
+// khi vé đăng nhập đang giữ hết hạn (tối đa ~1 tiếng), rồi tự về màn đăng nhập (onAuthStateChange ở trên).
+async function dangXuatMoiMay() {
+  if (!(await askConfirm({ title: 'Đăng xuất khỏi mọi máy?', icon: 'out', okLabel: 'Đăng xuất hết',
+    message: 'Mọi điện thoại, máy tính đang mở trang quản lý bằng tài khoản này (cả máy này) sẽ phải đăng nhập lại. Máy khác thoát chậm nhất sau khoảng 1 tiếng. Dùng khi mất điện thoại hoặc nghi có người lạ đăng nhập.' }))) return
+  const { error } = await sb.auth.signOut({ scope: 'global' })
+  if (error) return showToast('Chưa đăng xuất được — xem lại mạng rồi thử lại', 'error')
+  showLogin()
+  showToast('Đã đăng xuất khỏi mọi máy')
+}
+
+// ── App trên màn hình chính (23/12/2026) ─────────────
+// Admin cài được như app: iPhone (Safari › nút Chia sẻ › "Thêm vào MH chính"), Android / máy tính (Chrome › "Cài đặt app").
+// Cần: manifest.json + biểu tượng (admin/icon-*.png, apple-touch-icon.png — bông hoa kem nền xanh, vẽ từ bộ biểu tượng chung)
+// + người giữ nhà riêng admin/sw.js. Nó KHÔNG lưu admin (luôn bản mới nhất từ mạng), chỉ hiện trang "Chưa có mạng" khi mất
+// mạng. CHỈ bật trên tên miền thật; máy chạy thử thì gỡ nếu có (muốn thử: /admin/?sw=1, nhớ tới khi đóng thẻ đó).
+// App mở toàn màn hình KHÔNG có nút tải lại / kéo xuống để tải lại → quay lại app sau ≥ 30 phút để chạy nền mà không có
+// hộp nào đang mở, không đang gõ → tự tải lại (đơn mới + bản admin mới). Đang mở hộp / gõ dở thì thôi, không bao giờ mất chữ.
+const APP_TAI_LAI_SAU = 30 * 60 * 1000
+function laApp() {
+  try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches } catch { return false }
+}
+function dangDoViec() {
+  if (_confirmResolve || _mkResolve) return true
+  const o = document.activeElement
+  if (o && (/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName) || o.isContentEditable)) return true
+  return [...document.querySelectorAll('.modal-overlay, .confirm-overlay, .img-viewer, #galleryPicker, #discardDialog, .spc-sheet-nen')]
+    .some(m => getComputedStyle(m).display !== 'none')
+}
+function initAppManHinh() {
+  if ('serviceWorker' in navigator) {
+    let thu = false
+    try {
+      if (new URLSearchParams(location.search).get('sw') === '1') sessionStorage.setItem('lt_sw', '1')
+      thu = sessionStorage.getItem('lt_sw') === '1'
+    } catch {}
+    const pham = new URL('./', location.href).href
+    if (location.hostname === 'lertherblooming.vn' || thu) {
+      const dangKy = () => navigator.serviceWorker.register('sw.js').catch(() => {})
+      if (document.readyState === 'complete') dangKy(); else addEventListener('load', dangKy, { once: true })
+    } else {
+      navigator.serviceWorker.getRegistrations()
+        .then(ds => ds.forEach(d => { if (d.scope === pham) d.unregister() })).catch(() => {})
+    }
+  }
+  let anLuc = 0
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { anLuc = Date.now(); return }
+    const lau = anLuc ? Date.now() - anLuc : 0
+    anLuc = 0
+    if (lau >= APP_TAI_LAI_SAU && laApp() && !dangDoViec()) taiLaiApp()
+  })
+}
+function taiLaiApp() { location.reload() }   // tách riêng để bài kiểm (test-luu-san) thay được
 
 // ── Tabs ─────────────────────────────────────────
 // ── Menu trượt (điện thoại) ───────────────────────
@@ -4471,6 +4872,7 @@ function closeAllModals() {
   const dd = document.getElementById('discardDialog'); if (dd) dd.style.display = 'none'
   if (_confirmResolve) _cfDone(false)   // hộp xác nhận đang chờ → coi như Hủy
   if (_mkResolve) mkDong(false)
+  if (document.getElementById('hai2LopDialog').style.display !== 'none') dong2Lop()
   document.querySelectorAll('.img-viewer').forEach(v => v.remove())
 }
 
@@ -4519,6 +4921,7 @@ function napTab(tab) {
   if (tab === 'Testimonials')  loadTestimonials()
   if (tab === 'Changelog')     loadChangelog()
   if (tab === 'Contact')       loadContact()
+  if (tab === 'Tools')         { veSaoLuuCuoi(); veBaoMat() }   // tab Công cụ: vẽ lại tình trạng sao lưu + 2 lớp (đọc trong máy, không hỏi mạng)
 }
 
 // Người dùng bấm 1 tab → thêm 1 mốc lịch sử để Back quay lại được
@@ -4692,7 +5095,7 @@ function _cfDone(ok) {
 // ── Ngày hôm nay + dải nhắc việc đầu Đơn hàng ─────
 // Tab Tổng quan đã BỎ (06/11/2026): mọi khối trên đó đều là bản sao tab khác (Lịch giao, Báo cáo, số đỏ) nên shop
 // "vào không biết để làm gì". Admin mở vào thẳng Đơn hàng; việc gấp thành 1 dải nhắc mỏng ở đầu Đơn hàng; tiền tháng →
-// Báo cáo; Công cụ (sao lưu, ảnh nhỏ) → cuối Báo cáo; khung "thiếu file SQL" → đầu Đơn hàng.
+// Báo cáo; Công cụ (sao lưu, ảnh nhỏ) → cuối Báo cáo (24/12/2026 thành tab Công cụ riêng); khung "thiếu file SQL" → đầu Đơn hàng.
 const todayStr = () => new Date().toLocaleDateString('sv-SE')  // YYYY-MM-DD theo giờ địa phương
 
 // Đếm bằng DATABASE (mảng `orders` chỉ là trang đang xem). Gọi khi mở tab Đơn hàng + sau mỗi lần đổi đơn
@@ -4708,20 +5111,19 @@ async function veNhacDon() {
   const d = new Date(), bayGio = d.getHours() * 60 + d.getMinutes()
   const tre = (denHan || []).filter(o => o.delivery_date && (o.delivery_date < hn || (soPhutGio(gioCua(o)) ?? 1440) <= bayGio)).length
   const sl = saoLuuTinhTrang()
+  const muc = await da2Lop()   // chưa bật xác thực 2 lớp → nhắc (mất khi đã bật; không có phiên — trang test — thì thôi)
   hop.innerHTML = [
     tre ? `<button type="button" class="do" onclick="moTab('Delivery')">${ic('alert')}<b>${tre}</b> đơn trễ hẹn — xem Lịch giao</button>` : '',
     soMoi ? `<button type="button" onclick="locDonMoi()">${ic('info')}<b>${soMoi}</b> đơn mới chờ xác nhận</button>` : '',
     sl.quaHan ? `<button type="button" class="xanh" onclick="denCongCu()">${ic('download')}${sl.chua ? 'Chưa sao lưu dữ liệu lần nào' : `Đã ${sl.soNgay} ngày chưa sao lưu`} — tải file Excel</button>` : '',
+    muc.currentLevel && muc.nextLevel !== 'aal2' ? `<button type="button" class="xanh" onclick="mo2Lop()">${ic('shield')}Chưa bật xác thực 2 lớp — bật ngay (2 phút)</button>` : '',
   ].join('')
 }
 function locDonMoi() {
   orderStatusSet.clear(); orderStatusSet.add('Mới')
   renderStatusFilterChips(); applyOrderFilters()
 }
-function denCongCu() {
-  moTab('Reports')
-  requestAnimationFrame(() => document.getElementById('congCu')?.scrollIntoView({ block: 'start' }))
-}
+function denCongCu() { moTab('Tools') }   // tab Công cụ riêng (24/12/2026) — sao lưu là thẻ đầu, khỏi cuộn
 
 // ── Kiểm file SQL đã chạy chưa (11/10/2026) ──
 // Shop tự dán file SQL vào Supabase nên dễ sót. Mỗi file tạo bảng / cột mới khai 1 dòng ở đây: admin
@@ -4749,18 +5151,26 @@ const SQL_DAU_HIEU = [
   ['31_thanh_toan', 'Thanh toán / cọc + tài khoản nhận tiền', ['orders.thanh_toan', 'orders.tien_coc', 'contact.ck_so_tk', 'nhat_ky_tai_khoan.moi']],
   ['33_nguon_khach', 'Nguồn khách của đơn', ['orders.nguon']],
   ['38_che_do_trung_bay', 'Công tắc tạm ngừng đặt hàng trên web', ['contact.dat_hang_web']],
+  // File chỉ có HÀM (không cột / bảng mới) → dấu hiệu "rpc:<tên hàm>": gọi thử, database báo không có hàm = chưa chạy
+  ['40_xac_thuc_2_lop', 'Database đòi mã 6 số khi đã bật xác thực 2 lớp', ['rpc:phien_2_lop']],
 ]
-// Mã lỗi Supabase nghĩa là "chưa có cột / chưa có bảng"
-const SQL_LOI_THIEU = ['42703', '42P01', 'PGRST204', 'PGRST205']
+// Mã lỗi Supabase nghĩa là "chưa có cột / chưa có bảng / chưa có hàm"
+const SQL_LOI_THIEU = ['42703', '42P01', '42883', 'PGRST202', 'PGRST204', 'PGRST205']
 
 // Trả về danh sách file thiếu [[tên file, mô tả], …]; null = không kiểm được (mạng lỗi…) → đừng báo gì
 async function kiemSqlDaChay() {
-  const theoBang = {}
+  const theoBang = {}, ham = []
   for (const [, , dau] of SQL_DAU_HIEU) for (const d of dau) {
+    if (d.startsWith('rpc:')) { ham.push(d); continue }
     const [b, c] = d.split('.'); (theoBang[b] = theoBang[b] || new Set()).add(c)
   }
   const thieu = new Set(), laThieu = e => e && SQL_LOI_THIEU.includes(String(e.code))
   let khongKiemDuoc = false
+  await Promise.all(ham.map(async d => {
+    const { error } = await sb.rpc(d.slice(4))
+    if (laThieu(error)) thieu.add(d)
+    else if (error) khongKiemDuoc = true
+  }))
   // Mỗi bảng 1 lượt đọc gộp mọi cột; lượt nào báo thiếu mới tách ra đọc từng cột để biết đúng cột nào
   await Promise.all(Object.entries(theoBang).map(async ([b, cots]) => {
     const { error } = await sb.from(b).select([...cots].join(',')).limit(1)
@@ -9057,7 +9467,7 @@ async function taiSaoLuu() {
 
 // Hiện "lần sao lưu gần nhất" + đổi màu cam khi quá 30 ngày / chưa bao giờ.
 // Ghi nhớ theo TỪNG MÁY (localStorage) — máy Ler và máy anh đếm riêng.
-// { chua: chưa sao lưu lần nào, soNgay, quaHan } — veSaoLuuCuoi (Báo cáo › Công cụ) + veNhacDon (đầu Đơn hàng) dùng chung
+// { chua: chưa sao lưu lần nào, soNgay, quaHan } — veSaoLuuCuoi (tab Công cụ) + veNhacDon (đầu Đơn hàng) dùng chung
 function saoLuuTinhTrang() {
   let cuoi = null
   try { cuoi = localStorage.getItem(SAO_LUU_KHOA) } catch {}
@@ -10764,7 +11174,19 @@ async function lanDoiTkGanNhat() {
   return r && Date.now() - new Date(r.luc).getTime() < CK_MOI_DOI_GIO * 3600e3 ? r : null
 }
 
-// Hộp nhập lại mật khẩu — kiểm bằng cách đăng nhập lại đúng tài khoản đang dùng (không lưu mật khẩu ở đâu cả)
+// Hộp nhập lại mật khẩu — kiểm bằng cách đăng nhập lại đúng tài khoản đang dùng (không lưu mật khẩu ở đâu cả).
+// Từ 23/12/2026 đăng nhập kiểm thử bằng 1 "máy khách" Supabase PHỤ không lưu phiên: trước đây đăng nhập lại ngay trên phiên
+// đang dùng → phiên bị thay bằng phiên mới chỉ "qua mật khẩu" (aal1) → tài khoản đã bật 2 lớp bị database khoá luôn
+// (SQL 40). Phiên phụ đăng xuất ngay sau khi kiểm; phiên đang dùng giữ nguyên.
+let _sbKiemMk = null
+async function dungMatKhau(email, matKhau) {
+  _sbKiemMk = _sbKiemMk || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'lt-kiem-mat-khau' },
+  })
+  const { error } = await _sbKiemMk.auth.signInWithPassword({ email, password: matKhau })
+  if (!error) _sbKiemMk.auth.signOut({ scope: 'local' }).catch(() => {})
+  return !error
+}
 let _mkResolve = null
 function hoiMatKhau(msg) {
   return new Promise(res => {
@@ -10782,9 +11204,9 @@ async function mkXacNhan() {
   nut.disabled = true; nut.textContent = 'Đang kiểm…'
   const { data: { session } } = await sb.auth.getSession()
   const email = session?.user?.email
-  const { error } = email ? await sb.auth.signInWithPassword({ email, password: o.value }) : { error: true }
+  const dung = email ? await dungMatKhau(email, o.value).catch(() => false) : false
   nut.disabled = false; nut.textContent = 'Xác nhận'
-  if (error) { document.getElementById('mkLoi').hidden = false; o.select(); return }
+  if (!dung) { document.getElementById('mkLoi').hidden = false; o.select(); return }
   mkDong(true)
 }
 function mkDong(ok) {
@@ -11526,6 +11948,7 @@ initPageScrollGuard()
 initBackToTop()
 bamNhanh(document.querySelector('.bt-vien'), '.bt-item')   // thanh tab dưới: 1 chạm là ăn, kể cả lúc danh sách còn trôi (js/dungchung.js)
 initViewportFix()
+initAppManHinh()
 </script>
 </body>
 </html>

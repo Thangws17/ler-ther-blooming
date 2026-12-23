@@ -94,7 +94,10 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   (`TAB_DAU`; link cũ `#Dashboard` tự rơi về đó); việc gấp = **dải nhắc** `#donNhac` đầu Đơn hàng (`veNhacDon()`: trễ hẹn →
   Lịch giao, đơn mới → lọc "Mới", quá 30 ngày chưa sao lưu → `denCongCu()`), đếm bằng DATABASE vì `orders` chỉ là 1 trang,
   vẽ lại sau mỗi `refreshNewOrderBadge()`; khung "thiếu file SQL" `#sqlThieu` cũng ở đầu Đơn hàng (gọi 1 lần ở `showApp`);
-  **Công cụ** (sao lưu + ảnh nhỏ) ở CUỐI tab Báo cáo (`#congCu`). Khung sao lưu vẫn giữ id
+  **Công cụ** (sao lưu + bảo mật tài khoản + ảnh nhỏ) giờ là **TAB RIÊNG** `Tools` (24/12/2026, shop muốn tách khỏi Báo cáo):
+  mục cuối menu bên (biểu tượng `tool` cờ lê), `#panelTools > #congCu`, `napTab('Tools')` vẽ lại `veSaoLuuCuoi()` + `veBaoMat()`;
+  `denCongCu()` = `moTab('Tools')` (sao lưu là thẻ đầu, khỏi cuộn). Trên điện thoại nằm trong nút Menu (thanh dưới giữ 4 tab
+  shop chọn). Trước đó (06/11) ở CUỐI tab Báo cáo. Khung sao lưu vẫn giữ id
   `backupBox/backupLast/backupStatus/backupBtn` + chữ nút "Tải file sao lưu" (test-sao-luu kiểm). Thanh tab dưới đáy còn 4 nút.
   Đừng dựng lại một trang "tổng quan" chép số từ tab khác — muốn thêm gì gấp thì thêm 1 nút vào dải nhắc.
 - **Bốn con số tiền dùng chung (21/10/2026, shop chọn bảng tiền phương án A)**: mỗi tab trả lời 1 câu — Đơn hàng "hôm nay
@@ -184,3 +187,20 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   `.ic-mxh` (class `.ic` đặt `fill:none` → logo đặc sẽ tàng hình). Lưới ô phải `minmax(0, 1fr)`: ô có biểu tượng giữ bề
   rộng tối thiểu → `1fr` thường làm trang tràn 172px ở 390px. Ô banner là textarea 3 dòng nhưng web hiện 1 dòng: Enter bị
   chặn, `saveContact` gộp xuống dòng thành dấu cách. Xem thử: `/test/xem-admin.html?v=lien&phan=0…5`.
+- **Xác thực 2 lớp + bảo mật tài khoản (23/12/2026)** — mục JS "Xác thực 2 lớp", test-xac-thuc. Mã 6 số (TOTP) từ app trên
+  điện thoại, qua `sb.auth.mfa`. Chỉ hỏi mã khi phiên còn `aal1` mà tài khoản đã có mã (`canMa()` đọc vé trong máy).
+  - Đăng nhập: `handleLogin` → mật khẩu đúng → `canMa()` ? `hienBuocMa()` (form `#maForm`, đủ 6 số tự gửi, `kiemMa` phân biệt
+    sai mã / mất mạng / quá nhiều lần) : `showApp()`. `init()` mở lại trang ở bước mã dở cũng hỏi tiếp. `kiemQuyenQuanTri()`
+    nhận `false` mà `canMaTuoi()` (hỏi mạng) → bước mã thay cho khung đỏ "chưa có trong danh sách". `TOKEN_REFRESHED` mà
+    còn `aal1` → bước mã; `SIGNED_OUT` (máy khác bấm "Đăng xuất mọi máy") → màn đăng nhập.
+  - Thẻ **Bảo mật tài khoản** (tab Công cụ, `veBaoMat`): Bật / Tắt 2 lớp (`bam2Lop` → `mo2Lop` / `tat2Lop`) + Đăng xuất
+    mọi máy (`dangXuatMoiMay`, `signOut({scope:'global'})`). Đầu Đơn hàng có dòng nhắc khi chưa bật (`veNhacDon`).
+  - `mo2Lop`: dọn mã bật dở (unverified) trước khi xin mới, tên nhà phát hành `Ler & Ther Blooming`. **Ảnh QR thư viện trả về
+    là `data:image/svg+xml;utf-8,<svg…>` CHƯA mã hoá** (có `#`) → phải `encodeURIComponent` lại, không thì ảnh vỡ. Đóng hộp
+    giữa chừng (`dong2Lop`, cả `closeAllModals`) → gỡ mã đang bật dở.
+  - **`handleLogout` = `signOut({ scope: 'local' })`**: mặc định của thư viện là thoát MỌI máy (lỗi thật trước 23/12: bấm
+    Đăng xuất trên laptop là điện thoại người kia văng ra). Thoát mọi máy chỉ ở nút riêng.
+  - **Nhập lại mật khẩu (`hoiMatKhau` → `dungMatKhau`) dùng client PHỤ** (`persistSession: false`, `storageKey 'lt-kiem-mat-khau'`,
+    không tự làm mới vé): đăng nhập bằng client chính sẽ thay phiên `aal2` đang có bằng phiên `aal1` mới → bị hỏi mã lại.
+  - Database cũng đòi mã khi tài khoản đã bật: SQL 40 (xem database-va-sql.md). Admin dò file 40 bằng `rpc:phien_2_lop` trong
+    `SQL_DAU_HIEU` (`kiemSqlDaChay` hiểu tiền tố `rpc:`; thiếu hàm = lỗi `PGRST202` / `42883`).

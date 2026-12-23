@@ -21,7 +21,7 @@
   phải xét `blob.type` (`veVaXuatAnh()`). Trước 01/10 chỉ xét null nên ảnh đăng từ iPhone không được nén (có ảnh 900KB).
   **Safari còn hiểu "chất lượng JPEG 0.8" khác Chrome** (gần như không nén): bản nhỏ 640px ra 140–255KB, ảnh gốc
   1200px ~740KB (đo 07/11/2026, mẫu #45–#55). Từ 07/11 `veVaXuatAnh()` thấy JPEG nặng quá 0,3 byte/điểm ảnh thì xuất lại
-  ở mức thấp hơn (−0,2 rồi −0,3), giữ bản nhẹ nhất. Ảnh cũ bị nặng: nút "Tạo ảnh nhỏ cho ảnh cũ" (Báo cáo → Công cụ) làm
+  ở mức thấp hơn (−0,2 rồi −0,3), giữ bản nhẹ nhất. Ảnh cũ bị nặng: nút "Tạo ảnh nhỏ cho ảnh cũ" (tab Công cụ) làm
   lại cả ảnh có bản nhỏ JPEG > `ANH_NHO_NANG` (120KB) — nên bấm trên MÁY TÍNH (ra WebP). Chưa kiểm được trên iPhone thật:
   shop đăng thử 1 ảnh từ iPhone rồi xem cỡ file `nho/…` (mong ≤ ~140KB).
 - **Bẫy khi ghi file: chuỗi `\u0000` có thể bị biến thành ký tự điều khiển THẬT.** Đã xảy ra với regex lọc
@@ -58,6 +58,8 @@
   + **Be Vietnam Pro** cho nội dung (thay Open Sans); admin = Be Vietnam Pro toàn bộ (trước là font mặc định của máy),
   nét đậm nhất 700, `b/strong` 600. Biệt danh mẫu hoa vẫn Lora nghiêng. Be Vietnam Pro rộng hơn Segoe → bảng Đơn hàng
   đã thu gọn đệm/tiêu đề cột cho vừa khổ 1280 (test-admin-giao-dien kiểm "bảng đơn không rộng hơn khung").
+  **Từ 23/12/2026 font nằm ngay trong web (`fonts/`), không tải từ Google** — thứ tự khai báo, preload, bản riêng của 404:
+  xem web-khach.md mục "Font tự lưu". Admin giữ 1 bản `@font-face` GIỐNG HỆT `css/style.css` (test-cu-phap so khớp).
 - **Mô tả mẫu hoa viết theo khuôn "tạp chí"** (SQL 23, 24/09/2026): dòng 1 `“Biệt danh”`, dòng có ` · ` = thành phần,
   dòng có ` — ` = chữ khoá, `Phù hợp tặng …`, còn lại (size, kích thước) là dòng phụ. `tachCaption()` (js/dungchung.js)
   tách ra: web hiện biệt danh dưới tên (cả thẻ lẫn trang chi tiết), "Phù hợp tặng" + dòng phụ vào khung `.detail-cam`;
@@ -110,6 +112,10 @@
   web đứng ở bản cũ (`test/chay-tat-ca.py` mục `kiem-file-md` tự quét); (2) đừng ghi mật khẩu / mã bí mật / dữ liệu khách thật vào
   file `.md` hay file test (`robots.txt` chặn Google vào `/huong-dan/` nhưng ai có link vẫn đọc được). Không thêm `.nojekyll`
   khi chưa kiểm kỹ: chưa chắc đường dẫn không đuôi `.html` còn chạy.
+  **Từ 23/12/2026 `_config.yml` (thư mục gốc) loại hẳn khỏi tên miền**: `CLAUDE.md`, `README.md`, `huong-dan/`, `supabase/`,
+  `test/`, `demo/`, `serve.py`, `serve.ps1` → mở các đường dẫn đó trên web thật là 404. Thêm thư mục / file nội bộ mới thì thêm
+  vào danh sách `exclude` (file phải là YAML hợp lệ, sai cú pháp là cả lần đưa lên mạng hỏng). File `.md` mới nằm NGOÀI các
+  thư mục đó vẫn bị biến thành trang web. Sau mỗi lần push có đụng file này: `curl` thử `/CLAUDE`, `/supabase/`, `/test/` phải 404.
 - **Script Python in tiếng Việt ra cửa sổ lệnh Windows bị lỗi `UnicodeEncodeError`** (bảng mã cp1252) — lệnh ghi file
   phía trước đã chạy xong, lệnh sau thì không → file sửa dở. Đặt `PYTHONIOENCODING=utf-8` hoặc `sys.stdout.reconfigure(encoding='utf-8')`
   trước khi in (serve.py và test/chay-tat-ca.py đã làm sẵn). Sửa file có `\u0300…` bằng script: viết vào file `.py` riêng, đừng

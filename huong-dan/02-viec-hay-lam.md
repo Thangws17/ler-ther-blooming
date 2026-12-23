@@ -94,11 +94,12 @@ Khi Claude báo *"cần chạy file supabase/xx_….sql"*:
 
 ## 5. Sao lưu dữ liệu (mỗi tháng 1 lần)
 
-Admin → **Báo cáo** → kéo xuống cuối, mục **Công cụ** → **Tải file sao lưu**. Bạn nhận về 1 file Excel gồm đơn hàng, khách, chi phí,
+Admin → mục **Công cụ** (cuối menu; điện thoại: bấm nút Menu trước) → **Tải file sao lưu**. Bạn nhận về 1 file Excel gồm đơn hàng, khách, chi phí,
 nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài đặt liên hệ. Cất file lên Google Drive.
 
 - File **không chứa ảnh** (chỉ chứa đường link tới ảnh) và **không chứa mật khẩu / mã bí mật** của email.
 - Khung sao lưu chuyển màu cam khi máy đó đã hơn 30 ngày chưa sao lưu. Ngày sao lưu được nhớ riêng theo từng máy.
+- Shop chọn **sao lưu bằng tay mỗi tháng** (23/12/2026), chưa làm tự gửi email sao lưu.
 
 ---
 
@@ -115,9 +116,20 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Mở / tắt / hẹn ngày cho bộ sưu tập | Tab **Bộ sưu tập** |
 | Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
 | Sửa số điện thoại, địa chỉ, chính sách, tài khoản nhận tiền, mã đo lường | Tab **Liên hệ** |
+| Sao lưu dữ liệu, bật / tắt xác thực 2 lớp, đăng xuất mọi máy, làm nhẹ ảnh cũ | Mục **Công cụ** (cuối menu) |
 
 Email tự động (qua Brevo): **đơn mới từ web** → báo shop ngay; **8:30 sáng** → nhắc các đơn giao trong 2 ngày tới;
 **trước giờ giao 2 tiếng** → nhắc đơn có hẹn giờ.
+
+### Cài trang quản lý như app trên điện thoại (tuỳ chọn)
+
+- **iPhone:** mở `lertherblooming.vn/admin/` bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
+- **Android / máy tính:** mở admin bằng **Chrome** → menu ⋮ → **Cài đặt ứng dụng** (hoặc "Thêm vào màn hình chính").
+
+App có biểu tượng bông hoa trên nền xanh, mở toàn màn hình không có thanh địa chỉ. Lần đầu mở app phải **đăng nhập lại**
+(app tách riêng khỏi trình duyệt; đã bật 2 lớp thì nhập thêm mã 6 số). App không có nút tải lại: để app chạy nền **quá 30 phút**
+rồi mở lại là tự tải đơn mới, trừ khi đang mở dở một form (không bao giờ mất chữ đang gõ). Mất mạng lúc mở app thì hiện
+trang "Chưa có mạng", có mạng lại là tự vào.
 
 ---
 

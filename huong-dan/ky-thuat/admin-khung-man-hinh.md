@@ -95,3 +95,16 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
   ngay dưới khối kính lúp ở phần 5), đừng để nút × xanh dương mặc định của trình duyệt.
 - **Dải trượt ngang + chuột**: hàng chip trên máy tính phải xuống dòng (CSS `(hover: hover) and (pointer: fine)`), hàng thẻ
   thì nhấn-giữ-kéo được nhờ `keoNgangBangChuot()` (dungchung.js) — dải trượt ngang mới thêm vào `KEO_NGANG`.
+- **Admin cài như app (23/12/2026)** — mục JS "App trên màn hình chính". Cần đủ 3 thứ: `admin/manifest.json` (`start_url` /
+  `scope` = `./`, `display: standalone`, màu `#F8F5EE` như `theme-color`), biểu tượng PNG (`icon-192/512.png` "any",
+  `icon-maskable-512.png` cho Android tự cắt góc, `apple-touch-icon.png` 180 cho iPhone — vẽ từ `BIEU_TUONG.flower` bằng
+  `test/tao-bieu-tuong-app.html`), và người giữ nhà `admin/sw.js`. `admin/sw.js` **KHÔNG lưu gì** (test-luu-san cấm `caches.`
+  trong file): luôn lấy admin mới nhất; mất mạng thì trả trang "Chưa có mạng" dựng sẵn (tự mở lại khi có mạng). Chỉ đăng ký trên
+  tên miền thật (`initAppManHinh`); localhost tự gỡ, thử thì `/admin/?sw=1`.
+  - App toàn màn hình **không có nút tải lại / kéo xuống tải lại** → quay lại app sau ≥ 30 phút để chạy nền (`visibilitychange`)
+    mà `laApp()` + KHÔNG `dangDoViec()` → `taiLaiApp()` (đơn mới + admin mới). `dangDoViec()` liệt kê mọi loại hộp
+    (`.modal-overlay`, `.confirm-overlay`, `.img-viewer`, `#galleryPicker`, `#discardDialog`, `.spc-sheet-nen`, hộp xác nhận /
+    mật khẩu đang chờ, ô đang gõ). **Thêm loại hộp / bảng trượt mới thì thêm vào danh sách đó**, không thì app có thể tự tải
+    lại giữa lúc shop đang gõ dở.
+  - iPhone: app có bộ nhớ RIÊNG, tách Safari → lần đầu mở app phải đăng nhập lại (+ mã 6 số). Viewport admin KHÔNG có
+    `viewport-fit=cover` → iOS tự chừa vùng tai thỏ / thanh home (env(safe-area-inset-*) = 0), thanh trạng thái kiểu `default`.

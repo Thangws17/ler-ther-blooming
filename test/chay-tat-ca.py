@@ -48,11 +48,13 @@ TRANG = [
     'test-nguoi-nhan',
     'test-phan-trang-don',
     'test-sao-luu',
+    'test-xac-thuc',
     'test-form-chi-phi',
     'test-khung-man-hinh',
     'test-admin-giao-dien',
     'test-bao-mat',
     'test-web-khach',
+    'test-luu-san',       # CUỐI: có đăng ký người giữ nhà THẬT (gỡ sạch khi xong) — đừng để trang test khác chạy sau nó
 ]
 
 # Đọc kết quả trong trang: xong chưa, đạt không, dòng tổng kết, các ca hỏng

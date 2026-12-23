@@ -4,7 +4,7 @@
 Mọi file đều **chạy lại được nhiều lần** mà không hỏng dữ liệu. Không chắc đã chạy chưa thì cứ chạy lại.
 
 - Số đầu tên file = **thứ tự chạy** khi dựng lại database từ đầu. `17_rls_lockdown.sql` chạy **sau cùng** trong lần dựng lại.
-- Admin → **Tổng quan** tự kiểm các file có ✓ ở cột "Tự kiểm": database thiếu file nào sẽ hiện khung vàng ghi đúng tên file.
+- Admin tự kiểm các file có ✓ ở cột "Tự kiểm": database thiếu file nào sẽ hiện **khung vàng ở đầu tab Đơn hàng** ghi đúng tên file.
 
 **Loại file:**
 🧱 *Cấu trúc*: tạo bảng / cột / hàm, bắt buộc khi dựng lại. ·
@@ -56,6 +56,7 @@ Mọi file đều **chạy lại được nhiều lần** mà không hỏng dữ
 | 37 | `37_caption_mau_moi_6.sql` | Mô tả mẫu mới #58, #59, #60 + thêm thành phần cho #53, #56, #57 (giữ biệt danh shop viết) | 📝 | chờ chạy | |
 | 38 | `38_che_do_trung_bay.sql` | **Công tắc đặt hàng trên web** (`contact.dat_hang_web`) + chốt database: đang tắt thì từ chối mọi đơn không phải quản trị gửi | 🧱🔒 | ✅ | ✓ |
 | 39 | `39_caption_mau_moi_7.sql` | Mô tả mẫu mới #61–#65 (chỉ ghi khi mô tả còn trống) | 📝 | chờ chạy | |
+| 40 | `40_xac_thuc_2_lop.sql` | **Xác thực 2 lớp ở database**: tài khoản đã bật mã 6 số thì phiên phải qua bước mã mới xem / sửa được dữ liệu (sửa `la_quan_tri()`: bản GIỐNG HỆT ở file 24). Tài khoản chưa bật → như cũ. Đầu file có câu gỡ 2 lớp khi **mất điện thoại**. Admin dò bằng hàm `phien_2_lop` | 🔒 | chờ chạy | ✓ |
 
 File 35 chỉ thay hàm `place_order` (giống hệt bản trong file 15), không thêm bảng/cột nên không có dấu kiểm cột trong admin.
 File 36 chỉ thêm chỉ mục — cũng không có dấu kiểm cột; kiểm bằng câu `select` cuối file.
@@ -65,7 +66,7 @@ File 36 chỉ thêm chỉ mục — cũng không có dấu kiểm cột; kiểm 
 1. Đặt tên theo số tiếp theo: `38_ten_ngan_gon.sql`. Viết sao cho **chạy lại được** (`create table if not exists`,
    `add column if not exists`…), có đoạn chú thích đầu file nói "vì sao cần".
 2. Có bảng mới → thêm tên bảng vào danh sách trong `24_chi_quan_tri.sql` (luật "chỉ quản trị") và `SAO_LUU_BANG` (admin, sao lưu Excel).
-3. Có bảng / cột mới → thêm 1 dòng vào `SQL_DAU_HIEU` trong `admin/index.html` (Ctrl+F `SQL_DAU_HIEU`) để Tổng quan tự nhắc khi chưa chạy.
+3. Có bảng / cột mới → thêm 1 dòng vào `SQL_DAU_HIEU` trong `admin/index.html` (Ctrl+F `SQL_DAU_HIEU`) để admin tự nhắc khi chưa chạy. File chỉ thêm / sửa **hàm** (không bảng, cột) → dò bằng `'rpc:ten_ham'` (như file 40: `rpc:phien_2_lop`).
 4. Thêm 1 dòng vào bảng trên.
 
 Ghi chú kỹ thuật (các bẫy đã gặp với SQL): [../huong-dan/ky-thuat/database-va-sql.md](../huong-dan/ky-thuat/database-va-sql.md).

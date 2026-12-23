@@ -87,7 +87,7 @@ function nutCoEmoji(goc) {
 }
 
 ;(async function main() {
-  const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact']
+  const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact', 'Tools']
 
   for (const [rong, cao, ten] of [[390, 780, 'điện thoại 390px'], [1280, 860, 'máy tính 1280px']]) {
     const A = await moAdmin(rong, cao)
@@ -134,8 +134,8 @@ function nutCoEmoji(goc) {
     }
 
     if (rong === 390) {
-      // ── Bỏ tab Tổng quan (06/11/2026): mở vào Đơn hàng + dải nhắc việc + Công cụ ở cuối Báo cáo ──
-      nhom('3. Không còn Tổng quan — dải nhắc đầu Đơn hàng, Công cụ ở Báo cáo')
+      // ── Bỏ tab Tổng quan (06/11/2026): mở vào Đơn hàng + dải nhắc việc. Công cụ: cuối Báo cáo → tab riêng (24/12/2026) ──
+      nhom('3. Không còn Tổng quan — dải nhắc đầu Đơn hàng, tab Công cụ riêng')
       test('Không còn nút / trang Tổng quan (menu bên, thanh dưới)', () => {
         bang(d.querySelector('[data-tab="Dashboard"]'), null)
         bang(id('panelDashboard'), null)
@@ -159,6 +159,12 @@ function nutCoEmoji(goc) {
       }
       test('Máy chưa sao lưu lần nào → dải nhắc có nút tải file sao lưu', () =>
         bang(nutNhac().some(b => b.textContent.includes('Chưa sao lưu')), true))
+      nutNhac().find(b => b.textContent.includes('Chưa sao lưu'))?.click(); await cho(400)
+      test('Bấm nhắc sao lưu → mở tab Công cụ (thẻ sao lưu ở ngay đầu)', () => {
+        bang([w.eval('_tabDang'), id('panelTools').style.display], ['Tools', 'block'])
+        bang(id('congCu').firstElementChild?.id, 'backupBox')
+      })
+      w.applyTab('Orders'); await cho(300); await w.veNhacDon()
       try { w.localStorage.setItem(KHOA, A.ngay(0)) } catch (e) {}
       await w.veNhacDon()
       test('Vừa sao lưu hôm nay → không nhắc sao lưu nữa', () => bang(nutNhac().some(b => b.textContent.includes('sao lưu')), false))
@@ -167,9 +173,15 @@ function nutCoEmoji(goc) {
       test('Bấm "đơn mới" → lọc đúng trạng thái Mới', () => bang([...w.eval('orderStatusSet')], ['Mới']))
       w.clearStatusFilter(); await cho(200)
       test('Khung "thiếu file SQL" nằm đầu tab Đơn hàng', () => bang(id('sqlThieu')?.closest('.panel')?.id, 'panelOrders'))
-      test('Công cụ (sao lưu + ảnh nhỏ) nằm cuối tab Báo cáo', () => {
-        bang(id('congCu')?.closest('.panel')?.id, 'panelReports')
-        bang(!!id('congCu').querySelector('#backupBox') && !!id('congCu').querySelector('#optimizeBtn'), true)
+      test('Công cụ là tab riêng: sao lưu + bảo mật + ảnh nhỏ ở tab Công cụ, Báo cáo không còn (24/12/2026)', () => {
+        bang(id('congCu')?.closest('.panel')?.id, 'panelTools')
+        bang(['#backupBox', '#baoMatBox', '#optimizeBtn'].map(x => !!id('congCu').querySelector(x)), [true, true, true])
+        bang(id('panelReports').querySelector('#backupBox, #baoMatBox, #optimizeBtn'), null)
+      })
+      test('Menu bên có mục "Công cụ" ở cuối, biểu tượng cờ lê vẽ được', () => {
+        const nut = d.querySelector('.nav-item[data-tab="Tools"]')
+        bang([nut?.textContent.trim(), nut === [...d.querySelectorAll('.sidebar-nav .nav-item')].pop()], ['Công cụ', true])
+        bang(!!d.getElementById('i-tool')?.querySelector('path'), true)
       })
       test('Ô sao lưu vẫn còn đủ id (test-sao-luu dựa vào)', () =>
         bang(['backupBox', 'backupLast', 'backupStatus', 'backupBtn'].every(x => id(x)), true))

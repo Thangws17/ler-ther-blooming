@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test web lưu sẵn trong máy + admin cài như app — Ler &amp; Ther Blooming</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 24px; font: 14px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #FAF8F5; color: #2B2B2B; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6B6B6B; margin: 0 0 20px; }
+  .sub code { background: #EFEAE3; padding: 1px 5px; border-radius: 4px; }
+  #tongket { padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 18px; }
+  .ok-box   { background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7; }
+  .fail-box { background: #FFEBEE; color: #B71C1C; border: 1px solid #EF9A9A; }
+  h2 { font-size: 15px; margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #E5DFD7; }
+  .ca { display: flex; gap: 8px; padding: 5px 0; align-items: baseline; }
+  .dau { flex: 0 0 18px; font-weight: 700; }
+  .ok .dau { color: #2E7D32; }
+  .fail .dau { color: #C62828; }
+  .fail { background: #FFF5F5; border-radius: 6px; padding-left: 6px; }
+  .ten { flex: 1; }
+  .chitiet { display: block; color: #C62828; font-family: ui-monospace, Consolas, monospace;
+             font-size: 12.5px; white-space: pre-wrap; margin-top: 2px; word-break: break-all; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📦 Test web lưu sẵn trong máy + admin cài như app</h1>
+  <p class="sub">Chạy <code>sw.js</code> (người giữ nhà của web khách) và <code>admin/sw.js</code> trong một "trình duyệt giả": máy chủ,
+     mạng, bộ lưu, đồng hồ đều <b>giả</b> → thử được mất mạng, đưa bản mới lên, 24 giờ sau… mà KHÔNG đăng ký người giữ nhà
+     thật nào vào trình duyệt này (không làm các trang test khác thấy bản cũ). Rồi đối chiếu danh sách file với các trang thật.</p>
+  <div id="tongket">Đang chạy…</div>
+  <div id="kq"></div>
+</div>
+<iframe id="dt" src="../admin/index.html" style="width:390px;height:740px;border:0;position:absolute;left:-9999px;top:0"></iframe>
+
+<script src="gia-lap-sb.js"></script>
+<script>
+let soOk = 0, soFail = 0
+const boxKq = document.getElementById('kq')
+const cho = ms => new Promise(r => setTimeout(r, ms))
+function nhom(ten) { const h = document.createElement('h2'); h.textContent = ten; boxKq.appendChild(h) }
+function test(ten, fn) {
+  const row = document.createElement('div')
+  row.className = 'ca'
+  row.innerHTML = '<span class="dau"></span><span class="ten"></span>'
+  const dau = row.querySelector('.dau'), t = row.querySelector('.ten')
+  t.textContent = ten
+  try { fn(); soOk++; row.classList.add('ok'); dau.textContent = '✓' }
+  catch (e) {
+    soFail++; row.classList.add('fail'); dau.textContent = '✕'
+    const ct = document.createElement('span'); ct.className = 'chitiet'; ct.textContent = e.message; t.appendChild(ct)
+  }
+  boxKq.appendChild(row)
+}
+function bang(thuc, mong, ghiChu = '') {
+  const a = JSON.stringify(thuc), b = JSON.stringify(mong)
+  if (a !== b) throw new Error((ghiChu ? ghiChu + '\n' : '') + 'mong đợi: ' + b + '\nnhận được: ' + a)
+}
+function co(dk, loi) { if (!dk) throw new Error(loi) }
+function tongKet() {
+  const tk = document.getElementById('tongket')
+  tk.className = soFail ? 'fail-box' : 'ok-box'
+  tk.textContent = soFail ? '✕ ' + soFail + ' ca FAIL / ' + (soOk + soFail) + ' ca' : '✓ Tất cả ' + soOk + ' ca đều PASS'
+}
+
+// ═══ "Trình duyệt giả" cho người giữ nhà ═══════════════════════════════════════════════════════════════════════
+const GOC = 'https://lertherblooming.vn'
+const SB = 'https://oijcwborkebjpavzyisl.supabase.co'
+// Máy chủ giả: đường dẫn → nội dung. Mạng giả: tat = mất mạng; goi = mọi lần hỏi mạng (để biết có lấy trong máy không)
+const MANG = { tat: false, file: {}, goi: [], banDuLieu: 1, loiRieng: {} }
+// Đường truyền giả như Chrome THẬT: câu trả lời chưa ai đọc nội dung thì GIỮ đường truyền; hết đường thì lượt sau xếp hàng.
+// (Lỗi thật 23/12/2026: người giữ nhà chờ đủ 11 câu trả lời rồi mới đọc → Chrome kẹt hàng, treo ở bước cài.) Ở đây kẹt
+// quá 1,5 giây là báo NGHẼN thay vì treo cả trang test.
+const DUONG = { toiDa: 3, dangGiu: 0, hang: [] }
+function layDuong() {
+  if (DUONG.dangGiu < DUONG.toiDa) { DUONG.dangGiu++; return Promise.resolve() }
+  return new Promise((ok, hong) => {
+    const luot = () => { clearTimeout(hen); DUONG.dangGiu++; ok() }
+    const hen = setTimeout(() => { DUONG.hang = DUONG.hang.filter(x => x !== luot)
+      hong(new TypeError('NGHẼN: ' + DUONG.toiDa + ' câu trả lời chưa ai đọc nội dung đang giữ hết đường truyền — Chrome thật treo ở đây')) }, 1500)
+    DUONG.hang.push(luot)
+  })
+}
+function traLoiGia(chu, status, loai) {
+  let da = false
+  const nha = () => { if (da) return; da = true; DUONG.dangGiu--; const k = DUONG.hang.shift(); if (k) k() }
+  const dong = new ReadableStream({ pull(c) { c.enqueue(new TextEncoder().encode(chu)); c.close(); nha() }, cancel() { nha() } },
+    { highWaterMark: 0 })                         // chỉ "chảy" khi có người đọc
+  return new Response(dong, { status, headers: { 'Content-Type': loai, 'Content-Encoding': 'gzip', 'Content-Length': '7' } })
+}
+async function fetchGia(req, tuyChon = {}) {
+  const url = typeof req === 'string' ? new URL(req, GOC + '/sw.js').href : req.url
+  MANG.goi.push({ url, cache: tuyChon.cache || 'default' })
+  if (MANG.tat) throw new TypeError('Failed to fetch')
+  await layDuong()
+  const u = new URL(url)
+  if (u.origin === SB) return traLoiGia(JSON.stringify({ hoi: u.pathname + u.search, ban: MANG.banDuLieu }), 200, 'application/json')
+  if (MANG.loiRieng[u.pathname]) return traLoiGia('lỗi', MANG.loiRieng[u.pathname], 'text/plain')
+  const f = MANG.file[u.pathname]
+  if (f == null) return traLoiGia('Không có', 404, 'text/html')
+  return traLoiGia(f, 200, 'text/html; charset=utf-8')
+}
+const goiToi = duong => MANG.goi.filter(g => g.url === GOC + duong || g.url.startsWith(GOC + duong + '?')).length
+// Bộ lưu giả (CacheStorage), đủ những lệnh sw.js dùng; đường dẫn tương đối tính theo chỗ đặt sw.js như trình duyệt thật
+function taoKho() {
+  const ngan = new Map()
+  const khoa = r => typeof r === 'string' ? new URL(r, GOC + '/sw.js').href : r.url
+  const boHoi = u => u.split('?')[0]
+  function taoNgan() {
+    const ds = []
+    const tim = (r, o = {}) => { const u = khoa(r); return ds.findIndex(([k]) => o.ignoreSearch ? boHoi(k) === boHoi(u) : k === u) }
+    return {
+      _ds: ds,
+      async match(r, o) { const i = tim(r, o); return i < 0 ? undefined : ds[i][1].clone() },
+      async put(r, res) {
+        const u = khoa(r), b = await res.arrayBuffer()
+        const i = ds.findIndex(([k]) => k === u); if (i >= 0) ds.splice(i, 1)
+        ds.push([u, new Response(b, { status: res.status, headers: res.headers })])
+      },
+      async keys() { return ds.map(([k]) => new Request(k)) },
+      async delete(r) { const i = tim(r); if (i < 0) return false; ds.splice(i, 1); return true },
+    }
+  }
+  return {
+    _ngan: ngan,
+    async open(t) { if (!ngan.has(t)) ngan.set(t, taoNgan()); return ngan.get(t) },
+    async keys() { return [...ngan.keys()] },
+    async delete(t) { return ngan.delete(t) },
+    async match(r, o = {}) {
+      if (o.cacheName) { const c = ngan.get(o.cacheName); return c ? c.match(r, o) : undefined }
+      for (const c of ngan.values()) { const x = await c.match(r, o); if (x) return x }
+    },
+  }
+}
+const dongHo = { bay: Date.parse('2026-12-23T08:00:00+07:00') }
+const HEN = []                                  // mọi lần người giữ nhà hẹn giờ (ms) — hẹn giả chạy ngay
+// Chạy mã sw.js trong "trình duyệt giả". Gọi lại với cùng kho = trình duyệt cho người giữ nhà nghỉ rồi mở lại.
+function taoSW(ma, kho, tra) {
+  const su = {}, viec = []
+  const self = {
+    location: new URL(GOC + '/sw.js'),
+    addEventListener: (t, f) => { su[t] = f },
+    skipWaiting: async () => { viec.push('skipWaiting') },
+    clients: { claim: async () => { viec.push('claim') } },
+    registration: { unregister: async () => { viec.push('unregister') } },
+  }
+  const fn = new Function('self', 'caches', 'fetch', 'setTimeout', 'Date', ma + '\n;return {' + tra + '}')
+  const noi = fn(self, kho, fetchGia, (f, ms) => { HEN.push(ms); return setTimeout(f, 0) }, { now: () => dongHo.bay })
+  return { ...noi, su, viec }
+}
+async function suKien(sw, loai, them = {}) {
+  const doi = []
+  let tl = null
+  const e = { ...them, waitUntil(p) { doi.push(p) }, respondWith(p) { tl = p } }
+  sw.su[loai](e)
+  let tra = null, loi = null
+  if (tl) { try { tra = await tl } catch (x) { loi = x } }
+  for (let i = 0; i < doi.length; i++) await Promise.allSettled([doi[i]])   // việc chạy nền (kể cả việc thêm vào sau)
+  return { coXuLy: !!tl, tra, loi, chu: tra ? await tra.clone().text() : null }
+}
+function yeuCau(duong, { mo = false, header = {} } = {}) {    // mo = lượt mở trang (bấm link / gõ địa chỉ)
+  const url = duong.startsWith('http') ? duong : GOC + duong
+  return { url, method: 'GET', mode: mo ? 'navigate' : 'cors', headers: new Headers(header) }
+}
+const tenKhung = kho => [...kho._ngan.keys()].filter(k => k.startsWith('lt-khung-'))
+
+;(async () => {
+  const loiTrang = []
+  try {
+    const [maSw, maAdminSw, maMain, maAdmin] = await Promise.all(['../sw.js', '../admin/sw.js', '../js/main.js', '../admin/index.html']
+      .map(u => fetch(u, { cache: 'no-store' }).then(r => r.text())))
+    const TRA = 'phanLoai, khoaTrang, dungLai, khungDangDung, KHUNG, TRANG, FONT_CHINH, TU_GO, KIEM_CACH, TUOI_TOI_DA, TEN_FONT, TEN_DU_LIEU'
+    const mau = taoSW(maSw, taoKho(), TRA)
+    const { KHUNG, TRANG, FONT_CHINH } = mau
+    const PHUT = 60 * 1000, GIO = 60 * PHUT        // mốc CỐ ĐỊNH (không lấy từ sw.js): sửa số trong sw.js là bài kiểm báo
+    const datMayChu = ban => { for (const d of [...KHUNG, ...FONT_CHINH, '/fonts/lora-italic-500-latin.woff2']) MANG.file[d] = `${d} · bản ${ban}` }
+    datMayChu(1)
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('1. Việc nào người giữ nhà nhận, việc nào để nguyên')
+    const loai = (duong, o) => mau.phanLoai(new URL(duong.startsWith('http') ? duong : GOC + duong), yeuCau(duong, o))
+    test('Mở 7 trang web (cả kiểu có .html, index.html, chi-tiet?id=…) → lấy trong máy', () => {
+      bang(['/', '/san-pham', '/san-pham.html', '/index.html', '/chi-tiet?id=5', '/lien-he', '/cau-chuyen'].map(d => loai(d, { mo: true })),
+        ['trang', 'trang', 'trang', 'trang', 'trang', 'trang', 'trang'])
+      bang([mau.khoaTrang('/index.html'), mau.khoaTrang('/san-pham.html'), mau.khoaTrang('/chi-tiet')], ['/', '/san-pham', '/chi-tiet'])
+    })
+    test('KHÔNG đụng admin, trang test, demo, trang lạ (404)', () =>
+      bang(['/admin/', '/admin/index.html', '/test/', '/test/test-web-khach.html', '/demo/x.html', '/khong-co'].map(d => loai(d, { mo: true })),
+        [null, null, null, null, null, null]))
+    test('CSS / JS / ảnh Zalo của web → lấy trong máy (kể cả có ?v=…); ảnh khác, sw.js để nguyên', () =>
+      bang(['/css/style.css', '/js/main.js', '/js/dungchung.js', '/css/style.css?v=2', '/images/zalo.svg', '/images/og-cover.jpg', '/sw.js', '/admin/xlsx.js'].map(d => loai(d)),
+        ['khung', 'khung', 'khung', 'khung', 'khung', null, null, null]))
+    test('Font → lưu mãi', () => bang(loai('/fonts/lora-italic-500-latin.woff2'), 'font'))
+    test('Dữ liệu web khách đọc (không header) → hỏi mạng trước, mất mạng mới dùng bản cũ', () =>
+      bang(loai(SB + '/rest/v1/products?select=*&apikey=k'), 'du-lieu'))
+    test('Lệnh của admin (thư viện Supabase gửi Authorization / apikey trong header) → KHÔNG BAO GIỜ lưu', () =>
+      bang([loai(SB + '/rest/v1/orders?select=*', { header: { Authorization: 'Bearer x', apikey: 'k' } }),
+            loai(SB + '/rest/v1/orders?select=*', { header: { apikey: 'k' } })], [null, null]))
+    test('Gọi hàm (rpc), ảnh kho Supabase, Google / Clarity → để nguyên', () =>
+      bang([loai(SB + '/rest/v1/rpc/place_order'), loai(SB + '/storage/v1/object/public/products/a.webp'),
+            loai('https://www.googletagmanager.com/gtag/js?id=G-1'), loai('https://www.clarity.ms/tag/x')], [null, null, null, null]))
+    {
+      const sw = taoSW(maSw, taoKho(), TRA)
+      const gui = await suKien(sw, 'fetch', { request: { ...yeuCau('/', { mo: true }), method: 'POST' } })
+      test('Gửi đi (POST: đặt hoa…) → để nguyên', () => bang(gui.coXuLy, false))
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('2. Cài lần đầu')
+    let kho = taoKho(), sw = taoSW(maSw, kho, TRA)
+    MANG.goi = []
+    let r = await suKien(sw, 'install')
+    test('Hỏi máy chủ ĐỦ từng file khung, kiểu "có bản mới không" (no-cache)', () => {
+      for (const d of KHUNG) co(MANG.goi.some(g => g.url === GOC + d && g.cache === 'no-cache'), 'không hỏi ' + d)
+    })
+    {
+      const ten = tenKhung(kho)
+      const c = kho._ngan.get(ten[0])
+      test('Đúng 1 ngăn lt-khung-…, có đủ ' + KHUNG.length + ' file + dấu đã đủ', () => {
+        bang(ten.length, 1)
+        bang(c._ds.length, KHUNG.length + 1)
+        for (const d of KHUNG) co(c._ds.some(([k]) => k === GOC + d), 'thiếu ' + d)
+      })
+      test('4 font chính lưu sẵn ngay lúc cài', () => {
+        const f = kho._ngan.get(mau.TEN_FONT)
+        co(f, 'không có ngăn ' + mau.TEN_FONT)
+        bang(f._ds.map(([k]) => k.slice(GOC.length)).sort(), [...FONT_CHINH].sort())
+      })
+      await suKien(sw, 'activate')
+      test('Cài xong là thay bản cũ ngay (skipWaiting) + nhận các trang đang mở (claim)', () => co(sw.viec.includes('skipWaiting') && sw.viec.includes('claim'), JSON.stringify(sw.viec)))
+    }
+    {
+      const k2 = taoKho(), s2 = taoSW(maSw, k2, TRA)
+      MANG.tat = true
+      const x = await suKien(s2, 'install')
+      MANG.tat = false
+      test('Mất mạng lúc cài → KHÔNG cài (lần mở sau thử lại), không để lại bộ dở', () => bang(tenKhung(k2), []))
+      delete MANG.file['/js/main.js']
+      const k3 = taoKho(), s3 = taoSW(maSw, k3, TRA)
+      await suKien(s3, 'install')
+      datMayChu(1)
+      test('1 file trong danh sách không còn trên máy chủ → không cài', () => bang(tenKhung(k3), []))
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('3. Mở web lần sau')
+    MANG.goi = []
+    r = await suKien(sw, 'fetch', { request: yeuCau('/san-pham', { mo: true }) })
+    test('Trang Sản phẩm lấy NGAY trong máy, không hỏi mạng', () => { bang(r.chu, '/san-pham · bản 1'); bang(goiToi('/san-pham'), 0) })
+    r = await suKien(sw, 'fetch', { request: yeuCau('/chi-tiet?id=9', { mo: true }) })
+    test('chi-tiet?id=9 → đúng trang chi tiết trong máy', () => bang(r.chu, '/chi-tiet · bản 1'))
+    r = await suKien(sw, 'fetch', { request: yeuCau('/index.html', { mo: true }) })
+    test('/index.html → trang chủ trong máy', () => bang(r.chu, '/ · bản 1'))
+    r = await suKien(sw, 'fetch', { request: yeuCau('/css/style.css?v=3') })
+    test('CSS lấy trong máy (bỏ qua ?v=)', () => { bang(r.chu, '/css/style.css · bản 1'); bang(goiToi('/css/style.css'), 0) })
+    test('Vừa đối chiếu máy chủ (< 10 phút) → không hỏi lại', () => bang(MANG.goi.length, 0))
+    {
+      const kd = SB + '/rest/v1/products?select=*&apikey=k'
+      MANG.banDuLieu = 1
+      let x = await suKien(sw, 'fetch', { request: yeuCau(kd) })
+      test('Dữ liệu: có mạng → lấy MỚI từ mạng', () => bang(JSON.parse(x.chu).ban, 1))
+      MANG.banDuLieu = 2
+      x = await suKien(sw, 'fetch', { request: yeuCau(kd) })
+      test('Dữ liệu đổi (shop sửa giá) → khách thấy ngay bản mới, không bao giờ bản cũ', () => bang(JSON.parse(x.chu).ban, 2))
+      MANG.tat = true
+      x = await suKien(sw, 'fetch', { request: yeuCau(kd) })
+      test('Mất mạng → dùng bản đọc gần nhất (mẫu hoa vẫn hiện)', () => bang(x.chu && JSON.parse(x.chu).ban, 2))
+      x = await suKien(sw, 'fetch', { request: yeuCau(SB + '/rest/v1/collections?select=*&apikey=k') })
+      test('Mất mạng + chưa từng đọc → báo lỗi như thường (trang tự hiện "không tải được")', () => co(x.loi && !x.tra, 'lẽ ra phải lỗi'))
+      r = await suKien(sw, 'fetch', { request: yeuCau('/lien-he', { mo: true }) })
+      test('Mất mạng → trang vẫn mở được từ trong máy', () => bang(r.chu, '/lien-he · bản 1'))
+      MANG.tat = false
+      const nd = kho._ngan.get(mau.TEN_DU_LIEU)
+      for (let i = 0; i < 50; i++) await suKien(sw, 'fetch', { request: yeuCau(SB + '/rest/v1/products?id=eq.' + i + '&apikey=k') })
+      test('Bộ dữ liệu chỉ giữ 40 lượt đọc gần nhất', () => { bang(nd._ds.length, 40); co(nd._ds.at(-1)[0].includes('id=eq.49'), 'không giữ lượt mới nhất') })
+    }
+    MANG.goi = []
+    r = await suKien(sw, 'fetch', { request: yeuCau('/fonts/lora-italic-500-latin.woff2') })
+    const r2 = await suKien(sw, 'fetch', { request: yeuCau('/fonts/lora-italic-500-latin.woff2') })
+    test('Font phụ: lần đầu lấy mạng, lần sau lấy trong máy', () => { bang(goiToi('/fonts/lora-italic-500-latin.woff2'), 1); bang(r2.chu, r.chu) })
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('4. Shop đưa bản mới lên')
+    test('Đúng lời hứa với shop: dùng thẳng bộ trong máy tối đa 24 giờ, hỏi bản mới tối đa 10 phút 1 lần', () =>
+      bang([mau.TUOI_TOI_DA, mau.KIEM_CACH], [24 * GIO, 10 * PHUT]))
+    MANG.goi = []
+    const tenDau = tenKhung(kho)[0]
+    dongHo.bay += 11 * PHUT
+    r = await suKien(sw, 'fetch', { request: yeuCau('/', { mo: true }) })
+    test('Không đổi gì → GIỮ NGUYÊN ngăn cũ (không ghi lại cả bộ), chỉ hỏi "có bản mới không"', () => {
+      bang(r.chu, '/ · bản 1'); bang(tenKhung(kho), [tenDau])
+      co(MANG.goi.length === KHUNG.length && MANG.goi.every(g => g.cache === 'no-cache'), 'hỏi ' + MANG.goi.length + ' lần')
+    })
+    const tenCu = tenKhung(kho)[0]
+    datMayChu(2)                                // đưa bản mới lên: đổi TẤT CẢ (như GitHub Pages)
+    MANG.goi = []
+    dongHo.bay += 5 * PHUT
+    r = await suKien(sw, 'fetch', { request: yeuCau('/', { mo: true }) })
+    test('Chưa tới 10 phút từ lần hỏi trước → chưa hỏi, vẫn bản trong máy', () => { bang(r.chu, '/ · bản 1'); bang(MANG.goi.length, 0) })
+    dongHo.bay += 6 * PHUT
+    HEN.length = 0
+    r = await suKien(sw, 'fetch', { request: yeuCau('/', { mo: true }) })
+    test('Lượt mở này: vẫn hiện NGAY bản trong máy (bản 1)…', () => bang(r.chu, '/ · bản 1'))
+    test('…chờ 3 giây cho trang tải xong rồi mới hỏi bản mới (không giành mạng với trang)', () => co(HEN.includes(3000), 'hẹn: ' + JSON.stringify(HEN)))
+    test('…trong lúc đó người giữ nhà tải TRỌN BỘ bản 2 vào ngăn MỚI, bỏ ngăn cũ', () => {
+      const t = tenKhung(kho); bang(t.length, 1); co(t[0] !== tenCu, 'vẫn ngăn cũ')
+    })
+    const sauDo = await Promise.all(['/', '/san-pham', '/css/style.css', '/js/main.js'].map(async (d, i) =>
+      (await suKien(sw, 'fetch', { request: yeuCau(d, { mo: i < 2 }) })).chu))
+    test('Lượt mở KẾ TIẾP: trang + CSS + JS đều bản 2 (cùng một bộ)', () =>
+      bang(sauDo, ['/ · bản 2', '/san-pham · bản 2', '/css/style.css · bản 2', '/js/main.js · bản 2']))
+    {
+      datMayChu(3); MANG.loiRieng['/js/main.js'] = 500
+      dongHo.bay += 10 * PHUT + 1000
+      const truoc = tenKhung(kho)[0]
+      await suKien(sw, 'fetch', { request: yeuCau('/', { mo: true }) })
+      delete MANG.loiRieng['/js/main.js']
+      const x = await suKien(sw, 'fetch', { request: yeuCau('/js/main.js') })
+      const y = await suKien(sw, 'fetch', { request: yeuCau('/', { mo: true }) })
+      test('Máy chủ trục trặc giữa chừng (1 file lỗi 500) → giữ nguyên bộ cũ, không lẫn file mới/cũ', () => {
+        bang(tenKhung(kho), [truoc]); bang([x.chu, y.chu], ['/js/main.js · bản 2', '/ · bản 2'])
+      })
+    }
+    {
+      const s2 = taoSW(maSw, kho, TRA)              // trình duyệt cho người giữ nhà nghỉ rồi mở lại
+      const x = await suKien(s2, 'fetch', { request: yeuCau('/lien-he', { mo: true }) })
+      test('Người giữ nhà "ngủ" rồi dậy → tìm lại đúng bộ đã đủ, vẫn lấy trong máy', () => bang(x.chu, '/lien-he · bản 2'))
+      await kho.open('lt-khung-999999999999999-dodang')   // bộ đang tải dở (chưa có dấu đã đủ), tên "mới hơn"
+      const s3 = taoSW(maSw, kho, TRA)
+      const k = await s3.khungDangDung()
+      test('Bộ tải dở (chưa có dấu đã đủ) → bỏ qua, dùng bộ đủ', () => co(k && !k.ten.includes('dodang'), JSON.stringify(k)))
+      kho._ngan.delete('lt-khung-999999999999999-dodang')
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('5. Khách lâu ngày quay lại, mất mạng, đồng hồ sai, file mất')
+    {
+      datMayChu(4)
+      dongHo.bay += 25 * GIO                     // 25 giờ không ghé
+      const s2 = taoSW(maSw, kho, TRA)
+      MANG.goi = []
+      HEN.length = 0
+      let x = await suKien(s2, 'fetch', { request: yeuCau('/san-pham', { mo: true }) })
+      test('Bộ trong máy đã cũ → tải bộ mới NGAY, không chờ 3 giây', () => bang(HEN, []))
+      test('Quá 24 giờ chưa đối chiếu → lấy từ MẠNG (bản 4), không hiện bản cũ', () => { bang(x.chu, '/san-pham · bản 4'); co(goiToi('/san-pham') >= 1, 'không hỏi mạng') })
+      x = await suKien(s2, 'fetch', { request: yeuCau('/css/style.css') })
+      test('…CSS của lượt đó cũng bản 4 (khớp trang)', () => bang(x.chu, '/css/style.css · bản 4'))
+      MANG.goi = []
+      x = await suKien(s2, 'fetch', { request: yeuCau('/', { mo: true }) })
+      test('…và đã lưu lại bộ mới → lượt sau lấy ngay trong máy', () => { bang(x.chu, '/ · bản 4'); bang(goiToi('/'), 0) })
+      dongHo.bay += 72 * GIO
+      datMayChu(5)
+      MANG.tat = true
+      x = await suKien(taoSW(maSw, kho, TRA), 'fetch', { request: yeuCau('/khoanh-khac', { mo: true }) })
+      test('Lâu ngày + MẤT MẠNG → vẫn mở được bản trong máy (cũ còn hơn trang trắng)', () => bang(x.chu, '/khoanh-khac · bản 4'))
+      MANG.tat = false
+    }
+    {
+      const k2 = taoKho(), s2 = taoSW(maSw, k2, TRA)
+      datMayChu(6)
+      await suKien(s2, 'install')
+      dongHo.bay -= 2 * GIO                      // máy khách chỉnh lùi đồng hồ 2 tiếng
+      MANG.goi = []
+      const x = await suKien(s2, 'fetch', { request: yeuCau('/', { mo: true }) })
+      test('Đồng hồ máy khách bị lùi → không tin bộ trong máy, lấy mạng cho chắc', () => co(goiToi('/') >= 1, 'không hỏi mạng'))
+      dongHo.bay += 2 * GIO
+      delete MANG.file['/js/dungchung.js']        // lỡ xoá / đổi tên file mà quên sửa danh sách KHUNG
+      dongHo.bay += 10 * PHUT + 1000
+      await suKien(s2, 'fetch', { request: yeuCau('/', { mo: true }) })
+      MANG.goi = []
+      const y = await suKien(s2, 'fetch', { request: yeuCau('/', { mo: true }) })
+      test('1 file trong danh sách không còn trên máy chủ → tự BỎ bộ lưu, web chạy thẳng mạng', () => {
+        bang(tenKhung(k2), []); co(goiToi('/') >= 1, 'vẫn lấy trong máy')
+      })
+      datMayChu(6)
+    }
+    {
+      const s = mau.dungLai({ byte: new TextEncoder().encode('abc').buffer, loai: 'text/css; charset=utf-8' })
+      const chu = await s.text()
+      test('Bản cất vào bộ khung: chỉ giữ loại file, bỏ header nén / độ dài của máy chủ (nội dung đã giải nén), không mang dấu chuyển hướng', () =>
+        bang([s.status, chu, s.headers.get('Content-Type'), s.headers.get('Content-Encoding'), s.headers.get('Content-Length'), s.redirected],
+             [200, 'abc', 'text/css; charset=utf-8', null, null, false]))
+    }
+    test('Hết lượt kiểm: không còn câu trả lời nào bị bỏ quên chưa đọc (giữ đường truyền)', () => bang([DUONG.dangGiu, DUONG.hang.length], [0, 0]))
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('6. Tắt khẩn cấp')
+    {
+      const k2 = taoKho(), s2 = taoSW(maSw, k2, TRA)
+      await suKien(s2, 'install')
+      await suKien(s2, 'fetch', { request: yeuCau('/fonts/lora-italic-500-latin.woff2') })
+      await suKien(s2, 'fetch', { request: yeuCau(SB + '/rest/v1/products?apikey=k') })
+      co(k2._ngan.size >= 3, 'chuẩn bị chưa đủ')
+      const maGo = maSw.replace(/const TU_GO = false/, 'const TU_GO = true')
+      test('Có công tắc TU_GO trong sw.js', () => co(maGo !== maSw, 'không thấy "const TU_GO = false"'))
+      const sg = taoSW(maGo, k2, TRA)
+      await suKien(sg, 'install'); await suKien(sg, 'activate')
+      const x = await suKien(sg, 'fetch', { request: yeuCau('/', { mo: true }) })
+      test('TU_GO = true → xoá sạch bộ lưu của web, tự gỡ mình, không nhận việc nào nữa', () => {
+        bang([...k2._ngan.keys()], []); co(sg.viec.includes('unregister'), 'không tự gỡ'); bang(x.coXuLy, false)
+      })
+      const swBat = (maMain.match(/const SW_BAT = (true|false)/) || [])[1], tuGo = (maSw.match(/const TU_GO = (true|false)/) || [])[1]
+      test('Hai công tắc khớp nhau: SW_BAT (js/main.js) bật ⇔ TU_GO (sw.js) tắt', () => {
+        co(swBat && tuGo, 'không đọc được SW_BAT / TU_GO'); bang(swBat === 'true', tuGo === 'false', 'SW_BAT=' + swBat + ', TU_GO=' + tuGo)
+      })
+      test('Chỉ đăng ký trên tên miền thật (localhost: gỡ đi, trừ khi ?sw=1)', () =>
+        co(/hostname === 'lertherblooming\.vn' \|\| thu/.test(maMain) && /register\('\/sw\.js'\)/.test(maMain), 'đổi điều kiện đăng ký?'))
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('7. Danh sách file khớp các trang thật')
+    const coThat = await Promise.all([...KHUNG, ...FONT_CHINH].map(async d => [d, (await fetch('..' + d, { cache: 'no-store' })).status]))
+    test('Mọi file trong KHUNG + FONT_CHINH đều có thật (thiếu 1 file là người giữ nhà không cài được)', () =>
+      bang(coThat.filter(([, s]) => s !== 200), []))
+    for (const t of TRANG) {
+      const html = await fetch('..' + t, { cache: 'no-store' }).then(x => x.text())
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const chuan = u => '/' + u.replace(/^\.?\//, '').split('?')[0]
+      const can = [...doc.querySelectorAll('link[rel=stylesheet][href], script[src]')]
+        .map(x => x.getAttribute('href') || x.getAttribute('src')).filter(u => !/^(https?:)?\/\//.test(u)).map(chuan)
+      const font = [...doc.querySelectorAll('link[rel=preload][as=font]')].map(x => chuan(x.getAttribute('href')))
+      test(`Trang ${t}: CSS/JS trang nạp đều nằm trong KHUNG, font tải trước đều nằm trong FONT_CHINH`, () => {
+        co(can.length >= 2, 'không đọc được trang ' + t)
+        bang(can.filter(u => !KHUNG.includes(u)), [], 'file thiếu trong KHUNG (sw.js)')
+        bang(font.filter(u => !FONT_CHINH.includes(u)), [], 'font thiếu trong FONT_CHINH (sw.js)')
+      })
+    }
+    test('Ảnh Zalo trong KHUNG vẫn được web dùng (bỏ dùng thì bỏ khỏi KHUNG)', () => co(/images\/zalo\.svg/.test(maMain), 'main.js không còn dùng images/zalo.svg'))
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('8. Admin cài như app')
+    {
+      const mf = await fetch('../admin/manifest.json', { cache: 'no-store' }).then(x => x.json())
+      test('manifest.json: tên, mở /admin/, toàn màn hình, có biểu tượng thường + biểu tượng cắt góc (maskable)', () => {
+        co(mf.name && mf.short_name && mf.short_name.length <= 12, 'tên / tên ngắn')
+        bang([mf.start_url, mf.scope, mf.display], ['./', './', 'standalone'])
+        co(mf.icons.some(i => i.sizes === '192x192') && mf.icons.some(i => i.sizes === '512x512' && i.purpose === 'any'), 'thiếu 192 / 512')
+        co(mf.icons.some(i => i.purpose === 'maskable'), 'thiếu maskable')
+      })
+      const anh = [...mf.icons.map(i => [i.src, i.sizes]), ['apple-touch-icon.png', '180x180']]
+      const coAnh = await Promise.all(anh.map(([src, co_]) => new Promise(ok => {
+        const im = new Image(); im.onload = () => ok([src, im.naturalWidth + 'x' + im.naturalHeight, co_]); im.onerror = () => ok([src, 'lỗi', co_])
+        im.src = '../admin/' + src
+      })))
+      test('Ảnh biểu tượng có thật, đúng kích thước khai', () => bang(coAnh.filter(([, that, khai]) => that !== khai), []))
+      test('Admin khai manifest + biểu tượng iPhone + chế độ app iPhone', () => {
+        for (const k of ['<link rel="manifest" href="manifest.json">', '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+          'name="apple-mobile-web-app-capable" content="yes"', 'name="mobile-web-app-capable" content="yes"'])
+          co(maAdmin.includes(k), 'thiếu: ' + k)
+      })
+    }
+    {
+      const sa = taoSW(maAdminSw, taoKho(), '')
+      let x = await suKien(sa, 'fetch', { request: yeuCau('/admin/', { mo: true }) })
+      MANG.file['/admin/'] = 'admin mới nhất'
+      x = await suKien(sa, 'fetch', { request: yeuCau('/admin/', { mo: true }) })
+      test('Người giữ nhà admin: có mạng → luôn admin MỚI NHẤT từ mạng', () => bang(x.chu, 'admin mới nhất'))
+      MANG.tat = true
+      x = await suKien(sa, 'fetch', { request: yeuCau('/admin/', { mo: true }) })
+      MANG.tat = false
+      test('…mất mạng → trang "Chưa có mạng" (tự mở lại khi có mạng), không màn lỗi của trình duyệt', () =>
+        co(x.tra && x.tra.status === 200 && /Chưa có mạng/.test(x.chu) && /'online'/.test(x.chu), (x.chu || '').slice(0, 80)))
+      x = await suKien(sa, 'fetch', { request: yeuCau(SB + '/rest/v1/orders') })
+      test('…không đụng dữ liệu / file nào khác (không lưu gì)', () => bang(x.coXuLy, false))
+      test('Người giữ nhà admin không có bộ lưu nào (không bao giờ chạy admin cũ)', () => co(!/caches\./.test(maAdminSw), 'admin/sw.js có dùng caches'))
+    }
+    {
+      const f = document.getElementById('dt')
+      if (!f.contentDocument || f.contentDocument.readyState !== 'complete') await new Promise(ok => f.addEventListener('load', ok, { once: true }))
+      await cho(1200)
+      const w = f.contentWindow, d = f.contentDocument
+      giaLapSb(w, {})                           // database giả: trình duyệt đang đăng nhập admin thật cũng không đụng dữ liệu thật
+      w.addEventListener('error', e => loiTrang.push(String(e.message || e.error)))
+      let soLanTai = 0
+      w.taiLaiApp = () => { soLanTai++ }
+      let bay = w.Date.now(), thatNow = w.Date.now
+      w.Date.now = () => bay
+      let hienTrang = 'visible'
+      Object.defineProperty(d, 'visibilityState', { configurable: true, get: () => hienTrang })
+      const roi = phut => { hienTrang = 'hidden'; d.dispatchEvent(new w.Event('visibilitychange')); bay += phut * 60000; hienTrang = 'visible'; d.dispatchEvent(new w.Event('visibilitychange')) }
+      if (d.activeElement && d.activeElement.blur) d.activeElement.blur()
+      w.laApp = () => true
+      roi(31)
+      test('App (màn hình chính): quay lại sau 31 phút, không mở hộp nào → tự tải lại (đơn mới + admin mới)', () => bang(soLanTai, 1))
+      roi(10)
+      test('…quay lại sau 10 phút → không tải lại', () => bang(soLanTai, 1))
+      const hop = d.querySelector('.modal-overlay')
+      hop.style.display = 'flex'
+      roi(45)
+      hop.style.display = 'none'
+      test('…đang mở hộp (vd form đơn) → KHÔNG tải lại (không mất chữ đang gõ)', () => bang(soLanTai, 1))
+      const o = d.getElementById('emailInput')
+      o.focus(); roi(45); o.blur()
+      test('…đang gõ trong 1 ô → KHÔNG tải lại', () => bang(soLanTai, 1))
+      w.laApp = () => false
+      roi(120)
+      test('Mở trong trình duyệt thường (không phải app) → KHÔNG tự tải lại', () => bang(soLanTai, 1))
+      w.Date.now = thatNow
+      delete d.visibilityState
+      const ds = await w.navigator.serviceWorker.getRegistrations()
+      test('Máy chạy thử (localhost): admin + web KHÔNG đăng ký người giữ nhà nào vào trình duyệt', () => bang(ds.length, 0))
+      test('Không có lỗi JavaScript nào trong trang quản lý', () => bang(loiTrang, []))
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+    nhom('9. Thử THẬT trên trình duyệt này (đăng ký thật, xong gỡ sạch)')
+    // "Trình duyệt giả" ở trên không bắt được lỗi riêng của Chrome (23/12/2026: người giữ nhà treo ở bước cài vì chờ đủ
+    // câu trả lời rồi mới đọc — chỉ lộ trên Chrome thật). Phần này đăng ký /sw.js THẬT, xem nó cài xong + mở trang qua nó,
+    // rồi GỠ SẠCH (chạy cuối cùng trong bộ test, để không trang test nào khác bị người giữ nhà nhận việc).
+    try {
+      sessionStorage.setItem('lt_sw', '1')     // trang web trong khung kiểm: main.js giữ người giữ nhà, không tự gỡ
+      const tt = await Promise.race([
+        navigator.serviceWorker.register('/sw.js').then(dk => new Promise(ok => {
+          const w = dk.installing || dk.waiting || dk.active
+          if (!w) return ok('không có')
+          if (w.state === 'activated') return ok('activated')
+          w.addEventListener('statechange', () => { if (w.state === 'activated' || w.state === 'redundant') ok(w.state) })
+        }), e => 'đăng ký lỗi: ' + e.message),
+        cho(15000).then(() => 'quá 15 giây vẫn chưa cài xong (treo ở bước cài?)')])
+      test('Đăng ký /sw.js THẬT → cài xong, chạy được trong 15 giây', () => bang(tt, 'activated'))
+      const ngan = await caches.keys(), kh = ngan.filter(k => k.startsWith('lt-khung-'))
+      const muc = kh.length ? (await (await caches.open(kh[0])).keys()).map(r => new URL(r.url).pathname) : []
+      const font = ngan.includes('lt-font-1') ? (await (await caches.open('lt-font-1')).keys()).length : 0
+      test('Bộ khung thật: đúng 1 ngăn, đủ ' + KHUNG.length + ' file + dấu đã đủ; 4 font chính', () => {
+        bang(kh.length, 1); bang(KHUNG.filter(d => !muc.includes(d)), [], 'thiếu trong ngăn'); bang(font, FONT_CHINH.length)
+      })
+      const mo = await Promise.all(['/', '/chi-tiet', '/css/style.css'].map(async d => {
+        const [a, b] = await Promise.all([caches.match(d, { cacheName: kh[0] }).then(r => r && r.text()), fetch('..' + d, { cache: 'no-store' }).then(r => r.text())])
+        return [d, a === b, (a || '').length]
+      }))
+      test('Nội dung cất trong máy GIỐNG HỆT file trên máy chủ', () => bang(mo.filter(([, giong]) => !giong), []))
+      const kt = await caches.match('/css/style.css', { cacheName: kh[0] })
+      test('…loại file giữ đúng (CSS là text/css) — sai loại là trình duyệt không dùng', () => co(kt && /text\/css/.test(kt.headers.get('Content-Type')), kt && kt.headers.get('Content-Type')))
+      const f2 = document.createElement('iframe')
+      f2.style.cssText = 'position:absolute;left:-9999px;top:0;width:390px;height:700px;border:0'
+      f2.src = '/san-pham'
+      document.body.appendChild(f2)
+      await Promise.race([new Promise(ok => f2.addEventListener('load', ok, { once: true })), cho(15000)])
+      const w2 = f2.contentWindow, dh = w2.navigator.serviceWorker.controller
+      const nav = w2.performance.getEntriesByType('navigation')[0]
+      test('Trang Sản phẩm mở QUA người giữ nhà (khung kiểm đang được nó điều khiển)', () =>
+        co(dh && nav && nav.workerStart > 0, 'controller: ' + !!dh + ', workerStart: ' + (nav && nav.workerStart)))
+      test('…trang hiện bình thường (đủ khung, có lưới mẫu hoa)', () => co(f2.contentDocument.getElementById('productsGrid') && /Sản phẩm/.test(f2.contentDocument.title), f2.contentDocument.title))
+      f2.remove()
+    } finally {
+      try { sessionStorage.removeItem('lt_sw') } catch {}
+      for (const dk of await navigator.serviceWorker.getRegistrations()) await dk.unregister()
+      for (const k of await caches.keys()) if (k.startsWith('lt-')) await caches.delete(k)
+    }
+    const conLai = [(await navigator.serviceWorker.getRegistrations()).length, (await caches.keys()).filter(k => k.startsWith('lt-'))]
+    test('Dọn sạch: không còn người giữ nhà / bộ lưu nào (trang test khác, web đang sửa ở máy không bị bản cũ)', () => bang(conLai, [0, []]))
+  } catch (e) {
+    test('Chạy hết bài kiểm', () => { throw e })
+  }
+  tongKet()
+})()
+</script>
+</body>
+</html>

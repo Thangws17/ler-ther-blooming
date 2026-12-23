@@ -51,6 +51,28 @@
       ket.push('LOI   ' + f + '  → ' + e.name + ': ' + e.message)
     }
   }
+  // Font đặt ngay trên web (23/12/2026): khối @font-face ở admin phải GIỐNG HỆT đầu css/style.css (sửa 1 nơi quên nơi kia →
+  // 2 bên khác chữ), mọi file font được nhắc tới (2 nơi đó + 404 + thẻ tải trước của các trang) phải có thật trong fonts/
+  try {
+    const lay = async f => (await fetch(f + '?t=' + Date.now(), { cache: 'no-store' })).text()
+    const TRANG = ['index', 'san-pham', 'chi-tiet', 'khoanh-khac', 'cau-chuyen', 'lien-he', 'chinh-sach', '404']
+    const [css, adm, ...trang] = await Promise.all(['../css/style.css', '../admin/index.html', ...TRANG.map(t => '../' + t + '.html')].map(lay))
+    const khoi = t => (t.match(/@font-face\s*\{[^}]*\}/g) || []).map(x => x.replace(/\s+/g, ' ').trim())
+    const kc = khoi(css), ka = khoi(adm)
+    if (!kc.length) ket.push('LOI   font: css/style.css không còn khai @font-face nào')
+    else if (JSON.stringify(kc) !== JSON.stringify(ka)) ket.push('LOI   font: khối @font-face của admin KHÁC đầu css/style.css (' + ka.length + ' / ' + kc.length + ' khai)')
+    else ket.push('OK    font: admin + web khai giống hệt nhau (' + kc.length + ' @font-face)')
+    const nhac = new Set()
+    for (const t of [css, adm, ...trang]) for (const m of t.matchAll(/fonts\/([\w.-]+\.woff2)/g)) nhac.add(m[1])
+    const co = await Promise.all([...nhac].map(async n => [n, (await fetch('../fonts/' + n, { method: 'HEAD', cache: 'no-store' })).ok]))
+    const thieu = co.filter(([, ok]) => !ok).map(([n]) => n)
+    if (thieu.length) ket.push('LOI   font: thiếu file trong fonts/ → ' + thieu.join(', '))
+    else ket.push('OK    font: ' + nhac.size + ' file font được nhắc tới đều có trong fonts/')
+    const conGoogle = TRANG.filter((t, i) => /fonts\.(googleapis|gstatic)\.com/.test(trang[i])).concat(/fonts\.(googleapis|gstatic)\.com/.test(adm) ? ['admin'] : [])
+    if (conGoogle.length) ket.push('LOI   font: còn trang lấy font từ Google → ' + conGoogle.join(', '))
+  } catch (e) {
+    ket.push('LOI   font → ' + e.name + ': ' + e.message)
+  }
   o.textContent = ket.join('\n') + '\n' + (ket.some(x => x.startsWith('LOI')) ? 'KET_QUA=FAIL' : 'KET_QUA=PASS')
 })()
 </script>

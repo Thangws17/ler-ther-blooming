@@ -1,0 +1,15 @@
+# GitHub Pages dựng web từ thư mục này. Danh sách dưới đây KHÔNG đưa lên lertherblooming.vn (23/12/2026):
+# tài liệu nội bộ, file SQL, trang thử nghiệm, công cụ chạy trên máy. Chúng vẫn nằm nguyên trên GitHub
+# để shop và Claude dùng — chỉ là người lạ không mở được chúng qua tên miền của shop, Google cũng không đưa
+# lên kết quả tìm kiếm.
+# Thêm thư mục / file nội bộ mới ở gốc → thêm 1 dòng vào đây. Sai cú pháp file này = GitHub Pages ngừng cập nhật web
+# (bản cũ vẫn chạy): mỗi dòng đúng dạng "  - tên", thụt 2 dấu cách.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - huong-dan
+  - supabase
+  - test
+  - demo
+  - serve.py
+  - serve.ps1
