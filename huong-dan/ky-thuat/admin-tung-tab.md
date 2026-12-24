@@ -198,9 +198,20 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   - `mo2Lop`: dọn mã bật dở (unverified) trước khi xin mới, tên nhà phát hành `Ler & Ther Blooming`. **Ảnh QR thư viện trả về
     là `data:image/svg+xml;utf-8,<svg…>` CHƯA mã hoá** (có `#`) → phải `encodeURIComponent` lại, không thì ảnh vỡ. Đóng hộp
     giữa chừng (`dong2Lop`, cả `closeAllModals`) → gỡ mã đang bật dở.
-  - **`handleLogout` = `signOut({ scope: 'local' })`**: mặc định của thư viện là thoát MỌI máy (lỗi thật trước 23/12: bấm
-    Đăng xuất trên laptop là điện thoại người kia văng ra). Thoát mọi máy chỉ ở nút riêng.
+  - **`handleLogout` = `signOut({ scope: 'local' })`**: mặc định của thư viện là thoát MỌI máy (lỗi thật trước 23/12, lúc 2
+    người dùng chung 1 tài khoản: bấm Đăng xuất trên laptop là điện thoại người kia văng ra). Thoát mọi máy chỉ ở nút riêng.
   - **Nhập lại mật khẩu (`hoiMatKhau` → `dungMatKhau`) dùng client PHỤ** (`persistSession: false`, `storageKey 'lt-kiem-mat-khau'`,
     không tự làm mới vé): đăng nhập bằng client chính sẽ thay phiên `aal2` đang có bằng phiên `aal1` mới → bị hỏi mã lại.
+    `kiemMatKhau` (24/12/2026) trả `true | false | 'mang' | 'nhieu'` — `'mang'` là chuỗi (truthy), chỗ chỉ cần đúng/sai
+    phải qua `dungMatKhau` (`=== true`), đừng `if (await kiemMatKhau(…))`.
+  - **Mỗi người 1 tài khoản (24/12/2026, SQL 41)**: thẻ Bảo mật ghi "Đang đăng nhập: <email>" (`emailDangDung()` đọc vé trong
+    máy, `esc()`); hộp bật 2 lớp ghi mã của tài khoản nào (`#bmEmail`); khung đỏ `#canhBaoQuyen` ghi đúng email chưa có trong
+    `quan_tri` (`#canhBaoEmail`) + chỉ file 41. Ô email đăng nhập `autocomplete="username"` → trình duyệt nhớ được 2 tài khoản.
+    Trên điện thoại 3 nút Bảo mật xếp lưới: nút 2 lớp cả hàng, 2 nút còn lại chung 1 hàng (dưới 360px: mỗi nút 1 hàng).
+  - **Đổi mật khẩu** (`moDoiMk` → `luuDoiMk`, hộp `#doiMkDialog`): kiểm mật khẩu đang dùng bằng `kiemMatKhau` (client phụ)
+    → `sb.auth.updateUser({ password, current_password })` trên phiên đang dùng. Supabase: đã bật 2 lớp thì phiên phải `aal2`
+    (`insufficient_aal`); bật "Secure password change" thì phiên quá 24 giờ bị `reauthentication_needed` (bảo đăng nhập lại);
+    đổi xong Supabase tự thu hồi MỌI phiên khác của tài khoản, giữ phiên đang dùng. Lỗi máy chủ → `chuLoiDoiMk` → báo tại ô.
+    Đóng hộp (`dongDoiMk`, cả `closeAllModals`) xoá trắng 3 ô — mật khẩu không nằm lại trong trang.
   - Database cũng đòi mã khi tài khoản đã bật: SQL 40 (xem database-va-sql.md). Admin dò file 40 bằng `rpc:phien_2_lop` trong
     `SQL_DAU_HIEU` (`kiemSqlDaChay` hiểu tiền tố `rpc:`; thiếu hàm = lỗi `PGRST202` / `42883`).

@@ -31,6 +31,7 @@
 <div class="wrap">
   <h1>🔐 Test xác thực 2 lớp + bảo mật tài khoản</h1>
   <p class="sub">Đăng nhập hỏi mã 6 số, bật / tắt 2 lớp, đăng xuất mọi máy, nhập lại mật khẩu không làm rớt phiên, file SQL 40.
+     Mỗi người 1 tài khoản (24/12/2026): ghi rõ tài khoản đang dùng, đổi mật khẩu, file SQL 41.
      Tài khoản + database đều <b>giả</b> (thay <code>sb.auth</code>, <code>sb.from</code>, <code>sb.rpc</code>) — không đụng Supabase thật.</p>
   <div id="tongket">Đang chạy…</div>
   <div id="kq"></div>
@@ -357,6 +358,180 @@ function tongKet() {
     T.thieuHam = false
     const du = await w.kiemSqlDaChay()
     test('Đã chạy SQL 40 → không nhắc', () => bang(du, []))
+
+    // ════════ 10. Mỗi người 1 tài khoản (24/12/2026) ════════
+    nhom('10. Mỗi người 1 tài khoản — biết đang ở tài khoản nào')
+    T.emailPhien = 'ler.<b>hoa</b>@vi-du.com'      // có thẻ HTML: phải hiện thành CHỮ, không thành chữ đậm
+    auth.getSession = async () => ({ data: { session: T.session ? { user: { email: T.emailPhien || 'shop@vi-du.com' }, access_token: 'gia' } : null }, error: null })
+    T.session = true; T.aal = 'aal2'; T.factors = []; T.quanTri = true
+    await moLai(); w.applyTab('Tools'); await w.veBaoMat(); await cho(20)
+    test('Thẻ Bảo mật ghi "Đang đăng nhập: <email>" — email lạ có thẻ HTML vẫn hiện thành chữ (esc)', () => {
+      bang(id('bmTaiKhoan').textContent, 'Đang đăng nhập: ler.<b>hoa</b>@vi-du.com')
+      bang(id('bmTaiKhoan').querySelectorAll('b').length, 1, 'chỉ 1 thẻ <b> bao email')
+      co(hien('bmTaiKhoan'), 'dòng tài khoản đang ẩn')
+    })
+    T.emailPhien = 'shop@vi-du.com'
+    test('Ô email đăng nhập autocomplete="username" (trình duyệt nhớ + gợi ý được CẢ 2 tài khoản)', () =>
+      bang([id('emailInput').autocomplete, id('passInput').autocomplete], ['username', 'current-password']))
+    T.goi.length = 0
+    await w.mo2Lop(); await cho(40)
+    test('Hộp bật 2 lớp ghi rõ mã của TÀI KHOẢN NÀO, không còn khuyên quét chung trên "điện thoại của cả 2 người"', () => {
+      bang(id('bmEmail').textContent, 'shop@vi-du.com')
+      co(!/cả 2 người/.test(d.querySelector('.bm-du-phong').textContent), d.querySelector('.bm-du-phong').textContent)
+    })
+    w.dong2Lop(); await cho(20)
+    T.quanTri = false; T.factors = []
+    T.emailPhien = 'ler.moi@vi-du.com'
+    await w.kiemQuyenQuanTri(); await cho(20)
+    test('Tài khoản mới chưa chạy SQL 41 → khung đỏ ghi ĐÚNG email cần thêm + chỉ file 41', () => {
+      bang(id('canhBaoQuyen').style.display, '')
+      bang(id('canhBaoEmail').textContent, 'ler.moi@vi-du.com')
+      co(/41_nguoi_quan_tri\.sql/.test(id('canhBaoQuyen').textContent), id('canhBaoQuyen').textContent)
+    })
+    T.quanTri = true; T.emailPhien = 'shop@vi-du.com'; await w.kiemQuyenQuanTri()
+
+    // ════════ 11. Đổi mật khẩu ════════
+    nhom('11. Đổi mật khẩu (Công cụ › Bảo mật tài khoản)')
+    T.matKhau = 'mk-cu-123'; T.doiMk = []; T.loiDoiMk = null; T.mangPhu = false
+    auth.updateUser = async o => {
+      T.doiMk.push(o)
+      if (T.loiDoiMk) return { data: { user: null }, error: T.loiDoiMk }
+      T.matKhau = o.password; return { data: { user: {} }, error: null }
+    }
+    const taoGoc2 = w.supabase.createClient, phu2 = []
+    w.supabase.createClient = (u, k, o) => { phu2.push(o); return { auth: {
+      signInWithPassword: async ({ password }) => T.mangPhu ? { data: {}, error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' } }
+        : { data: {}, error: password === T.matKhau ? null : { status: 400, code: 'invalid_credentials', message: 'Invalid login credentials' } },
+      signOut: async () => ({ error: null }) } } }
+    w.eval('_sbKiemMk = null')
+    const loiCua = x => { const n = id(x).nextElementSibling; return n && n.classList.contains('loi-o') ? n.textContent : '' }
+    async function doiMk(cu, moi, lai = moi) {
+      id('dmkCu').value = cu; id('dmkMoi').value = moi; id('dmkLai').value = lai
+      await w.luuDoiMk(); await cho(30)
+    }
+    T.session = true; T.aal = 'aal2'; await moLai(); w.applyTab('Tools'); await w.veBaoMat()
+    test('Thẻ Bảo mật có nút "Đổi mật khẩu" giữa nút 2 lớp và "Đăng xuất mọi máy"', () =>
+      bang([...d.querySelectorAll('#baoMatBox .bm-nut button')].map(b => b.id), ['bm2LopBtn', 'bmDoiMkBtn', 'bmThoatHetBtn']))
+    await w.moDoiMk(); await cho(90)
+    test('Bấm → mở hộp: ghi tài khoản nào, 3 ô trống, con trỏ ở ô mật khẩu đang dùng', () => {
+      co(hien('doiMkDialog'), 'hộp chưa mở')
+      bang(id('dmkEmail').textContent, 'shop@vi-du.com')
+      bang([id('dmkCu').value, id('dmkMoi').value, id('dmkLai').value], ['', '', ''])
+      bang(d.activeElement && d.activeElement.id, 'dmkCu')
+    })
+    test('Ô tên ẩn mang email (autocomplete="username") + ô mới là "new-password" → trình duyệt lưu đúng mật khẩu mới cho đúng tài khoản', () => {
+      bang([id('dmkTen').value, id('dmkTen').autocomplete, id('dmkTen').hidden], ['shop@vi-du.com', 'username', true])
+      bang([id('dmkCu').autocomplete, id('dmkMoi').autocomplete, id('dmkLai').autocomplete], ['current-password', 'new-password', 'new-password'])
+      bang([id('dmkCu').type, id('dmkMoi').type, id('dmkLai').type], ['password', 'password', 'password'])
+    })
+    test('Chữ trong ô ≥ 16px (iPhone không phóng to khi gõ)', () =>
+      co(parseFloat(getComputedStyle(id('dmkMoi')).fontSize) >= 16, getComputedStyle(id('dmkMoi')).fontSize))
+    test('Hộp vừa màn 390px (không tràn ra ngoài)', () => {
+      const r = d.querySelector('#doiMkDialog .confirm-box').getBoundingClientRect()
+      co(r.top >= 0 && r.bottom <= w.innerHeight + 1 && r.left >= 0 && r.right <= w.innerWidth, JSON.stringify([r.top, r.bottom, r.left, r.right, w.innerHeight]))
+    })
+    await doiMk('', 'mk-moi-456')
+    test('Chưa gõ mật khẩu đang dùng → báo tại ô đó, KHÔNG hỏi máy chủ', () => {
+      co(/mật khẩu đang dùng/i.test(loiCua('dmkCu')), 'lời báo: ' + loiCua('dmkCu')); bang(T.doiMk.length, 0); bang(phu2.length, 0)
+    })
+    await doiMk('mk-cu-123', 'ngan')
+    test('Mật khẩu mới dưới 8 ký tự → báo tại ô mới, gỡ lời báo cũ ở ô trên', () => {
+      co(/ít nhất 8 ký tự/.test(loiCua('dmkMoi')), 'lời báo: ' + loiCua('dmkMoi')); bang(loiCua('dmkCu'), ''); bang(T.doiMk.length, 0)
+    })
+    await doiMk('mk-cu-123', 'mk-cu-123')
+    test('Mật khẩu mới trùng mật khẩu cũ → báo "phải khác"', () => co(/phải khác/.test(loiCua('dmkMoi')), 'lời báo: ' + loiCua('dmkMoi')))
+    await doiMk('mk-cu-123', 'mk-moi-456', 'mk-moi-45')
+    test('Gõ lại không khớp → báo tại ô gõ lại, chưa đổi', () => {
+      co(/chưa giống/.test(loiCua('dmkLai')), 'lời báo: ' + loiCua('dmkLai')); bang(T.doiMk.length, 0)
+    })
+    await doiMk('sai-roi-99', 'mk-moi-456')
+    test('Mật khẩu đang dùng SAI → báo tại ô đó, KHÔNG đổi (người lạ cầm máy đang mở không đổi được)', () => {
+      co(/chưa đúng/.test(loiCua('dmkCu')), 'lời báo: ' + loiCua('dmkCu')); bang(T.doiMk.length, 0); bang(T.matKhau, 'mk-cu-123')
+    })
+    T.mangPhu = true
+    await doiMk('mk-cu-123', 'mk-moi-456')
+    test('Mất mạng lúc kiểm mật khẩu cũ → báo "xem lại mạng", KHÔNG báo nhầm "chưa đúng", không đổi', () => {
+      co(/mạng/.test(loiCua('dmkCu')) && !/chưa đúng/.test(loiCua('dmkCu')), 'lời báo: ' + loiCua('dmkCu')); bang(T.doiMk.length, 0)
+    })
+    T.mangPhu = false
+    T.loiDoiMk = { name: 'AuthWeakPasswordError', status: 422, code: 'weak_password', reasons: ['pwned'], message: 'Password is known to be weak' }
+    await doiMk('mk-cu-123', 'password1')
+    test('Supabase chê mật khẩu từng bị lộ → báo tiếng Việt tại ô mới, hộp vẫn mở', () => {
+      co(/từng bị lộ/.test(loiCua('dmkMoi')), 'lời báo: ' + loiCua('dmkMoi')); co(hien('doiMkDialog'), 'hộp đã đóng')
+    })
+    T.loiDoiMk = { name: 'AuthApiError', status: 400, code: 'reauthentication_needed', message: 'Password update requires reauthentication' }
+    await doiMk('mk-cu-123', 'mk-moi-456')
+    test('Supabase đòi đăng nhập lại (bật "Secure password change") → bảo đăng xuất, đăng nhập lại', () =>
+      co(/đăng nhập lại/.test(loiCua('dmkMoi')), 'lời báo: ' + loiCua('dmkMoi')))
+    T.loiDoiMk = { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }
+    await doiMk('mk-cu-123', 'mk-moi-456')
+    test('Mất mạng lúc đổi → báo "xem lại mạng", nút trở lại bình thường', () => {
+      co(/mạng/.test(loiCua('dmkMoi')), 'lời báo: ' + loiCua('dmkMoi'))
+      bang([id('dmkOk').disabled, id('dmkOk').textContent], [false, 'Đổi mật khẩu'])
+    })
+    T.loiDoiMk = null; T.goi.length = 0; T.doiMk.length = 0
+    const thongBao = []; const toastGoc = w.showToast; w.showToast = (m, k) => { thongBao.push(m); return toastGoc(m, k) }
+    await doiMk('mk-cu-123', 'mk-moi-456')
+    test('Đúng hết → đổi trên phiên đang dùng với mật khẩu mới (kèm mật khẩu cũ cho dự án đòi), đóng hộp, báo đã đổi', () => {
+      bang(T.doiMk, [{ password: 'mk-moi-456', current_password: 'mk-cu-123' }])
+      co(!hien('doiMkDialog'), 'hộp chưa đóng')
+      co(thongBao.some(m => /Đã đổi mật khẩu/.test(m)), JSON.stringify(thongBao))
+    })
+    test('Đổi xong: 3 ô xoá trắng (mật khẩu không nằm lại trong trang), không đăng nhập lại trên phiên chính, vẫn aal2', () => {
+      bang([id('dmkCu').value, id('dmkMoi').value, id('dmkLai').value], ['', '', ''])
+      bang(T.goi.filter(x => x === 'dangNhapChinh').length, 0); bang(T.aal, 'aal2'); co(daVao(), 'bị văng khỏi trang quản lý')
+    })
+    test('Kiểm mật khẩu cũ bằng máy khách PHỤ không lưu phiên (dùng chung với hộp nhập lại mật khẩu)', () => {
+      const o = phu2.find(x => x && x.auth)
+      co(o && o.auth.persistSession === false && o.auth.storageKey === 'lt-kiem-mat-khau', JSON.stringify(o))
+    })
+    w.showToast = toastGoc
+    await w.moDoiMk(); id('dmkCu').value = 'dang-go-do'; w.applyTab('Orders'); await cho(30)
+    test('Chuyển tab lúc hộp đang mở → hộp đóng + xoá mật khẩu đang gõ dở', () => {
+      co(!hien('doiMkDialog'), 'hộp còn mở'); bang(id('dmkCu').value, '')
+    })
+    T.matKhau = 'mk-cu-123'
+    w.eval('_sbKiemMk = null')
+    T.mangPhu = true
+    const kqMang = await w.dungMatKhau('shop@vi-du.com', 'mk-cu-123')
+    T.mangPhu = false
+    const kqDung = await w.dungMatKhau('shop@vi-du.com', 'mk-cu-123'), kqSai = await w.dungMatKhau('shop@vi-du.com', 'sai')
+    test('dungMatKhau (hộp nhập lại mật khẩu) vẫn chỉ đúng / sai — mất mạng KHÔNG thành "đúng"', () =>
+      bang([kqMang, kqDung, kqSai], [false, true, false]))
+    w.supabase.createClient = taoGoc2
+
+    // ════════ 12. File SQL 41 ════════
+    nhom('12. Database: file SQL 41 (thêm người quản trị)')
+    const s41 = (await fetch('../supabase/41_nguoi_quan_tri.sql', { cache: 'no-store' }).then(r => r.text())).replace(/\r\n/g, '\n')
+    const chay41 = s41.split('\n').filter(l => !/^\s*--/.test(l)).join('\n')   // phần CHẠY (bỏ dòng chú thích)
+    test('Repo công khai: mọi email trong file đều là email mẫu @vi-du.com', () => {
+      const ds = s41.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []
+      co(ds.length > 0, 'không thấy email mẫu nào'); bang(ds.filter(e => !/@vi-du\.com$/.test(e)), [])
+    })
+    test('Chưa thay email mẫu → dừng với lời báo tiếng Việt (không lỡ thêm email mẫu)', () =>
+      co(/if v_email like '%@vi-du\.com' then\s+raise exception 'Chưa thay email/.test(chay41), 'thiếu chốt email mẫu'))
+    test('Gõ thứ không phải email (vd "email thay o day") → dừng, báo "chưa đúng dạng" (lỗi thật 24/12/2026)', () => {
+      const m = chay41.match(/if v_email !~ '([^']+)' then[^\n]*\n\s*raise exception 'Email chưa đúng dạng/)
+      co(m, 'thiếu chốt dạng email')
+      const re = new RegExp(m[1].replace(/\[:space:\]/g, '\\s'))   // lớp [:space:] của Postgres ≈ \s của JS
+      bang(['email thay o day', 'ler.hoa@vi-du', 'ler hoa@vi-du.vn', 'ler.hoa@vi-du.vn', 'chi.ler+shop@vi-du.com.vn'].map(e => re.test(e)),
+        [false, false, false, true, true])
+    })
+    test('Chưa tạo tài khoản ở Authentication → Users → dừng, chỉ đúng bước 1', () =>
+      co(/if v_id is null then\s+raise exception 'Chưa có tài khoản đăng nhập/.test(chay41), 'thiếu chốt tài khoản'))
+    test('Chạy lại nhiều lần không lỗi (on conflict) + xác nhận email nằm trong khối bắt lỗi quyền', () => {
+      co(/insert into quan_tri \(user_id, email\) values \(v_id, v_email\)\s+on conflict \(user_id\) do update/.test(chay41), 'thiếu on conflict')
+      co(/begin[^]*?update auth\.users set email_confirmed_at = now\(\) where id = v_id and email_confirmed_at is null;\s+exception when insufficient_privilege/.test(chay41), 'thiếu khối bắt lỗi')
+    })
+    test('Phần chạy chỉ đụng quan_tri + email_confirmed_at — không xoá, không đổi luật, không đổi mật khẩu', () => {
+      co(!/\b(delete|drop|alter|grant|revoke|truncate|create)\b/i.test(chay41), 'có lệnh lạ trong phần chạy')
+      co(!/encrypted_password/.test(chay41), 'đặt lại mật khẩu phải nằm trong chú thích')
+      bang((chay41.match(/\bupdate\s+auth\./gi) || []).length, 1, 'chỉ sửa bảng đăng nhập 1 lần (email_confirmed_at)')
+    })
+    test('Có câu gỡ người + đặt lại mật khẩu khi quên (trong chú thích, chạy riêng khi cần)', () => {
+      co(/--\s+delete from quan_tri where lower\(email\) = lower\('[^']+@vi-du\.com'\);/.test(s41), 'thiếu câu gỡ')
+      co(/--\s+update auth\.users set encrypted_password = extensions\.crypt\('[^']+', extensions\.gen_salt\('bf', 10\)\)/.test(s41), 'thiếu câu đặt lại mật khẩu')
+    })
 
     test('Không có lỗi JavaScript nào trong trang quản lý suốt các bước trên', () => bang(loiTrang, []))
   } catch (e) {

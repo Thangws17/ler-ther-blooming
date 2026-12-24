@@ -12,7 +12,7 @@ Tài liệu (11/10/2026 sắp xếp lại):
   shop đã chốt ở `06-quyet-dinh-da-chot.md` (đọc trước khi đề xuất đổi hướng).
 - [huong-dan/ky-thuat/](huong-dan/ky-thuat/) — chi tiết kỹ thuật + **mọi bẫy đã gặp** (tách từ file này). Danh sách
   tiêu đề ở mục "Bẫy đã biết" bên dưới: sửa phần nào thì ĐỌC file chủ đề đó trước.
-- [supabase/README.md](supabase/README.md) — 40 file SQL: làm gì, loại nào, đã chạy chưa.
+- [supabase/README.md](supabase/README.md) — 41 file SQL: làm gì, loại nào, đã chạy chưa.
 
 ## Lệnh thường dùng
 

@@ -61,7 +61,7 @@ Clarity** (đếm lượt xem web), **VietQR** (tạo mã QR chuyển khoản).
 | [04-du-lieu.md](04-du-lieu.md) | Kho dữ liệu có những "bảng" nào, mỗi bảng hiện ở đâu trên web/admin |
 | [05-tu-dien.md](05-tu-dien.md) | Giải nghĩa các từ kỹ thuật hay gặp (database, SQL, push, cache…) |
 | [06-quyet-dinh-da-chot.md](06-quyet-dinh-da-chot.md) | Những điều shop **đã quyết** và lý do, đọc trước khi định đổi hướng |
-| [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) | Bật **xác thực 2 lớp** cho admin + các tài khoản "chìa khoá" (email, GitHub, Supabase…) |
+| [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) | Bật **xác thực 2 lớp** cho admin + các tài khoản "chìa khoá" (email, GitHub, Supabase…); mỗi người 1 tài khoản admin, quên mật khẩu |
 
 Phần dành cho **người sửa code** (hoặc Claude): [ky-thuat/](ky-thuat/), ghi lại mọi lỗi đã từng gặp và cách tránh.
 File [CLAUDE.md](../CLAUDE.md) ở thư mục gốc là "sổ tay" mà Claude Code tự đọc mỗi lần làm việc với dự án.

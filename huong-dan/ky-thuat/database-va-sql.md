@@ -27,7 +27,15 @@ Bảng, hàm SQL, luật bảo mật, cách viết/chạy file SQL, sao lưu. Đ
   dù bảng đã khoá (kiểm 01/10/2026). `supabase/27_khoa_liet_ke_anh.sql` thêm luật RESTRICTIVE `chi quan tri select` trên
   `storage.objects`. Link ảnh công khai vẫn xem được bình thường (kho public không qua luật SELECT).
 - **Admin kiểm quyền sau đăng nhập** (`kiemQuyenQuanTri()` → rpc `la_quan_tri`): tài khoản không có trong `quan_tri` thấy
-  cảnh báo đỏ `#canhBaoQuyen` thay vì danh sách trống không lời giải thích.
+  cảnh báo đỏ `#canhBaoQuyen` (ghi đúng email đó + chỉ file 41) thay vì danh sách trống không lời giải thích.
+- **Thêm người quản trị = `supabase/41_nguoi_quan_tri.sql` (24/12/2026, mỗi người 1 tài khoản)**. Đăng ký đã TẮT nên tài
+  khoản phải tạo ở Dashboard (Authentication → Users → Add user), rồi file 41 thêm vào `quan_tri`. **Đừng** tạo tài khoản bằng
+  `insert into auth.users` (thiếu `auth.identities` / cột token NULL là hỏng đăng nhập); **đừng** tự thêm người vào
+  `quan_tri` bằng trigger hay RPC gọi từ admin (lọt phiên admin là kẻ gian tự cấp quyền cho tài khoản khác). File 41 chỉ
+  SỬA `auth.users.email_confirmed_at` (lỡ bỏ tick Auto Confirm) trong khối bắt lỗi quyền, và có câu đặt lại mật khẩu khi
+  quên (`extensions.crypt(…, extensions.gen_salt('bf', 10))` — admin không có luồng "Quên mật khẩu": link khôi phục
+  Supabase mở về địa chỉ "Site URL", admin chưa có màn đặt mật khẩu mới để nhận link đó). Repo công khai → file chỉ mang email mẫu `@vi-du.com`
+  (test-xac-thuc kiểm).
 - **File SQL đánh số theo thứ tự chạy** (`01_` → `36_`; mục lục + "đã chạy chưa" ở `supabase/README.md`); `17_rls_lockdown.sql` luôn chạy cuối cùng khi dựng lại DB. Đổi tên file SQL thì phải sửa cả 2 thông báo trong `admin/index.html` đang nhắc tên file (`14_changelog_setup`, `03_order_phone_snapshot`) **và** bảng `SQL_DAU_HIEU`.
   **File SQL mới có thêm bảng/cột → thêm 1 dòng vào `SQL_DAU_HIEU` (admin, mục "Kiểm file SQL đã chạy chưa")**:
   Admin (lúc mở, khung ở đầu Đơn hàng) tự đọc thử đúng cột đó, database báo "không có cột" là hiện khung vàng nhắc chạy file (11/10/2026).

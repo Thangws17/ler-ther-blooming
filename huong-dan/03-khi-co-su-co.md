@@ -18,7 +18,8 @@ Claude sẽ mở sẵn đúng màn hình đó trên máy để xem cùng.
 
 | Triệu chứng | Nguyên nhân hay gặp | Làm gì |
 |---|---|---|
-| Khung **đỏ** "Tài khoản này chưa có trong danh sách quản trị" | Đăng nhập bằng email chưa được cấp quyền | Thêm email đó vào bảng `quan_tri` (hướng dẫn ở đầu file `supabase/24_chi_quan_tri.sql`) |
+| Khung **đỏ** "Tài khoản … chưa có trong danh sách quản trị" | Đăng nhập bằng email chưa được cấp quyền (vd tài khoản mới tạo cho Ler mà chưa chạy file 41) | Chạy `supabase/41_nguoi_quan_tri.sql` với đúng email ghi trong khung đỏ (xem [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 6) |
+| Quên mật khẩu trang quản lý | Trang quản lý chưa có nút "Quên mật khẩu" | Người còn nhớ mật khẩu chạy câu **QUÊN MẬT KHẨU** ở cuối file `supabase/41_nguoi_quan_tri.sql` (đặt mật khẩu tạm) → người quên đăng nhập → Công cụ → **Đổi mật khẩu** |
 | Khung **vàng** "Database còn thiếu … file cài đặt" | Có file SQL chưa chạy (thường là file mới) | Chạy đúng các file được ghi trong khung (xem [02-viec-hay-lam.md](02-viec-hay-lam.md) mục 4) rồi F5 |
 | Lưu không được, báo hết phiên / không có quyền | Phiên đăng nhập hết hạn | Đăng xuất → đăng nhập lại |
 | Danh sách đơn trống trơn | Đang bật bộ lọc (ngày, trạng thái, ô tìm) | Bấm **Xóa lọc** |
@@ -26,7 +27,7 @@ Claude sẽ mở sẵn đúng màn hình đó trên máy để xem cùng.
 | Máy mới vào admin bị đếm vào lượt xem web | Máy đó chưa đăng nhập admin lần nào | Đăng nhập admin 1 lần trên máy đó (nhớ theo từng máy, từng trình duyệt) |
 | Đăng nhập xong bị hỏi **mã 6 số** | Tài khoản đã bật xác thực 2 lớp, đây là máy / trình duyệt / app mới | Mở app lấy mã trên điện thoại, gõ 6 số. **Mất điện thoại:** làm theo [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 1 |
 | Báo "Mã chưa đúng" dù gõ đúng | Giờ trên điện thoại lệch | Bật **giờ tự động** trong cài đặt điện thoại rồi thử mã mới |
-| Bị văng ra màn đăng nhập trên mọi máy | Ai đó bấm **Đăng xuất mọi máy** (mục Công cụ → Bảo mật tài khoản) | Đăng nhập lại. Không phải hai bạn bấm → đổi mật khẩu ngay |
+| Bị văng ra màn đăng nhập trên mọi máy | Ai đó bấm **Đăng xuất mọi máy** hoặc vừa **Đổi mật khẩu** tài khoản này (mục Công cụ → Bảo mật tài khoản) | Đăng nhập lại. Không phải hai bạn bấm → đổi mật khẩu ngay |
 
 ## Email tự động không tới
 

@@ -116,7 +116,8 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Mở / tắt / hẹn ngày cho bộ sưu tập | Tab **Bộ sưu tập** |
 | Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
 | Sửa số điện thoại, địa chỉ, chính sách, tài khoản nhận tiền, mã đo lường | Tab **Liên hệ** |
-| Sao lưu dữ liệu, bật / tắt xác thực 2 lớp, đăng xuất mọi máy, làm nhẹ ảnh cũ | Mục **Công cụ** (cuối menu) |
+| Sao lưu dữ liệu, bật / tắt xác thực 2 lớp, đổi mật khẩu, đăng xuất mọi máy, làm nhẹ ảnh cũ | Mục **Công cụ** (cuối menu) |
+| Thêm / gỡ người quản trị (vd tài khoản riêng cho Ler), quên mật khẩu | Supabase + file `supabase/41_nguoi_quan_tri.sql` — xem [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 6 |
 
 Email tự động (qua Brevo): **đơn mới từ web** → báo shop ngay; **8:30 sáng** → nhắc các đơn giao trong 2 ngày tới;
 **trước giờ giao 2 tiếng** → nhắc đơn có hẹn giờ.
