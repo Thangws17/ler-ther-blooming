@@ -9,7 +9,7 @@ Xếp theo chữ cái. Từ in nghiêng là tên riêng trong dự án này.
 | **Brevo** | Dịch vụ gửi email (miễn phí 300 mail/ngày): báo đơn mới, nhắc lịch giao, xác nhận đơn cho khách |
 | **Cache** | Bản lưu tạm trong trình duyệt để lần sau mở nhanh hơn. Vì vậy đôi khi phải bấm **Ctrl+F5** mới thấy bản mới |
 | **App trên màn hình chính** (PWA) | Trang quản lý "cài" lên điện thoại như một app: có biểu tượng, mở toàn màn hình. Cách cài: [02-viec-hay-lam.md](02-viec-hay-lam.md) mục 6 |
-| **Changelog** | Nhật ký cập nhật: mỗi lần đổi web ghi lại 1 dòng (admin → tab Cập nhật) |
+| **Changelog** | Nhật ký cập nhật: mỗi lần đổi web ghi lại 1 dòng (admin → Cài đặt web → Nhật ký) |
 | **Clarity** | Công cụ của Microsoft xem lại cách khách bấm, cuộn trên web (ẩn danh) |
 | **Claude Code** | Trợ lý AI sửa code ngay trong VS Code. Đọc `CLAUDE.md` để biết quy tắc của dự án |
 | **CLAUDE.md** | "Sổ tay" cho Claude: kiến trúc, quy ước, mục lục các lỗi đã gặp |

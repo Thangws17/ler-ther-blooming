@@ -133,6 +133,11 @@
   `applyTab(tab)` vẫn nạp ngay. ĐỪNG thêm lại `void panel.offsetWidth` (bắt tính lại bố cục cả trang lúc bấm, 0,1–0,4 giây trên
   điện thoại chậm). Web khách: viên chạy ngay trên trang cũ (`daTruot` trong `lt_tab_chuyen` → trang mới khỏi trượt lần 2) và
   tải sẵn 3 trang tab còn lại lúc rảnh.
+  **"Click ma" trên Android (24/12/2026)**: Chrome tìm phần tử dưới ngón tay cho cú click thật SAU khi nút đã chạy → nút mở một
+  lớp phủ ngay chỗ ngón (nút Menu admin mở `sidebarOverlay`) thì click thật rơi trúng lớp phủ = đóng luôn (menu mở rồi tắt
+  ngay). iPhone gửi click về nút cũ nên không bị. `bamNhanh` giờ nuốt click thật đó ở `window` (pha bắt, ≤ 800 ms, lệch ≤ 24px
+  so với chỗ nhấc ngón). Test bằng `dispatchEvent` KHÔNG tái hiện được (click giả không qua bước tìm phần tử) — phải chạm thật
+  qua CDP `Input.dispatchTouchEvent` (máy chạy ngầm, giả điện thoại).
 - **Không dùng ký tự làm biểu tượng (08/11/2026)** — ‹ › ← → ▲ ▼ ✓ ✕ trong nút / nhãn đã đổi hết sang `ic('left'|'right'|'up'|
   'down'|'check'|'x')`; tam giác mặc định của `<details>` và mũi tên mặc định của `<select>` (admin) cũng thay bằng mũi tên nét
   mảnh. Thêm nút mới thì dùng `ic()`, nhớ đặt cỡ `.ten-nut .ic { width; height }` (admin `.ic` mặc định 18px, web 1.1em).

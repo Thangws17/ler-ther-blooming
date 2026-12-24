@@ -137,8 +137,10 @@ const dt = document.getElementById('dt')
     bang(css(content).minHeight, '0px',
       'Thiếu min-height:0 thì nội dung dài tràn khỏi khung thay vì cuộn bên trong'))
   const tabs = d.querySelector('.bottom-tabs')
-  test('Thanh trên + khung cuộn + thanh tab dưới vừa đúng chiều cao khung app', () =>
-    gan(topbar.offsetHeight + content.offsetHeight + (tabs ? tabs.offsetHeight : 0), appWrap.offsetHeight, 1))
+  // 24/12/2026: thanh tab NỔI đè lên đáy khung cuộn (lề âm đúng bằng chiều cao của nó, như app iOS 26) → thanh trên + khung cuộn
+  // là trọn khung app; danh sách cuộn xuống dưới viên tab thay vì bị cắt ngang bằng một đường thẳng
+  test('Thanh trên + khung cuộn vừa đúng chiều cao khung app (thanh tab nổi đè lên đáy khung cuộn)', () =>
+    gan(topbar.offsetHeight + content.offsetHeight, appWrap.offsetHeight, 1))
 
   // ── 2b. Thanh tab dưới đáy (23/09/2026) — cùng luật với thanh trên ──
   nhom('2b. Thanh tab dưới đáy nằm ngoài khung cuộn')
@@ -158,6 +160,14 @@ const dt = document.getElementById('dt')
     })
     test('Đáy thanh tab chạm đúng đáy khung app (không hở, không tràn)', () =>
       gan(tabs.getBoundingClientRect().bottom, appWrap.getBoundingClientRect().bottom, 1))
+    test('Thanh tab đè lên đáy khung cuộn: đáy trùng đáy .content (24/12/2026)', () =>
+      gan(tabs.getBoundingClientRect().bottom, content.getBoundingClientRect().bottom, 1))
+    test('Dải mờ dưới đáy cho chạm xuyên xuống nội dung, chỉ viên tab nhận chạm', () =>
+      bang([css(tabs).pointerEvents, css(tabs.querySelector('.bt-vien')).pointerEvents], ['none', 'auto']))
+    test('Đệm cuối trang đủ để thẻ cuối cuộn lên khỏi viên tab + nút ＋ (≥ 150px)', () => {
+      const p = parseFloat(css(d.querySelector('.content > .panel')).paddingBottom)
+      if (p < 150) throw new Error('đệm cuối trang chỉ ' + p + 'px — thẻ cuối bị viên tab / nút ＋ che')
+    })
     test('Có đủ 5 nút: Đơn hàng, Lịch giao, Sản phẩm, Chi phí, Menu (07/11/2026 thêm Sản phẩm; Tổng quan đã bỏ 06/11)', () =>
       bang([...tabs.querySelectorAll('.bt-item span')].map(s => s.textContent),
         ['Đơn hàng', 'Lịch giao', 'Sản phẩm', 'Chi phí', 'Menu']))
@@ -319,6 +329,70 @@ const dt = document.getElementById('dt')
     await doiMs(750)
     test('Mở bàn phím ở ô ngoài modal → --vvh cũng được đo lại', () =>
       bang(root.style.getPropertyValue('--vvh'), dung))
+  }
+
+  // ── 8. iPhone (ảnh iPhone 11 / iOS 26 của shop, 24/12/2026) ──────────────
+  nhom('8. iPhone: dải tai thỏ, vạch Home, bàn phím che ô đăng nhập / mã 6 số / hộp Đổi mật khẩu / ô trong tab (24/12/2026)')
+  test('Thẻ viewport có viewport-fit=cover (thiếu thì mọi khoảng chừa vạch Home = 0 → vạch Home đè lên thanh tab)', () =>
+    bang(/viewport-fit=cover/.test(d.querySelector('meta[name="viewport"]').content), true))
+  test('Điện thoại: nền body CÙNG màu thanh trên (iOS 26 tô dải tai thỏ bằng màu nền body → trước đây lệch màu)', () =>
+    bang(css(d.body).backgroundColor, css(topbar).backgroundColor))
+  {
+    const lw = d.getElementById('loginWrap'), the = d.querySelector('.login-card')
+    const lwDp = lw.style.display, lwCls = lw.className, appDp = appWrap.style.display
+    const meta = d.querySelector('meta[name="theme-color"]'), metaCu = meta.content
+    const vvGoc = Object.getOwnPropertyDescriptor(w, 'visualViewport')
+    const giaVv = h => Object.defineProperty(w, 'visualViewport', { configurable: true,
+      value: { height: h, width: w.innerWidth, offsetTop: 0, scale: 1, addEventListener() {}, removeEventListener() {} } })
+    const caoCs = w.innerHeight, PHIM = 300, thay = caoCs - PHIM
+    const trongVung = (el, ten) => {
+      const r = el.getBoundingClientRect()
+      if (r.top < -1 || r.bottom > thay + 1) throw new Error(`${ten} nằm ${Math.round(r.top)}→${Math.round(r.bottom)}px, phần còn thấy trên bàn phím 0→${thay}px`)
+    }
+    try {
+      w.showLogin(); await doiMs(50)
+      test('Màn đăng nhập: fixed, chạm mép trên, rộng trọn màn, có MÀU NỀN đặc (iOS 26 lấy màu này cho dải tai thỏ — trước đây dải kem trên màn xanh)', () => {
+        const r = lw.getBoundingClientRect(), c = css(lw).backgroundColor
+        bang([css(lw).position, Math.round(r.top), r.width >= w.innerWidth * 0.9, c !== 'rgba(0, 0, 0, 0)'], ['fixed', 0, true, true])
+      })
+      test('Màn đăng nhập đổi màu thanh trạng thái (Android) sang xanh', () => bang(meta.content, '#1B5E20'))
+      giaVv(thay); w.measureViewport(); await doiMs(420)   // đệm né bàn phím trượt .3s
+      test('Bàn phím mở → đo đúng phần bị che (--phim)', () => bang(root.style.getPropertyValue('--phim'), PHIM + 'px'))
+      test('Bàn phím mở → thẻ đăng nhập dời lên, nằm trọn phía trên bàn phím (lỗi thật: che ô mật khẩu + nút Đăng nhập)', () =>
+        trongVung(the, 'Thẻ đăng nhập'))
+      w.hienBuocMa(); await doiMs(420)
+      test('Bước mã 6 số: ô mã + nút Xác nhận nằm trên bàn phím (lỗi thật trong ảnh của shop)', () => {
+        trongVung(d.getElementById('maInput'), 'Ô mã 6 số'); trongVung(d.getElementById('maBtn'), 'Nút Xác nhận')
+      })
+      w.moDoiMk(); await doiMs(420)
+      test('Hộp Đổi mật khẩu (bàn phím mở): hộp nằm trọn phía trên bàn phím, cuộn được bên trong', () => {
+        const hop = d.querySelector('#doiMkDialog .confirm-box'); trongVung(hop, 'Hộp Đổi mật khẩu')
+        if (hop.scrollHeight > hop.clientHeight + 1 && css(hop).overflowY !== 'auto') throw new Error('hộp cao hơn chỗ trống mà không cuộn được')
+      })
+      w.dongDoiMk()
+      // Ô nằm thẳng trong tab (không trong form nổi) — Liên hệ: trước đây bấm ô cuối (Threads) thì bàn phím che mất ô
+      {
+        lw.style.display = 'none'; appWrap.style.display = 'flex'
+        const pn = [...d.querySelectorAll('.panel')], dpCu = pn.map(p => p.style.display), lh = d.getElementById('panelContact')
+        pn.forEach(p => p.style.display = 'none'); lh.style.display = 'block'; content.scrollTop = 0
+        giaVv(thay); w.measureViewport(); await doiMs(100)
+        const o = [...lh.querySelectorAll('input:not([type=checkbox]), textarea')].filter(x => x.getBoundingClientRect().height > 0).pop()
+        o.focus(); o.dispatchEvent(new w.FocusEvent('focusin', { bubbles: true })); await doiMs(250)
+        test('Tab Liên hệ (bàn phím mở): cuối tab chừa thêm đúng phần bàn phím che → ô cuối cuộn lên được', () =>
+          bang(w.getComputedStyle(lh, '::after').height, PHIM + 'px'))
+        test('Tab Liên hệ: bấm ô cuối (Threads) → khung cuộn tự đưa ô lên trên bàn phím (lỗi thật: bàn phím che ô)', () =>
+          trongVung(o, 'Ô ' + o.id))
+        o.blur(); pn.forEach((p, i) => p.style.display = dpCu[i]); content.scrollTop = 0
+      }
+      giaVv(caoCs - 24); w.measureViewport(); await doiMs(420)   // iOS 26.0: đóng bàn phím xong vẫn hụt ~24px
+      test('Đóng bàn phím (kể cả iOS 26.0 còn báo hụt 24px) → hết đệm, thẻ về giữa màn', () =>
+        bang([root.style.getPropertyValue('--phim'), css(lw).paddingBottom], ['0px', '20px']))
+    } finally {
+      vvGoc ? Object.defineProperty(w, 'visualViewport', vvGoc) : delete w.visualViewport
+      w.measureViewport()
+      lw.style.display = lwDp; lw.className = lwCls; appWrap.style.display = appDp
+      w.datMauThanhTrangThai(metaCu)
+    }
   }
 
   tongKet()

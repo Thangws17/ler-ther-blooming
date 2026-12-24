@@ -9,8 +9,8 @@
        tq (Tổng quan đã bỏ 06/11/2026 → mở Đơn hàng) · ds Đơn hàng · don form Thêm đơn · sua form Sửa đơn · ct chi tiết đơn · qr bảng mã QR
        lg Lịch giao · kh / khm Khách hàng · ex / chi Sổ chi phí · nl / nls / nlt Nguyên liệu (nlt = ca trùng Thúy/Thuý châu) · bc / bcm Báo cáo · cc Công cụ
        sp / spm / spx Sản phẩm · ttc Thông tin chung · bst / bstm Bộ sưu tập · kk / kka / kkm Khoảnh khắc
-       lh Liên hệ (cuộn tới tài khoản nhận tiền) · lien Liên hệ (&phan=0…5 mở sẵn 1 phần) · menu menu bên (điện thoại) · dsn Đơn hàng nhiều trang (thanh phân trang). Danh sách đầy đủ: biến `tab` trong giaLap() bên dưới.
-     &tb=1 công tắc "Đặt hàng trên web" đang TẮT = chế độ trưng bày (VD: ?v=lien&phan=0&tb=1)
+       lh Cài đặt web (phần Đặt hàng & tiền) · lien Cài đặt web (&phan=0…5 mở sẵn 1 phần, 5 = Nhật ký) · menu menu bên (điện thoại) · dsn Đơn hàng nhiều trang (thanh phân trang). Danh sách đầy đủ: biến `tab` trong giaLap() bên dưới.
+     &tb=1 công tắc "Đặt hàng trên web" đang TẮT = chế độ trưng bày (VD: ?v=lien&phan=2&tb=1)
      &du=xau dữ liệu XẤU NHẤT (tên/địa chỉ/ghi chú dài, link dán vào, giá 9 chữ số, ô trống…) · &du=trong mọi danh sách rỗng
      (công tắc ở đáy màn hình; &an=1 ẩn công tắc khi chụp). VD: ?v=ds&du=xau
      ?dx=… chỉ dùng trên máy làm việc (nạp bản nháp đề xuất ở thư mục demo/, không có trong git). -->
@@ -222,7 +222,7 @@ function giaLap(V, Q) {
       d.getElementById('noTtThan').closest('.fx-grp').scrollIntoView({ block: 'start' }) }, 300) }
     if (V === 'suacoc') { w.cacheOrders(don); w.openOrderEditModal(152); setTimeout(() => d.getElementById('oeTtThan').closest('.fx-grp').scrollIntoView({ block: 'start' }), 300) }
     if (V === 'ct2') { w.cacheOrders(don); w.viewOrderDetail(151) }
-    if (V === 'lh') setTimeout(() => w.ctChonPhan(4), 400)   // mở sẵn phần Chuyển khoản
+    if (V === 'lh') setTimeout(() => w.ctChonPhan(2), 400)   // mở sẵn phần Đặt hàng & tiền (tài khoản nhận chuyển khoản)
     if (V === 'lien' && P.get('phan')) setTimeout(() => w.ctChonPhan(+P.get('phan')), 400)   // &phan=0…5: mở sẵn 1 phần
     if (V === 'qrchua') {}
     if (V === 'qrtt') { w.cacheOrders(don); w.viewOrderDetail(151); setTimeout(() => w.moQrCk(151), 200) }

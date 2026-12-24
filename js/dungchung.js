@@ -739,10 +739,13 @@ ganBaoLoiTuDong()
 // iPhone: đang vuốt danh sách (còn trôi theo đà) mà chạm thanh tab → cú chạm đầu chỉ để DỪNG trôi, không thành "bấm" → phải
 // bấm lần 2. Ở đây tự bắt lúc nhấc ngón tay: ngón không trượt (≤ 12px) và vẫn trên đúng nút đó → bấm luôn (gọi nút.click()),
 // rồi nuốt cú click trình duyệt có thể bắn theo sau (khỏi chạy 2 lần). Chuột / bàn phím vẫn đi đường click bình thường.
+// "Click ma" (24/12/2026, đo bằng chạm thật kiểu Android): Chrome tìm phần tử dưới ngón tay cho cú click đó SAU khi nút đã chạy
+// → nút vừa mở lớp phủ (Menu admin → nền mờ phủ cả màn) thì click rơi vào LỚP PHỦ và đóng luôn menu vừa mở (iPhone gửi click về
+// đúng nút cũ nên không bị). Vì vậy nuốt ở cả trang (bắt từ window), miễn đúng chỗ vừa chạm và trong 0,8 giây.
 function bamNhanh(khung, chon) {
   if (!khung || !window.PointerEvent || khung._bamNhanh) return
   khung._bamNhanh = true
-  let goc = null, nuotDen = 0
+  let goc = null, nuot = null
   khung.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' || !e.isPrimary) { goc = null; return }
     const nut = e.target.closest && e.target.closest(chon)
@@ -754,12 +757,15 @@ function bamNhanh(khung, chon) {
     if (!g || e.pointerId !== g.id || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 12) return
     const duoi = document.elementFromPoint(e.clientX, e.clientY)
     if (!duoi || duoi.closest(chon) !== g.nut) return
-    nuotDen = Date.now() + 800
+    nuot = { den: Date.now() + 800, x: e.clientX, y: e.clientY }
     g.nut.click()
   })
-  khung.addEventListener('click', e => {
-    if (!e.isTrusted || Date.now() > nuotDen) return   // click tự gọi ở trên (isTrusted = false) thì cho chạy
-    nuotDen = 0
+  window.addEventListener('click', e => {
+    const n = nuot
+    if (!n || !e.isTrusted) return   // click tự gọi ở trên (isTrusted = false) thì cho chạy
+    if (Date.now() > n.den) { nuot = null; return }
+    if (Math.hypot(e.clientX - n.x, e.clientY - n.y) > 24) return   // bấm chỗ khác (hay phím Enter) → không phải click ma
+    nuot = null
     e.preventDefault(); e.stopImmediatePropagation()
   }, true)
 }

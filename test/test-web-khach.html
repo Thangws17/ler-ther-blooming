@@ -112,6 +112,9 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         // 07/11/2026: viewport-fit=cover (khoảng chừa vạch home / tai thỏ env(safe-area-inset-*) mới có tác dụng) + logo chữ, bỏ bông hoa
         test(`[${ten}] thẻ viewport có viewport-fit=cover`, () =>
           bang(/viewport-fit=cover/.test(d.querySelector('meta[name="viewport"]').content), true))
+        // 24/12/2026: Android (Chrome) tô thanh địa chỉ theo theme-color → cùng màu kem với đầu trang (iOS 26 bỏ qua thẻ này, tự lấy màu nền)
+        test(`[${ten}] có theme-color màu kem như đầu trang`, () =>
+          bang((d.querySelector('meta[name="theme-color"]') || {}).content, '#F8F5EE'))
         test(`[${ten}] logo là chữ, không còn bông hoa 🌸`, () => bang(/🌸/.test(d.querySelector('.navbar .logo').textContent), false))
         // 07/11/2026: mọi trang hỏi contact SỚM trong <head> (dải thông báo kịp hiện trước khi vẽ → không xô trang 73px)
         test(`[${ten}] hỏi contact sớm: đoạn script đứng TRƯỚC file CSS, cùng khoá công khai với main.js`, () => {
@@ -203,25 +206,49 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         const coChuot = w.matchMedia('(hover: hover) and (pointer: fine)').matches
         test(`[sản phẩm] chip lọc: ${coChuot ? 'dùng chuột → xuống dòng' : '1 hàng (không xuống dòng)'}`, () =>
           bang(getComputedStyle(T.id('productFilters')).flexWrap, coChuot ? 'wrap' : 'nowrap'))
-        const tong = grid.querySelectorAll('.product-card').length
+        // Lọc / tìm = ẩn–hiện thẻ đã vẽ (24/12/2026), không vẽ lại → đếm thẻ ĐANG HIỆN, và thẻ phải là chính thẻ cũ
+        const thayDuoc = () => [...grid.querySelectorAll('.product-card')].filter(x => !x.hidden && x.offsetParent)
+        const tong = thayDuoc().length, theDau = grid.querySelector('.product-card')
         const chip = d.querySelectorAll('#productFilters .filter-tab')[1]
         if (chip) {
+          const bst = w.eval('bstTheoSlug')(chip.dataset.bst)
+          const mong = new Set(w.eval('bstMauIds')(bst.id)), soMong = w.eval('allProducts').filter(p => mong.has(p.id)).length
           chip.click(); await cho(80)
-          test('[sản phẩm] bấm chip bộ sưu tập → địa chỉ có ?bst=, chip sáng, số mẫu ≤ tất cả', () => {
+          test(`[sản phẩm] bấm chip bộ sưu tập → địa chỉ có ?bst=, chip sáng, hiện đúng ${soMong} mẫu của bộ`, () => {
             if (!/[?&]bst=/.test(w.location.search)) throw new Error('địa chỉ: ' + w.location.search)
             bang(chip.classList.contains('active'), true)
-            if (grid.querySelectorAll('.product-card').length > tong) throw new Error('lọc ra nhiều hơn tất cả')
+            bang(thayDuoc().length, soMong)
           })
+          test('[sản phẩm] lọc không vẽ lại lưới (thẻ cũ còn nguyên — nhanh, ảnh khỏi tải lại)', () => bang(grid.querySelector('.product-card'), theDau))
           d.querySelector('#productFilters .filter-tab[data-bst="all"]').click(); await cho(80)
-          test('[sản phẩm] bấm "Tất cả" → đủ lại mọi mẫu', () => bang(grid.querySelectorAll('.product-card').length, tong))
+          test('[sản phẩm] bấm "Tất cả" → đủ lại mọi mẫu', () => bang(thayDuoc().length, tong))
         }
         const o = T.id('productSearch')
         o.value = 'zzzkhongcohoanay'; o.dispatchEvent(new w.Event('input'))
         test('[sản phẩm] tìm không ra → báo rõ + nút "Xoá tìm kiếm"', () => {
           if (!/Không tìm thấy/.test(grid.textContent)) throw new Error(grid.textContent.slice(0, 80))
         })
-        grid.querySelector('button').click(); await cho(50)
-        test('[sản phẩm] bấm "Xoá tìm kiếm" → đủ lại mọi mẫu', () => bang(grid.querySelectorAll('.product-card').length, tong))
+        test('[sản phẩm] tìm không ra → không còn thẻ nào hiện', () => bang(thayDuoc().length, 0))
+        grid.querySelector('.loading button').click(); await cho(50)
+        test('[sản phẩm] bấm "Xoá tìm kiếm" → đủ lại mọi mẫu, hết dòng báo', () => {
+          bang(thayDuoc().length, tong); bang(grid.querySelector(':scope > .loading'), null)
+        })
+        // Đóng bảng Liên hệ / form đặt hoa → trang đứng NGUYÊN chỗ cũ. html có scroll-behavior:smooth → trước 24/12/2026 trang nhảy
+        // lên đầu rồi trôi từ từ xuống lại (unlockBodyScroll). Mở rồi đóng thật bằng đúng hàm nút trên thẻ gọi.
+        {
+          const sp = w.eval('allProducts')[0]
+          w.scrollTo({ top: 700, behavior: 'instant' }); await cho(60)
+          const y0 = w.scrollY
+          w.openOrderModal(sp.id, sp.name); await cho(120)
+          test('[sản phẩm] mở bảng → nền khoá cuộn, vẫn đứng đúng chỗ (body ghim tại -vị trí cũ)', () =>
+            bang([d.body.style.position, d.body.style.top], ['fixed', '-' + y0 + 'px']))
+          w.closeOrderModal()
+          const yNgay = w.scrollY
+          await cho(400)
+          test(`[sản phẩm] đóng bảng → trang về ĐÚNG chỗ cũ ngay lập tức (${y0}px), không trôi từ đầu trang xuống`, () =>
+            bang([Math.round(yNgay), Math.round(w.scrollY), d.body.style.position], [Math.round(y0), Math.round(y0), '']))
+          w.scrollTo({ top: 0, behavior: 'instant' }); await cho(30)
+        }
         o.focus(); o.dispatchEvent(new w.FocusEvent('focusin', { bubbles: true })); await cho(50)
         test('[sản phẩm] đang gõ tìm → tạm ẩn thanh tab (bàn phím iPhone)', () => bang(getComputedStyle(d.querySelector('.w-tabs')).display, 'none'))
         o.blur(); o.dispatchEvent(new w.FocusEvent('focusout', { bubbles: true })); await cho(150)

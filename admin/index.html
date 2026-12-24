@@ -11,7 +11,7 @@
            từng tab theo thứ tự dưới đây), có mục lục riêng ở đầu thẻ style; tìm phần bằng Ctrl+F "══ <số>".
   PHẦN 2 · KHUNG TỪNG TAB (HTML) — mỗi tab mở đầu bằng 1 dòng chú thích HTML mang tên tab:
       "Đơn hàng"  "Lịch giao"  "Khách hàng"  "Sổ chi phí"  "Báo cáo"
-      "Sản phẩm"  "Bộ sưu tập:"  "Khoảnh khắc"  "Đánh giá"  "Nhật ký cập nhật"  "Liên hệ"  "Công cụ"
+      "Sản phẩm"  "Bộ sưu tập:"  "Khoảnh khắc"  "Đánh giá"  "Cài đặt web"  "Công cụ"
   PHẦN 3 · CÁCH CHẠY (JavaScript) — cuối trang. Mỗi mục mở đầu bằng 1 dòng mốc: 2 dấu /, 2 gạch ──, rồi tên mục:
       Dùng chung   "Auth" (đăng nhập)  "Xác thực 2 lớp" (mã 6 số, đổi mật khẩu, đăng xuất mọi máy)  "Tabs" (chuyển tab)
                    "App trên màn hình chính" (cài admin như app)
@@ -34,9 +34,9 @@
       Bộ sưu tập   "Bộ sưu tập (BST)"  "Modal thêm/sửa BST"  "Ô chọn BST trong form Sản phẩm"
       Khoảnh khắc  "Gallery"  "Album"  "Chi tiết một ảnh"  "Chọn nhiều ảnh"
                    "Kéo-thả sắp xếp ảnh"  "Gallery Picker"
-      Liên hệ      "Contact"  "Hero Image"  "Bảo vệ tài khoản nhận tiền"
+      Cài đặt web  "Contact" (tab tên cũ: Liên hệ)  "Hero Image"  "Bảo vệ tài khoản nhận tiền"
+                   "Nhật ký cập nhật" (phần Nhật ký trong Cài đặt web)
       Đánh giá     "Testimonials"
-      Cập nhật     "Nhật ký cập nhật"
   Hàm dùng chung với web khách (esc, giá, ảnh nhỏ, biểu tượng, bánh xe giờ…) nằm ở ../js/dungchung.js.
   Đọc thêm: huong-dan/01-ban-do-thu-muc.md · CLAUDE.md (các bẫy đã biết).
 ═══════════════════════════════════════════════════════════════════════════════════════ -->
@@ -62,8 +62,12 @@
   <link rel="preload" href="../fonts/be-vietnam-pro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/be-vietnam-pro-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/be-vietnam-pro-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Màu thanh trình duyệt trên điện thoại = màu thanh trên / tấm nội dung (#F8F5EE) → liền một khối như app -->
+  <!-- viewport-fit=cover (24/12/2026): thiếu nó thì mọi env(safe-area-inset-*) = 0 → app trên màn hình chính iPhone (iOS 26 cho
+       khung web chạm tận đáy màn) để vạch Home đè lên thanh tab dưới. Có nó: thanh tab, nút ＋, nút Lưu/Hủy tự chừa vạch Home;
+       xoay ngang thì body chừa lề tai thỏ. Thanh trạng thái vẫn kiểu "default" (black-translucent lỗi trên iOS 26: mờ nhoè + hở đáy). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Màu thanh trạng thái Android / iOS cũ = màu thanh trên (#F8F5EE); màn đăng nhập đổi sang xanh (datMauThanhTrangThai).
+       iOS 26 BỎ QUA theme-color, tự lấy màu ở mép trên trang — xem ghi chú "Dải tai thỏ" ở CSS phần 3. -->
   <meta name="theme-color" content="#F8F5EE">
   <!-- Cài admin như app trên màn hình chính (23/12/2026): mục "App trên màn hình chính" trong phần JS -->
   <link rel="manifest" href="manifest.json">
@@ -154,12 +158,17 @@
     html { height: 100%; overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
     /* Nhịp chuyển động chung (06/11/2026, theo skill emil-design-eng): đường cong "ra nhanh, chậm dần" cho mọi thứ
        hiện ra / phản hồi bấm; --ease-drawer là kiểu kéo ngăn của iOS cho menu bên + sheet điện thoại. */
-    :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-drawer: cubic-bezier(.32, .72, 0, 1); }
+    :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+      /* Khoảng chừa vạch Home cho thanh tab dưới + nút nổi (24/12/2026): vùng an toàn đáy iPhone là 34px nhưng viên tab chỉ cần
+         nhích lên 14px là vạch Home nằm gọn bên dưới (như thanh tab app iOS 26). Máy không có vạch Home → 0, y như trước. */
+      --an-day: max(0px, calc(env(safe-area-inset-bottom, 0px) - 20px)); }
     button, .nav-item, .bt-item, .st-chip, .fx-chip, .act, .pg-nut {
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     body {
       font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif; height: 100%; height: var(--apph, 100dvh); overflow: hidden;
       overscroll-behavior: none;
+      /* Xoay ngang iPhone (viewport-fit=cover, 24/12/2026): tai thỏ ở cạnh trái/phải → khung app chừa lề đúng bằng vùng an toàn */
+      padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
     }
     input, textarea, select, button { font-family: inherit; font-size: .95rem; }
     b, strong { font-weight: 600; }
@@ -197,14 +206,23 @@
 
 
     /* ══ 2 · Đăng nhập ═════════════════════════════════════════════════════════════ */
+    /* Màn đăng nhập — sửa theo ảnh iPhone của shop (24/12/2026):
+       • position:fixed + màu nền ĐẶC: iOS 26 tô dải tai thỏ bằng màu phần tử fixed/sticky chạm mép trên (rộng ≥ 90%, có
+         background-color — ảnh gradient không tính), không có thì lấy nền body → trước đây dải kem nằm trên màn xanh. Gradient
+         DỌC cho mép trên một màu, nối liền dải tai thỏ. Cao vẫn theo --apph (không 100vh — xem ghi chú ở body).
+       • Bàn phím mở: đệm trên/dưới = phần bàn phím che (--phim-tren / --phim, measureViewport đo) → thẻ dời lên giữa phần còn
+         thấy; trước đây thẻ đứng giữa CẢ màn, bàn phím che ô mật khẩu / ô mã 6 số + nút. Thẻ căn giữa bằng margin:auto: cao quá
+         chỗ trống thì vẫn cuộn được tới đầu thẻ (align-items:center thì phần tràn phía trên bị cắt mất). */
     #loginWrap {
-      display: flex; align-items: center; justify-content: center;
-      height: 100%; overflow-y: auto;   /* không dùng 100vh — xem ghi chú ở body */
-      background: linear-gradient(135deg, #1B5E20, #43A047);
-      padding: 20px;
+      position: fixed; top: 0; left: 0; right: 0; height: var(--apph, 100dvh);
+      display: flex; align-items: center; justify-content: center; overflow-y: auto; overscroll-behavior: contain;
+      background: #1B5E20 linear-gradient(180deg, #1B5E20, #43A047);
+      padding: calc(20px + var(--phim-tren, 0px)) calc(20px + env(safe-area-inset-right, 0px))
+               calc(20px + var(--phim, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+      transition: padding .3s var(--ease-drawer);
     }
     .login-card {
-      background: #fff; border-radius: 16px; padding: 44px 40px;
+      background: #fff; border-radius: 16px; padding: 44px 40px; margin: auto;
       width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.18);
     }
     .login-brand { font-size: 1.5rem; font-weight: 700; color: #2E7D32; margin-bottom: 8px; }
@@ -223,6 +241,13 @@
     #maBtn { width: 100%; padding: 12px; }
     .ma-doi { display: block; margin: 14px auto 0; background: none; border: 0; padding: 6px 8px; font: inherit; font-size: .88rem;
               color: #5A6B59; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    @media (max-width: 820px) {
+      .login-card { padding: 36px 26px 30px; }
+      /* Đang gõ (bàn phím mở): thẻ gọn lại để ô + nút nằm trọn phía trên bàn phím, kể cả iPhone nhỏ (SE) */
+      body.phim-dang-mo .login-card { padding: 22px 22px 18px; }
+      body.phim-dang-mo .login-card h2 { margin-bottom: 16px; }
+      body.phim-dang-mo .ma-giai { margin: -6px 0 12px; }
+    }
 
 
     /* ══ 3 · Khung trang: menu bên, thanh trên (điện thoại), thanh tab dưới, nút nổi, tấm nội dung ════ */
@@ -244,11 +269,6 @@
       box-shadow: 0 0 0 2px rgba(229,57,53,.25);
     }
     .sidebar-bottom { padding: 0 10px; display: flex; flex-direction: column; gap: 8px; }
-    .view-site-btn {
-      display: block; padding: 10px 14px; border-radius: 10px;
-      color: rgba(255,255,255,.5); font-size: .85rem; font-weight: 600;
-      transition: color .2s;
-    }
     .logout-btn {
       padding: 10px 14px; border-radius: 10px; border: none;
       background: rgba(255,255,255,.07); color: rgba(255,255,255,.6);
@@ -257,6 +277,9 @@
     }
     .content { flex: 1; min-width: 0; overflow-y: auto; padding: 32px 36px; }
     .panel { max-width: 100%; }
+    /* Bàn phím đang mở (24/12/2026): thêm khoảng trống cuối tab = phần bàn phím che → ô nhập cuối tab (vd Threads ở Liên hệ)
+       cuộn lên được trên bàn phím; giuONhapTrongTam() tự cuộn tới. Không có khoảng này thì ô cuối nằm kẹt dưới bàn phím. */
+    body.phim-dang-mo .content > .panel::after { content: ''; display: block; height: var(--phim, 0px); }
     .panel-topbar {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 28px;
@@ -279,8 +302,8 @@
     @media (max-width: 820px) {
       /* thu tròn trên điện thoại — chỉ còn mũi tên */
       .back-top {
-        right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: 50px; height: 50px; padding: 0;
-        border-radius: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px));   /* trên viên thanh tab (07/11/2026) */
+        right: calc(16px + env(safe-area-inset-right, 0px)); width: 50px; height: 50px; padding: 0;
+        border-radius: 50%; bottom: calc(88px + var(--an-day));   /* trên viên thanh tab (07/11/2026) */
       }
       .back-top span { display: none; }
       .back-top svg { width: 22px; height: 22px; }
@@ -296,7 +319,9 @@
       .sidebar {
         position: fixed; top: 0; left: 0; height: 100vh; height: 100dvh; z-index: 1001;
         transform: translateX(-100%); transition: transform .3s var(--ease-drawer);
-        overflow-y: auto;   /* menu dài thì cuộn được để luôn tới nút Đăng xuất / Xem website */
+        overflow-y: auto;   /* menu dài thì cuộn được để luôn tới nút Đăng xuất */
+        /* nút Đăng xuất không nằm dưới vạch Home; xoay ngang không nằm dưới tai thỏ (viewport-fit=cover, 24/12/2026) */
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); padding-left: env(safe-area-inset-left, 0px);
       }
       /* Bóng chỉ khi mở — menu đóng (trượt ra ngoài) vẫn đổ bóng thành dải xám dọc mép trái màn (soi 06/11/2026) */
       .sidebar.open { transform: translateX(0); box-shadow: 2px 0 18px rgba(0,0,0,.3); }
@@ -322,7 +347,9 @@
       /* Chừa khoảng trống cuối trang: thanh phân trang ở dòng cuối luôn cuộn lên được
          khỏi thanh công cụ trình duyệt / vạch home, không bị dính sát mép dưới */
       /* đã có nút Menu ở thanh dưới */
-      .content > .panel { padding: 16px 14px calc(84px + env(safe-area-inset-bottom, 0px)); padding-bottom: 96px; }
+      /* Đệm cuối trang: thanh tab NỔI đè lên đáy khung cuộn (24/12/2026) → chừa đủ cho viên tab (76px) + nút ＋ (56px) + khe hở,
+         để thẻ / thanh phân trang cuối cùng cuộn lên được trọn vẹn phía trên nút ＋ */
+      .content > .panel { padding: 16px 14px calc(164px + var(--an-day)); }
       /* Khung đỏ "chưa có trong danh sách quản trị" nằm thẳng trong .content (không có lề) → tự chừa lề như các tab (24/12/2026) */
       .content > .canh-bao-quyen { margin: 14px 14px 0; }
       .panel-topbar { flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
@@ -332,8 +359,8 @@
     }
     /* Menu bên */
     .nav-item .ic { width: 19px; height: 19px; }
-    .view-site-btn, .logout-btn { display: flex; align-items: center; gap: 10px; }
-    .view-site-btn .ic, .logout-btn .ic { width: 18px; height: 18px; }
+    .logout-btn { display: flex; align-items: center; gap: 10px; }
+    .logout-btn .ic { width: 18px; height: 18px; }
     .admin-topbar .hamburger { display: flex; align-items: center; }
     .admin-topbar .hamburger .ic { width: 24px; height: 24px; }
     /* Thanh tab dưới đáy + nút ＋ nổi: chỉ điện thoại */
@@ -341,8 +368,14 @@
     @media (max-width: 820px) {
       /* Thanh tab dưới: vẫn là anh em của .content (KHÔNG fixed — luật khung màn hình), chỉ vẽ viên bo tròn .bt-vien giữa
          dải nền kem, như thanh tab web khách (07/11/2026, shop chọn kiểu app Facebook) */
-      .bottom-tabs { display: flex; justify-content: center; flex-shrink: 0; padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
-      .bt-vien { display: flex; gap: 4px; width: min(380px, 100%); padding: 6px; border-radius: 999px; background: #fff;
+      /* Thanh tab NỔI trên nội dung như app iOS 26 (24/12/2026): dải đáy trong suốt, mờ dần lên trên → danh sách cuộn xuống dưới
+         viên tab thay vì bị cắt ngang bằng một đường thẳng. Vẫn đúng luật cũ: static, anh em đứng SAU .content — chỉ kéo lên đè
+         đáy khung cuộn bằng lề âm đúng bằng chiều cao của chính nó (z-index có tác dụng với phần tử con của flex dù static).
+         Dải mờ cho chạm xuyên xuống nội dung, chỉ viên tab nhận chạm. Vạch Home: --an-day (đầu CSS). */
+      .bottom-tabs { display: flex; justify-content: center; flex-shrink: 0; z-index: 5; pointer-events: none;
+        height: calc(76px + var(--an-day)); margin-top: calc(-76px - var(--an-day)); padding: 6px 12px calc(10px + var(--an-day));
+        background: linear-gradient(to top, #F8F5EE 35%, rgba(248, 245, 238, 0)); }
+      .bt-vien { display: flex; gap: 4px; width: min(380px, 100%); padding: 6px; border-radius: 999px; background: #fff; pointer-events: auto;
         border: 1px solid rgba(120,100,60,.1); box-shadow: 0 10px 30px rgba(70,55,30,.16), 0 1px 3px rgba(70,55,30,.08); }
       .bt-item {
         flex: 1; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; height: 46px;
@@ -367,7 +400,7 @@
       }
       .fab-add {
         display: flex; align-items: center; justify-content: center;
-        position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 900;
+        position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(88px + var(--an-day)); z-index: 900;
         width: 56px; height: 56px; border: 0; border-radius: 18px; background: #2E7D32; color: #fff; cursor: pointer;
         box-shadow: 0 8px 20px rgba(46,125,50,.35);
       }
@@ -376,7 +409,7 @@
       .an-tren-dt { display: none !important; }
       body.phim-dang-mo .bottom-tabs, body.phim-dang-mo .fab-add, body.phim-dang-mo .back-top { display: none !important; }
       .admin-topbar .hamburger { display: none; }
-      body.dang-co-nut-noi .back-top { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+      body.dang-co-nut-noi .back-top { bottom: calc(156px + var(--an-day)); }
     }
     /* Chuyển tab: trang mới hiện dần, nhích lên 6px. Shop đổi tab hàng chục lần/ngày → giữ thật ngắn (.18s, trước .24s) */
     .panel.vao { animation: panelVao .18s var(--ease-out); }
@@ -412,8 +445,13 @@
     @media (hover: hover) and (pointer: fine) { .nav-item:hover { background: rgba(255,255,255,.45); color: #1f2a1f; } }
     .nav-item.active { background: #F8F5EE; color: #1f4d26; box-shadow: 0 1px 2px rgba(70,55,30,.06), 0 6px 18px rgba(70,55,30,.08); }
     .nav-item.active .ic { color: #2E7D32; }
-    .view-site-btn, .logout-btn { color: #5f6a5e; background: transparent; }
-    @media (hover: hover) and (pointer: fine) { .view-site-btn:hover { color: #1f2a1f; } }
+    /* Menu chia nhóm (24/12/2026, shop chọn): tên nhóm chữ nhỏ in hoa — chỉ để chia mắt, không bấm được. Màu nâu như chữ phụ
+       dưới logo (đủ tương phản trên nền be: 5:1). Công cụ đứng riêng cuối menu, cách bằng 1 vạch mảnh thay cho tên nhóm. */
+    .nav-nhom { padding: 12px 14px 3px; font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+      color: #6b5d45; user-select: none; -webkit-user-select: none; }
+    .nav-nhom:first-child { padding-top: 0; }
+    .nav-chia { height: 1px; margin: 10px 14px 6px; background: rgba(90,75,45,.16); }
+    .logout-btn { color: #5f6a5e; background: transparent; }
     @media (hover: hover) and (pointer: fine) { .logout-btn:hover { background: #fff; color: #C62828; } }
     @media (min-width: 821px) {
       /* Thanh cuộn KHÔNG được chạm góc bo (12/11/2026): Chrome không cắt thanh cuộn theo border-radius của CHÍNH khung cuộn
@@ -422,12 +460,29 @@
       .content { padding: 20px 28px 24px; border: 8px solid transparent; margin: 10px 10px 10px 0; border-radius: 22px;
         box-shadow: 0 0 0 1px rgba(120,100,60,.07), 0 10px 34px rgba(70,55,30,.09); }
       .panel-topbar h1 { font-size: 2rem; }
+      /* Menu bên tự cuộn khi dài hơn màn (24/12/2026, soi laptop 1366×768: phần trang chỉ cao ~657px → nút "Đăng xuất" bị đẩy
+         khuất dưới đáy, không cuộn tới được) */
+      .sidebar { overflow-y: auto; overscroll-behavior: contain; }
+    }
+    @media (min-width: 821px) and (max-height: 760px) {
+      /* Laptop màn thấp: các mục menu sát lại cho đủ 11 mục + 3 tên nhóm + Đăng xuất trong 1 màn, khỏi phải cuộn menu */
+      .sidebar-brand { padding-top: 18px; padding-bottom: 12px; margin-bottom: 6px; }
+      .sidebar-nav { gap: 2px; }
+      .nav-item { padding-top: 8px; padding-bottom: 8px; }
+      .nav-nhom { padding-top: 7px; padding-bottom: 1px; }
+      .nav-chia { margin: 6px 14px 4px; }
+      .logout-btn { padding-top: 7px; padding-bottom: 7px; }
     }
     @media (max-width: 820px) {
+      /* Dải tai thỏ (24/12/2026, ảnh iPhone của shop): app trên màn hình chính iOS 26 KHÔNG dùng theme-color — dải trên cùng lấy
+         màu phần tử fixed/sticky chạm mép trên (rộng ≥ 90%, có màu nền; lớp mờ thì trộn lên màu nền body), không có thì lấy màu
+         nền BODY. Trước đây body kem đậm #EAE2D0 (màu menu máy tính) → dải đậm hơn thanh trên, như một vạch lạc. Điện thoại: body
+         cùng màu thanh trên → dải + thanh trên liền một khối; mở menu / hộp thoại thì lớp mờ tự làm dải tối theo. */
+      body { background-color: #F8F5EE; }
       .admin-topbar { background: #F8F5EE; color: #1f4d26; border-bottom: 1px solid #e9e1d0; }
       .admin-topbar .hamburger { color: #1f4d26; }
       .admin-topbar .tb-brand { font-family: 'Nunito', 'Be Vietnam Pro', sans-serif; font-size: 1.2rem; }
-      .bottom-tabs { background: #F8F5EE; border-top: 0; }
+      .bottom-tabs { border-top: 0; }
     }
 
 
@@ -620,7 +675,6 @@
     @media (hover: hover) and (pointer: fine) { .st-chip:hover { border-color: #bdbdbd; color: #555; } }
     .st-chip .ic { width: 14px; height: 14px; stroke-width: 2.4; margin-right: -2px; }   /* dấu chọn ✓ (ic('check')) */
     .st-chip.on { border-width: 2px; padding: 7px 15px; }
-    .st-all.on { background: #2E7D32; border-color: #2E7D32; color: #fff; }
     .st-chip.s-moi.on       { background: #FFF3E0; color: #E65100; border-color: #E65100; }
     .st-chip.s-xacnhan.on   { background: #E3F2FD; color: #1565C0; border-color: #1565C0; }
     .st-chip.s-danggiao.on  { background: #F3E5F5; color: #6A1B9A; border-color: #6A1B9A; }
@@ -676,7 +730,7 @@
       background: #fff radial-gradient(circle at 13px 50%, var(--st, #bdbdbd) 0 4px, transparent 4.6px) no-repeat;
       color: #1f2a1f; border: 1px solid #e3e8e2; border-radius: 999px; padding-left: 25px;
     }
-    .st-chip:not(.st-all)::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--st, #bdbdbd); }
+    .st-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--st, #bdbdbd); }
     .st-chip.s-moi.on, .st-chip.s-xacnhan.on, .st-chip.s-danggiao.on,
     .st-chip.s-giaotc.on, .st-chip.s-hoanthanh.on, .st-chip.s-huy.on {
       background: #fff; color: #1f2a1f; border-color: var(--st);
@@ -814,15 +868,20 @@
     /* Vạch mảnh ngăn nội dung cuộn với hàng nút (08/11/2026 — trước nội dung chạy sát nút Lưu, nhìn như nút nổi đè lên ảnh/chữ) */
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px 20px; flex-shrink: 0; background: #fff;
                     border-top: 1px solid #eef1ed; }
+    /* Bàn phím mở (24/12/2026): đệm trên/dưới = phần bàn phím che (--phim-tren / --phim, measureViewport) → hộp dời lên giữa phần
+       còn thấy. Trước đây hộp Đổi mật khẩu / nhập mật khẩu / Bật 2 lớp đứng giữa CẢ màn hình → bàn phím che ô dưới + nút. Lớp mờ
+       vẫn phủ kín màn. Hộp căn giữa bằng margin:auto (.confirm-box): cao quá chỗ trống thì cuộn được tới đầu hộp. */
     .confirm-overlay {
       position: fixed; inset: 0; z-index: 3000;
       background: rgba(20,40,20,.45); backdrop-filter: blur(2px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      display: flex; align-items: center; justify-content: center; overflow-y: auto; overscroll-behavior: contain;
+      padding: calc(20px + var(--phim-tren, 0px)) 20px calc(20px + var(--phim, 0px));
+      transition: padding .3s var(--ease-drawer);
       animation: cfFade .18s ease;
     }
     @keyframes cfFade { from { opacity: 0; } to { opacity: 1; } }
     .confirm-box {
-      background: #fff; border-radius: 18px; max-width: 380px; width: 100%;
+      background: #fff; border-radius: 18px; max-width: 380px; width: 100%; margin: auto;
       padding: 28px 26px 22px; text-align: center;
       box-shadow: 0 24px 60px rgba(0,0,0,.28); animation: cfPop .22s cubic-bezier(.2,.8,.3,1.1);
     }
@@ -837,6 +896,12 @@
     .confirm-actions button { flex: 1; padding: 12px 14px; border-radius: 10px; font-weight: 700; font-size: .9rem; cursor: pointer; font-family: inherit; }
     @media (max-width: 480px) {
       .confirm-actions { flex-direction: column-reverse; }
+    }
+    @media (max-width: 820px) {
+      /* Hộp có ô nhập (Đổi mật khẩu, nhập lại mật khẩu, bật 2 lớp) lúc đang gõ: bỏ biểu tượng tròn đầu hộp → ô đang gõ + nút
+         nằm gọn phía trên bàn phím (24/12/2026; hộp tự dời lên phần còn thấy — xem .confirm-overlay) */
+      body.phim-dang-mo .confirm-box .confirm-icon { display: none; }
+      body.phim-dang-mo .confirm-box { padding-top: 20px; }
     }
     /* Thông báo nổi CHỈ còn cho kết quả việc (đã lưu / lỗi mạng…) — thiếu ô, gõ sai thì báo ngay tại ô (baoLoiO, js/dungchung.js).
        Bấm xuyên qua được (pointer-events: none): không bao giờ chặn tay bấm vào nút nằm dưới nó. */
@@ -864,7 +929,7 @@
       /* Hàng thao tác trong sheet chi tiết đơn (chỉ hiện trên điện thoại) */
       .sheet-actions {
         display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #f0f4f0;
-        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
       }
       /* Bàn phím iOS đẩy vùng nhìn thấy — neo lớp phủ theo vùng thật (JS cập nhật --vvh/--vvtop)
          để nút Lưu/Hủy KHÔNG bị bàn phím che */
@@ -874,10 +939,10 @@
       .modal-body { padding: 16px 18px; }
       /* Chrome/Safari iOS có thanh công cụ dưới + vạch home → cộng thêm vùng an toàn
          để nút Lưu/Hủy không nằm sát mép hay bị thanh công cụ chạm vào */
-      .modal-footer { padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+      .modal-footer { padding: 12px 18px max(16px, env(safe-area-inset-bottom, 0px)); gap: 10px; }
       .modal-footer button { flex: 1; padding: 13px 12px; }
       /* Điện thoại: viên nhỏ gọn giữa màn, ngay trên thanh tab dưới (08/11/2026 — trước là dải to góc phải, che cả hàng nội dung) */
-      .toast { left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 32px);
+      .toast { left: 16px; right: 16px; bottom: calc(84px + var(--an-day)); width: fit-content; max-width: calc(100% - 32px);
                margin: 0 auto; padding: 9px 16px; border-radius: 14px; font-size: .84rem; line-height: 1.45; text-align: center; }
       .toast.toast-top { margin: 0; padding: 9px 16px; }
       /* Modal → bottom sheet: trượt từ dưới lên + tay nắm */
@@ -891,7 +956,9 @@
       /* Bàn phím đang mở (body.phim-dang-mo do measureViewport đặt, 21/10/2026). Trước đây form giữ nguyên tiêu đề to +
          thanh "Tổng / Lưu" 2–3 dòng → phần còn lại trên bàn phím iPhone chỉ thấy ~2 ô nhập. Giờ như app: form bung kín
          phần trên bàn phím, tiêu đề + chân form thu 1 dòng mảnh, dòng "Còn thu khi giao" tạm ẩn (gõ xong hiện lại). */
-      body.phim-dang-mo .modal-overlay { align-items: stretch; }
+      /* …lớp phủ kéo xuống tận đáy, nền TRẮNG (24/12/2026): quanh thanh "^ v ✓" của bàn phím iOS 26 là khoảng trong suốt → trước
+         đây lòi một dải danh sách đơn phía sau; dải tai thỏ cũng thành trắng liền với đầu form (iOS 26 lấy màu lớp phủ ở mép trên) */
+      body.phim-dang-mo .modal-overlay { align-items: flex-start; height: auto; bottom: 0; background: #fff; }
       body.phim-dang-mo .modal-box { height: var(--vvh, 100%); max-height: var(--vvh, 100%); border-radius: 0; animation: none; box-shadow: none; }
       body.phim-dang-mo .modal-box::before { display: none; }
       body.phim-dang-mo .modal-header { padding: 6px 6px 6px 16px; border-bottom: 1px solid #eef1ed; }
@@ -1729,6 +1796,12 @@
     }
     td.kh-dc-o { max-width: 280px; color: #555; font-size: .88rem; }
     td.kh-cuoi-o { font-size: .85rem; color: #557355; }
+    td.kh-sdt-o { white-space: nowrap; }
+    @media (min-width: 821px) and (max-width: 1179px) {
+      /* Màn vừa (cửa sổ chia đôi màn 1920 ≈ 960px, iPad, laptop nhỏ — soi 24/12/2026): bảng 7 cột chật, tên / SĐT / địa chỉ xuống
+         3–4 dòng, bảng tràn ngang → ẩn cột Địa chỉ (bấm vào khách vẫn xem đủ) */
+      #customersTable .kh-dc-o { display: none; }
+    }
 
 
     /* ══ 13 · Tab Sổ chi phí + Nguyên liệu ══════════════════════════════════════════ */
@@ -2069,7 +2142,7 @@
     @media (max-width: 600px) {
       /* điện thoại: tấm trượt từ dưới lên */
       .bc-giai { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-width: none; border-radius: 18px 18px 0 0;
-                 padding: 16px 18px calc(12px + env(safe-area-inset-bottom)); max-height: 70vh; overflow-y: auto; transform: translateY(100%);
+                 padding: 16px 18px max(12px, env(safe-area-inset-bottom, 0px)); max-height: 70vh; overflow-y: auto; transform: translateY(100%);
                  transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s, visibility 0s .25s; }
       .bc-giai.hien { transform: none; transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s; }
     }
@@ -2652,18 +2725,9 @@
     .cat-row .cat-count { margin-right: auto; }
     .cat-row .cat-emoji:focus, .cat-row .cat-name:focus { border-color: #2E7D32; outline: none; }
     .cat-count { font-size: .78rem; color: #557355; background: #E8F5E9; border-radius: 50px; padding: 3px 10px; white-space: nowrap; }
-    /* flex-wrap + min-width:0 để ô nhập co lại được, không đẩy modal rộng quá màn hình */
-    .cat-add-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .cat-add-row input, .cat-add-row select { min-width: 0; }
-    .cat-add-row input { padding: 9px 12px; border: 1.5px solid #ddd; border-radius: 8px; background: #fafafa; }
-    .cat-add-row input:focus { border-color: #2E7D32; background: #fff; outline: none; }
     @media (max-width: 560px) {
-      .cat-add-row > input[type="text"], .cat-add-row > input[type="search"] { flex: 1 1 100%; }
-      .cat-add-row > .btn-green { flex: 1 1 100%; }
-      /* nút Thêm xuống dòng, dễ bấm */
-      .cat-row { flex-wrap: wrap; }
+      .cat-row { flex-wrap: wrap; }   /* màn hẹp: các nút Lên / Xuống / Xoá được xuống dòng */
     }
-    .cat-add-row input#newCatName { flex: 1; }
     @media (max-width: 600px) {
       .cat-row .cat-count { display: none; }
     }
@@ -2730,8 +2794,7 @@
     @media (max-width: 820px) {
       /* Thanh thao tác hàng loạt: tránh vạch home / thanh công cụ trình duyệt */
       .bulk-bar {
-        bottom: calc(14px + env(safe-area-inset-bottom, 0px)); gap: 8px; padding: 10px 12px;
-        bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(88px + var(--an-day)); gap: 8px; padding: 10px 12px;   /* trên viên thanh tab, chừa vạch Home */
       }
       .bulk-bar button, .bulk-select { flex: 1 1 auto; }
     }
@@ -2796,6 +2859,9 @@
       .hero-slots { grid-template-columns: 1fr; }
     }
     .contact-form { display: grid; gap: 16px; }
+    .contact-form[hidden] { display: none; }   /* phần Nhật ký: ẩn cả form + nút Lưu (display:grid ở trên đè mất [hidden]) */
+    .ct-xem-web { white-space: nowrap; }
+    .ct-ban-o .ct-ban { margin-bottom: 16px; }
     .ct-muc { background: #fff; border-radius: 12px; padding: 24px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
     .ct-muc h2 { font-size: 1.02rem; margin: 0 0 14px; color: #2E5E2D; }
     .ct-muc .form-grid { margin-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2817,7 +2883,6 @@
     .ck-nk-r small { color: #5d6b5c; }
     .img-preview-wrap img.anh-xem-truoc { max-height: 110px; border-radius: 8px; object-fit: cover; }
     .ct-ghi { font-size: .8rem; color: #557355; margin-top: 8px; }
-    .ct-muc-phu { font-weight: 400; font-size: .84rem; color: #557355; }
     .ct-muc-mota { font-size: .84rem; color: #5b7a5a; margin: 0 0 10px; line-height: 1.6; }
     .ct-can-sql { font-size: .84rem; color: #BF360C; background: #FBE9E7; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
     /* 6 phần thành 6 ô chọn (12/11/2026, kiểu A): máy tính 1 hàng, điện thoại 3 × 2 (biểu tượng trên chữ, thấy hết khỏi trượt) */
@@ -2853,6 +2918,12 @@
     .field-group .fx-in select { flex: 1; min-width: 0; width: auto; border: 0; padding: 12px 0; background: none; box-shadow: none; border-radius: 0; }
     .ic-mxh { width: 17px; height: 17px; flex-shrink: 0; fill: currentColor; color: #9aa79a; margin: 0 1px; }
     .ct-muc .check-row.ct-bat { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid #e3e8e2; border-radius: 12px; background: #fafcf9; }
+    @media (max-width: 1179px) {
+      /* 721–1179px (cửa sổ chia đôi màn, iPad, laptop nhỏ — soi 24/12/2026): 6 nút biểu tượng + chữ nằm ngang bị tràn, cắt mất
+         "Đo lường" → biểu tượng nằm TRÊN chữ như điện thoại, vẫn 1 hàng 6 nút */
+      .ct-tabs button { flex-direction: column; gap: 3px; height: 58px; padding: 0 4px; font-size: .78rem; }
+      .ct-tabs button .ic { width: 22px; height: 22px; }
+    }
     @media (max-width: 720px) {
       .ct-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
       .ct-muc .form-grid { grid-template-columns: minmax(0, 1fr); }   /* điện thoại: 1 ô 1 hàng, đọc hết chữ */
@@ -2878,7 +2949,9 @@
     .cl-note { margin-top: 12px; background: #FFF8E1; border: 1px solid #FFE082; border-radius: 10px; padding: 10px 12px; }
     .cl-note label { display: block; font-size: .76rem; font-weight: 600; color: #B27B00; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
     .cl-note textarea { width: 100%; border: none; background: transparent; resize: vertical; font-size: .9rem; color: #5d4037; outline: none; min-height: 40px; }
-    .cl-mo-ta { font-size: .85rem; color: #557355; margin: -14px 0 18px; }
+    /* Phần Nhật ký trong Cài đặt web (24/12/2026): câu giới thiệu + nút Thêm cùng 1 hàng, hẹp thì nút xuống dòng */
+    .ct-nk-dau { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 16px; }
+    .cl-mo-ta { flex: 1 1 260px; font-size: .85rem; color: #557355; margin: 0; line-height: 1.55; }
 
 
     /* ══ 21 · Áp cho NHIỀU phần cùng lúc ════════════════════════════════════════════
@@ -2969,22 +3042,26 @@
 <div id="appWrap" style="display:none">
   <aside class="sidebar">
     <button type="button" class="sidebar-brand" onclick="veTrangChinh()" title="Về Đơn hàng" aria-label="Ler &amp; Ther — về Đơn hàng">Ler &amp; Ther<span class="tb-phu">Blooming · quản trị</span></button>
+    <!-- Menu chia nhóm (24/12/2026, shop chọn): Bán hàng · Sổ sách · Trang web, Công cụ đứng riêng cuối (sau vạch mảnh).
+         "Cập nhật" (nhật ký) + "Xem website" đã vào trong Cài đặt web. Thêm mục mới: thêm 1 nút vào đúng nhóm + 1 tấm panel<Tên>. -->
     <nav class="sidebar-nav">
+      <div class="nav-nhom">Bán hàng</div>
       <button class="nav-item active" data-tab="Orders" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Đơn hàng</span><span id="newOrderBadge" class="nav-badge" style="display:none"></span></button>
       <button class="nav-item" data-tab="Delivery" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Lịch giao</span><span id="delivBadge" class="nav-badge" style="display:none"></span></button>
       <button class="nav-item" data-tab="Customers" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Khách hàng</span></button>
+      <div class="nav-nhom">Sổ sách</div>
       <button class="nav-item" data-tab="Expenses" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Sổ chi phí</span></button>
       <button class="nav-item" data-tab="Reports" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Báo cáo</span></button>
+      <div class="nav-nhom">Trang web</div>
       <button class="nav-item" data-tab="Products" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Sản phẩm</span></button>
       <button class="nav-item" data-tab="Collections" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>Bộ sưu tập</span></button>
       <button class="nav-item" data-tab="Gallery" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg><span>Khoảnh khắc</span></button>
       <button class="nav-item" data-tab="Testimonials" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><span>Đánh giá</span></button>
-      <button class="nav-item" data-tab="Changelog" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Cập nhật</span></button>
-      <button class="nav-item" data-tab="Contact" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg><span>Liên hệ</span></button>
+      <button class="nav-item" data-tab="Contact" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-set"/></svg><span>Cài đặt web</span></button>
+      <div class="nav-chia" role="separator"></div>
       <button class="nav-item" data-tab="Tools" onclick="switchTab(this)"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span>Công cụ</span></button>
     </nav>
     <div class="sidebar-bottom">
-      <a href="../" target="_blank" class="view-site-btn"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span>Xem website</span></a>
       <button class="logout-btn" onclick="handleLogout()"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span>Đăng xuất</span></button>
     </div>
   </aside>
@@ -3164,7 +3241,7 @@
       <!-- Dải nhắc việc gấp (veNhacDon): trễ hẹn · đơn mới · chưa sao lưu — thay tab Tổng quan đã bỏ (06/11/2026) -->
       <div id="donNhac" class="don-nhac"></div>
       <div class="filter-bar">
-        <input type="search" id="orderSearch" class="filter-search" placeholder="Tìm mã đơn / tên khách / SĐT / sản phẩm…" oninput="onOrderSearchInput()">
+        <input type="search" id="orderSearch" class="filter-search" placeholder="Tìm mã đơn, khách, SĐT, sản phẩm…" oninput="onOrderSearchInput()">
         <button type="button" id="ordTodayChip" class="chip-thismonth" onclick="orderQuickDate(0)">Giao hôm nay</button>
         <button type="button" id="ordTomoChip" class="chip-thismonth" onclick="orderQuickDate(1)">Ngày mai</button>
         <button type="button" id="ordMonthChip" class="chip-thismonth" onclick="orderQuickMonth()">Tháng này</button>
@@ -3269,25 +3346,27 @@
       <div id="customersTable"><div class="loading-state">Đang tải…</div></div>
     </div>
 
-    <!-- Nhật ký cập nhật -->
-    <div id="panelChangelog" class="panel" style="display:none">
-      <div class="panel-topbar">
-        <h1>Nhật ký cập nhật</h1>
-        <button class="btn-green" onclick="openChangelogModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm bản cập nhật</button>
-      </div>
-      <p class="cl-mo-ta">
-        Ghi lại mỗi lần website lên bản mới. Cả hai admin xem được — góp ý trực tiếp vào ô Góp ý dưới từng bản (tự lưu khi bấm ra ngoài).
-      </p>
-      <div id="changelogList"><div class="loading-state">Đang tải…</div></div>
-    </div>
-
-    <!-- Liên hệ -->
+    <!-- Cài đặt web (trước 24/12/2026 tên "Liên hệ" — chứa nhiều thứ hơn liên hệ nên shop thấy khó tìm). Mọi thứ khách thấy trên web.
+         6 phần, mỗi lần hiện 1 phần (kiểu A, 12/11/2026): khối nào thuộc phần nào ghi ở data-phan (1 phần có thể nhiều khối).
+         ctChonPhan(i); sửa mà chưa Lưu → nút phần đó có chấm cam. Phần 0–4 chung 1 form, Lưu 1 lần là lưu hết. Phần 5 "Nhật ký"
+         (nhật ký cập nhật, trước là mục riêng ở menu) nằm ngoài form. tab vẫn tên "Contact" trong code (#Contact, panelContact). -->
     <div id="panelContact" class="panel" style="display:none">
-      <div class="panel-topbar"><h1>Thông tin liên hệ</h1></div>
-      <!-- 6 phần, mỗi lần hiện 1 phần (12/11/2026, shop chọn kiểu A — trang dài 6 phần "căng mắt đọc tên"). ctChonPhan(i);
-           sửa mà chưa Lưu → ô phần đó có chấm cam. Vẫn 1 form: Lưu 1 lần là lưu cả 6 phần. -->
-      <!-- Công tắc ĐẶT HÀNG TRÊN WEB (21/12/2026, SQL 38) — nằm NGOÀI form: gạt là lưu ngay (có hỏi lại), không chờ nút Lưu.
-           Tắt = "chế độ trưng bày": web khách chỉ xem mẫu, không form, không ô nhập; database từ chối đơn từ web. -->
+      <div class="panel-topbar">
+        <h1>Cài đặt web</h1>
+        <a href="../" target="_blank" rel="noopener" class="btn-outline ct-xem-web"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>Xem website</a>
+      </div>
+      <div id="ctTabs" class="ct-tabs" role="tablist" aria-label="Các phần cài đặt web">
+        <button type="button" role="tab" class="on" aria-selected="true" onclick="ctChonPhan(0)"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>Thông tin shop</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
+        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(1)"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg><span>Ảnh &amp; thông báo</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
+        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(2)"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Đặt hàng &amp; tiền</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
+        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(3)"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Chính sách</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
+        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(4)"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Đo lường</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
+        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(5)"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>Nhật ký</span></button>
+      </div>
+      <!-- Công tắc ĐẶT HÀNG TRÊN WEB (21/12/2026, SQL 38) — phần "Đặt hàng & tiền", nằm NGOÀI form: gạt là lưu ngay (có hỏi lại),
+           không chờ nút Lưu, không đánh chấm cam. Tắt = "chế độ trưng bày": web khách chỉ xem mẫu, không form, không ô nhập;
+           database từ chối đơn từ web. -->
+      <div id="ctBanO" class="ct-ban-o" data-phan="2" hidden>
       <div id="ctBan" class="ct-ban" hidden>
         <span class="ct-ban-ic"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg></span>
         <div class="ct-ban-t"><b>Đặt hàng trên web</b><small id="ctBanMoTa"></small></div>
@@ -3295,16 +3374,9 @@
       </div>
       <div id="ctBanCanSql" class="ct-ban ct-ban-sql" hidden><span class="ct-ban-ic"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg></span>
         <div class="ct-ban-t"><b>Đặt hàng trên web</b><small>Muốn có công tắc tạm ngừng nhận đơn trên web: chạy file <code>supabase/38_che_do_trung_bay.sql</code> trong Supabase.</small></div></div>
-      <div id="ctTabs" class="ct-tabs" role="tablist" aria-label="Các phần thông tin">
-        <button type="button" role="tab" class="on" aria-selected="true" onclick="ctChonPhan(0)"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>Liên hệ</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
-        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(1)"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg><span>Ảnh web</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
-        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(2)"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><span>Banner</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
-        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(3)"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span>Chính sách</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
-        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(4)"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg><span>Chuyển khoản</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
-        <button type="button" role="tab" aria-selected="false" onclick="ctChonPhan(5)"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Đo lường</span><i class="ct-cham" title="Có thay đổi chưa lưu"></i></button>
       </div>
       <form id="contactForm" class="contact-form" onsubmit="saveContact(event)" oninput="ctDanhDauDoi(event)" onchange="ctDanhDauDoi(event)">
-        <section class="ct-muc">
+        <section class="ct-muc" data-phan="0">
         <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><h2>Liên hệ &amp; mạng xã hội</h2></div>
         <div class="form-grid">
           <div class="field-group">
@@ -3342,7 +3414,7 @@
         </div>
         </section>
 
-        <section class="ct-muc" hidden>
+        <section class="ct-muc" data-phan="1" hidden>
         <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg></span><h2>Ảnh trên web</h2></div>
         <div class="form-grid">
           <div class="field-group ct-anh">
@@ -3420,8 +3492,8 @@
         </div>
         </section>
 
-        <section class="ct-muc" hidden>
-        <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg></span><h2>Banner</h2></div>
+        <section class="ct-muc" data-phan="1" hidden>
+        <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg></span><h2>Thông báo đầu trang</h2></div>
         <p class="ct-muc-mota">Dòng chữ nằm trên cùng mọi trang web — báo khuyến mãi, nhận đặt hoa dịp lễ, ngày shop nghỉ…</p>
         <div class="form-grid">
           <div class="field-group full">
@@ -3437,7 +3509,7 @@
         </div>
         </section>
 
-        <section class="ct-muc" hidden>
+        <section class="ct-muc" data-phan="3" hidden>
         <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></span><h2>Chính sách</h2></div>
         <p class="ct-muc-mota">Hiện ở trang Chính sách của web. Mỗi dòng là 1 ý.</p>
         <div class="form-grid">
@@ -3456,7 +3528,7 @@
         </div>
         </section>
 
-        <section class="ct-muc" hidden>
+        <section class="ct-muc" data-phan="2" hidden>
         <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg></span><h2>Tài khoản nhận chuyển khoản</h2></div>
         <div class="form-grid">
           <div class="field-group full">
@@ -3489,7 +3561,7 @@
         </div>
         </section>
 
-        <section class="ct-muc" hidden>
+        <section class="ct-muc" data-phan="4" hidden>
         <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><h2>Đo lường truy cập</h2></div>
         <div class="form-grid">
           <div class="field-group full">
@@ -3513,6 +3585,14 @@
         </section>
         <div><button type="submit" class="btn-green">Lưu thay đổi</button></div>
       </form>
+      <!-- Phần "Nhật ký" = nhật ký cập nhật (trước 24/12/2026 là mục "Cập nhật" riêng ở menu): mỗi lần web lên bản mới + ô góp ý -->
+      <section class="ct-nk" data-phan="5" hidden>
+        <div class="ct-nk-dau">
+          <p class="cl-mo-ta">Ghi lại mỗi lần website lên bản mới. Cả hai người xem được — góp ý thẳng vào ô dưới từng bản (tự lưu khi bấm ra ngoài).</p>
+          <button type="button" class="btn-green" onclick="openChangelogModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm bản cập nhật</button>
+        </div>
+        <div id="changelogList"><div class="loading-state">Đang tải…</div></div>
+      </section>
     </div>
 
     <!-- Đánh giá -->
@@ -4575,7 +4655,15 @@ async function handleLogout() {
   showLogin()
 }
 
+// Màu thanh trạng thái trên Android / iOS ≤ 18 (24/12/2026): màn đăng nhập xanh, trong app kem. iOS 26 bỏ qua theme-color, tự
+// lấy màu mép trên trang (CSS #loginWrap fixed + màu nền đặc).
+function datMauThanhTrangThai(mau) {
+  const m = document.querySelector('meta[name="theme-color"]')
+  if (m && m.content !== mau) m.content = mau
+}
+
 function showLogin() {
+  datMauThanhTrangThai('#1B5E20')
   const lw = document.getElementById('loginWrap')
   lw.classList.remove('cho-phien', 'buoc-ma')
   document.getElementById('loginTieuDe').textContent = 'Đăng nhập quản trị'
@@ -4584,10 +4672,18 @@ function showLogin() {
 }
 
 const TAB_DAU = 'Orders'   // tab mở đầu tiên (trước 06/11/2026 là Tổng quan)
+// Mục cũ đã gộp vào tab khác (24/12/2026): "Cập nhật" (#Changelog) giờ là phần Nhật ký trong Cài đặt web. Link cũ, F5, nút Back
+// còn mang tên cũ vẫn mở đúng chỗ. Trả về tên tab thật; phần cần mở để ở _ctPhanCho (loadContact dùng rồi xoá).
+let _ctPhanCho = null
+function tabThat(tab) {
+  if (tab === 'Changelog') { _ctPhanCho = CT_PHAN_NHAT_KY; return 'Contact' }
+  return tab
+}
 function showApp() {
   // Web khách và admin cùng tên miền nên dùng chung bộ nhớ trình duyệt:
   // đánh dấu "máy của shop" để công cụ đo lường KHÔNG đếm lượt xem của shop
   try { localStorage.setItem('lt_mayCuaShop', '1') } catch {}
+  datMauThanhTrangThai('#F8F5EE')
   const lw = document.getElementById('loginWrap')
   lw.style.display = 'none'; lw.classList.remove('cho-phien', 'buoc-ma')
   xoaLoiTrong(lw); document.getElementById('loginError').style.display = 'none'
@@ -4596,7 +4692,7 @@ function showApp() {
   loadProducts()   // nạp sẵn để modal Sửa đơn gợi ý giá niêm yết
   kiemQuyenQuanTri()
   // F5 mở lại đúng tab đang xem (tab lưu trong URL dạng #Expenses)
-  const saved = location.hash.slice(1)
+  const saved = tabThat(location.hash.slice(1))
   // Tab Tổng quan đã bỏ (06/11/2026): link cũ #Dashboard không còn nút → rơi về Đơn hàng
   const startTab = (saved && document.querySelector(`.nav-item[data-tab="${saved}"]`)) ? saved : TAB_DAU
   // Số đỏ ở mọi tab. Mở vào Đơn hàng thì loadOrders() tự cập nhật sau khi tải — khỏi hỏi 2 lần (07/11/2026)
@@ -4652,6 +4748,7 @@ async function canMaTuoi() {
   } catch { return false }
 }
 function hienBuocMa() {
+  datMauThanhTrangThai('#1B5E20')
   const lw = document.getElementById('loginWrap')
   lw.classList.remove('cho-phien'); lw.classList.add('buoc-ma')
   document.getElementById('loginTieuDe').textContent = 'Nhập mã xác thực'
@@ -5003,6 +5100,7 @@ function anModal(x) {
 // chưa bấm trúng nên bấm lại. Test gọi applyTab(tab) không kèm gì → vẫn nạp ngay như cũ.
 let _tabDang = null
 function applyTab(tab, { hoan = false } = {}) {
+  tab = tabThat(tab)
   _tabDang = tab
   closeAllModals()   // dọn lớp phủ của tab cũ trước khi hiện tab mới
   // Thanh chọn ảnh hàng loạt là lớp nổi riêng, không nằm trong closeAllModals
@@ -5032,7 +5130,6 @@ function napTab(tab) {
   if (tab === 'Gallery')       { kkAlbum = null; galleryFilterCat = 'all'; loadGallery() }
   if (tab === 'Customers')     loadCustomers()
   if (tab === 'Testimonials')  loadTestimonials()
-  if (tab === 'Changelog')     loadChangelog()
   if (tab === 'Contact')       loadContact()
   if (tab === 'Tools')         { veSaoLuuCuoi(); veBaoMat() }   // tab Công cụ: vẽ lại tình trạng sao lưu + 2 lớp (đọc trong máy, không hỏi mạng)
 }
@@ -8392,32 +8489,42 @@ async function deleteGalleryItem(id) {
 // ── Contact ──────────────────────────────────────
 let _contactCot = null   // tên các cột bảng contact đang có (biết sau lần tải đầu)
 
-// Tab Liên hệ chia 6 phần, mỗi lần hiện 1 phần (12/11/2026, shop chọn kiểu A). Nhớ phần đang mở theo máy.
-function ctPhanDs() { return [...document.querySelectorAll('#contactForm > .ct-muc')] }
+// Tab Cài đặt web (tên cũ "Liên hệ", đổi 24/12/2026) chia 6 phần, mỗi lần hiện 1 phần (kiểu A, 12/11/2026). Khối nào thuộc
+// phần nào ghi ở data-phan (1 phần có thể nhiều khối). Phần 0–4 chung 1 form; phần 5 "Nhật ký" (nhật ký cập nhật) nằm ngoài form
+// → ẩn luôn form + nút Lưu, tải danh sách nhật ký khi mở. Nhớ phần đang mở theo máy (khoá lt_ctPhan2 — lt_ctPhan cũ đánh số khác).
+const CT_PHAN_NHAT_KY = 5
 function ctChonPhan(i) {
-  const ds = ctPhanDs()
-  i = Math.max(0, Math.min(ds.length - 1, +i || 0))
-  ds.forEach((s, j) => { s.hidden = j !== i })
-  document.querySelectorAll('#ctTabs > button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i) })
-  try { localStorage.setItem('lt_ctPhan', i) } catch (e) {}
+  const nut = document.querySelectorAll('#ctTabs > button')
+  i = Math.max(0, Math.min(nut.length - 1, +i || 0))
+  document.querySelectorAll('#panelContact [data-phan]').forEach(k => { k.hidden = +k.dataset.phan !== i })
+  document.getElementById('contactForm').hidden = i === CT_PHAN_NHAT_KY
+  nut.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i) })
+  try { localStorage.setItem('lt_ctPhan2', i) } catch (e) {}
+  if (i === CT_PHAN_NHAT_KY) loadChangelog()
+}
+// Phần chứa 1 phần tử (-1 = không thuộc phần nào, vd công tắc Đặt hàng: gạt là lưu ngay, không đánh chấm cam)
+function ctPhanCua(el) {
+  const k = el && el.closest && el.closest('#contactForm [data-phan]')
+  return k ? +k.dataset.phan : -1
 }
 // Báo lỗi 1 ô đang nằm ở phần bị ẩn → mở phần đó trước, không thì baoLoiO chỉ vào ô không nhìn thấy
 function ctMoPhanCua(id) {
-  const s = document.getElementById(id)?.closest('.ct-muc')
-  if (s && s.hidden) ctChonPhan(ctPhanDs().indexOf(s))
+  const o = document.getElementById(id), i = ctPhanCua(o)
+  if (i >= 0 && o.closest('[data-phan]').hidden) ctChonPhan(i)
 }
 function ctDanhDauDoi(e) {
-  const i = ctPhanDs().indexOf(e.target.closest('.ct-muc'))
+  const i = ctPhanCua(e.target)
   if (i >= 0) document.querySelectorAll('#ctTabs > button')[i]?.classList.add('doi')
 }
 function ctBoDanhDau() { document.querySelectorAll('#ctTabs > button.doi').forEach(b => b.classList.remove('doi')) }
 
+let _ctDaMo = false   // lần đầu mở tab trong phiên → về phần đã xem lần trước (nhớ theo máy); mở lại → giữ phần đang xem
 async function loadContact() {
-  if (!document.querySelector('#ctTabs > button.on:not(:first-child)')) {
-    let i = 0
-    try { i = +localStorage.getItem('lt_ctPhan') || 0 } catch (e) {}
-    ctChonPhan(i)
-  }
+  let i = [...document.querySelectorAll('#ctTabs > button')].findIndex(b => b.classList.contains('on'))
+  if (_ctPhanCho != null) { i = _ctPhanCho; _ctPhanCho = null }
+  else if (!_ctDaMo) { try { i = +localStorage.getItem('lt_ctPhan2') || 0 } catch (e) {} }
+  _ctDaMo = true
+  ctChonPhan(i)   // đang ở phần Nhật ký → tải lại danh sách nhật ký
   const { data } = await sb.from('contact').select('*').eq('id', 1).single()
   if (!data) return
   const form = document.getElementById('contactForm')
@@ -9022,11 +9129,6 @@ function bstCuaMau(pid) {
 // Mẫu hoa chưa thuộc bộ sưu tập nào — admin cảnh báo để không bỏ quên mẫu nào
 function bstChuaGan() {
   return products.filter(p => !bstGan.some(x => x.product_id === p.id))
-}
-
-function bstNhanChu(pid) {
-  const ds = bstCuaMau(pid)
-  return ds.length ? esc(ds.map(c => (c.emoji || '🌸') + ' ' + c.name).join(', ')) : 'chưa vào bộ nào'
 }
 
 // Đuôi link từ tên tiếng Việt: "BST Trông Trăng" → "bst-trong-trang".
@@ -11152,8 +11254,8 @@ function veQrCk() {
     body.innerHTML = `
 <div class="qr-chua">
   ${ic('alert')}
-  <p><b>Chưa có tài khoản nhận tiền.</b><br>Nhập ngân hàng + số tài khoản ở tab Liên hệ là tạo được mã QR.</p>
-  <button type="button" class="btn-green" onclick="dongQrCk(); document.querySelector('[data-tab=Contact]').click()">Mở tab Liên hệ</button>
+  <p><b>Chưa có tài khoản nhận tiền.</b><br>Nhập ngân hàng + số tài khoản ở Cài đặt web → Đặt hàng &amp; tiền là tạo được mã QR.</p>
+  <button type="button" class="btn-green" onclick="dongQrCk(); moTab('Contact'); ctChonPhan(2)">Mở Cài đặt web</button>
 </div>`
     return
   }
@@ -11711,11 +11813,11 @@ function renderCustomers() {
   el.innerHTML = `
 <div class="table-desktop">
 <table class="data-table">
-  <thead><tr><th>Khách</th><th>SĐT</th><th>Địa chỉ</th><th>Số đơn</th><th>Đã mua</th><th>Lần cuối</th><th></th></tr></thead>
+  <thead><tr><th>Khách</th><th>SĐT</th><th class="kh-dc-o">Địa chỉ</th><th>Số đơn</th><th>Đã mua</th><th>Lần cuối</th><th></th></tr></thead>
   <tbody>${cuShown.map(c => { const k = khSo(c); return `
   <tr class="kh-tr" onclick="viewCustomerOrders(${c.id})">
     <td><span class="kh-ten-o">${khAvatar(c)}<strong>${esc(c.name)}</strong></span></td>
-    <td>${khSdtDep(c.phone)}</td>
+    <td class="kh-sdt-o">${khSdtDep(c.phone)}</td>
     <td class="kh-dc-o">${esc(c.address || '—')}</td>
     <td>${soDon(c)}</td>
     <td>${k.n ? fmtVnd(k.tong) : '—'}</td>
@@ -12033,21 +12135,30 @@ function measureViewport() {
   // Bàn phím đang mở = vùng nhìn thấy thấp hơn cửa sổ > 150px (không tính lúc đang phóng to bằng 2 ngón)
   // → body.phim-dang-mo: form bung kín phần trên bàn phím, tiêu đề + chân form thu 1 dòng (CSS "Bàn phím đang mở")
   const phim = vvPhong < 1.05 && cao - vvCao > 150
+  // --phim = phần cửa sổ bị bàn phím che, --phim-tren = vùng thấy được bị đẩy xuống bao nhiêu (24/12/2026): màn đăng nhập + hộp
+  // xác nhận (Đổi mật khẩu, mã 6 số…) lấy làm đệm để dời lên phần còn thấy. CHỈ khi bàn phím mở: iOS 26.0 đóng bàn phím xong
+  // vẫn báo vùng thấy hụt ~24px (lỗi WebKit 297779) — đừng để khoảng hụt đó làm lệch hộp lúc không gõ.
+  setRootVar('--phim', phim ? Math.max(0, cao - vvCao - vvTren) : 0)
+  setRootVar('--phim-tren', phim ? vvTren : 0)
   if (document.body.classList.contains('phim-dang-mo') !== phim) {
     document.body.classList.toggle('phim-dang-mo', phim)
     if (phim) giuONhapTrongTam()
   }
 }
 
-// Form vừa co lại vì bàn phím → ô đang gõ có thể bị đẩy khuất. Cuộn RIÊNG thân form để ô đó nằm ở 1/3 trên vùng thấy được.
+// Form vừa co lại vì bàn phím → ô đang gõ có thể bị đẩy khuất. Cuộn RIÊNG khung chứa ô (thân form, hộp Bảo mật, màn đăng nhập,
+// hộp xác nhận, khung cuộn chính .content — ô nằm thẳng trong tab như Liên hệ, 24/12/2026) để ô nằm ở 1/3 trên vùng thấy được. Vùng thấy được = phần khung KHÔNG bị bàn phím che: màn đăng nhập + lớp phủ hộp
+// xác nhận vẫn cao cả màn, chỉ đệm né bàn phím (24/12/2026) → đo sau khi đệm trượt xong (.3s).
 // Không dùng scrollIntoView: nó kéo cả trang + lớp phủ trên iOS (xem resetPageScroll).
 function giuONhapTrongTam() {
+  const o = document.activeElement, than = o && o.closest && o.closest('.modal-body, .bm-hop, #loginWrap, .confirm-overlay, .content')
+  if (!than) return
   setTimeout(() => {
-    const o = document.activeElement, than = o && o.closest && o.closest('.modal-body')
-    if (!than) return
-    const r = o.getBoundingClientRect(), k = than.getBoundingClientRect()
-    if (r.top < k.top + 8 || r.bottom > k.bottom - 8) than.scrollTop += r.top - k.top - Math.max(12, (k.height - r.height) / 3)
-  }, 60)
+    if (document.activeElement !== o) return
+    const vv = window.visualViewport, r = o.getBoundingClientRect(), k = than.getBoundingClientRect()
+    const tren = Math.max(k.top, vv ? vv.offsetTop || 0 : 0), duoi = Math.min(k.bottom, vv ? (vv.offsetTop || 0) + vv.height : innerHeight)
+    if (r.top < tren + 8 || r.bottom > duoi - 8) than.scrollTop += r.top - tren - Math.max(12, (duoi - tren - r.height) / 3)
+  }, than.matches('.modal-body, .content') ? 60 : 360)
 }
 
 function initViewportFix() {

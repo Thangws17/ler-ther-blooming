@@ -14,11 +14,11 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
 - **Đọc `localStorage`/`sessionStorage` ở web khách phải bọc `try`** (`docNho()`): máy chặn cookie → đọc là NÉM LỖI. Trước
   08/10/2026 `primeHero()` lỗi ở đó làm trang chủ chỉ còn khung chờ xám. `DOMContentLoaded` giờ chạy từng phần qua
   `chayRieng()` (1 phần lỗi không kéo phần sau chết theo); test-web-khach mục 5 dựng trang chủ với bộ nhớ bị khoá.
-- **Đo lường (GA4 + Clarity):** mã nhập ở admin tab Liên hệ → cột `contact.ga4_id` / `contact.clarity_id`
+- **Đo lường (GA4 + Clarity):** mã nhập ở admin Cài đặt web → Đo lường → cột `contact.ga4_id` / `contact.clarity_id`
   (SQL 20). Web khách chỉ nạp khi mã khớp `MA_GA4` / `MA_CLARITY` — 2 regex này nằm DUY NHẤT ở
   `js/dungchung.js` (từ 11/10/2026; test-do-luong báo đỏ nếu admin/main.js khai lại — trùng tên `const` là lỗi cả trang). Không đếm khi chạy ở localhost/IP, và máy đã đăng nhập admin
   (cờ `lt_mayCuaShop`, đặt trong `showApp()`). Ghi thao tác bằng `doLuong(ten, thamSo)` — gọi sớm cũng được,
-  nó tự xếp hàng chờ tới khi biết có bật hay không. Lưu form Liên hệ phải bỏ cột database chưa có
+  nó tự xếp hàng chờ tới khi biết có bật hay không. Lưu form Cài đặt web phải bỏ cột database chưa có
   (`_contactCot`), không thì chưa chạy SQL 20 là hỏng cả form.
   **Script GA4/Clarity nạp TRỄ (11/10/2026, lùi thêm 23/12/2026)**: `initDoLuong` dựng hàng chờ ngay nhưng script chỉ gắn vào
   trang **3 giây sau `load`** rồi chờ lúc rảnh (≤ 4 giây); khách chạm / gõ thì nạp ở lúc rảnh kế tiếp (≤ 1,5 giây), KHÔNG nạp giữa
@@ -111,6 +111,13 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   nên trước đây 12 ảnh cùng giành mạng, bỏ qua cả "tải khi cuộn tới"). Trang chủ: mẫu nổi bật KHÔNG được ưu tiên
   (nhường ảnh nền) — `productCardHTML(p, uuTien)` chỉ nhận `true` thật, `data.map(productCardHTML)` truyền số thứ tự
   vào tham số 2 nên phải so `=== true`.
+- **Lưới mẫu hoa trang Sản phẩm vẽ 1 LẦN, lọc bằng ẩn/hiện thẻ (24/12/2026)**: `renderProducts(list, grid, q)` vẽ hết
+  `allProducts` một lần (`_theSp` = bảng id → thẻ, nhớ luôn mảng nguồn), bấm chip BST / gõ tìm chỉ bật tắt `hidden` (thứ tự thẻ
+  luôn = thứ tự `allProducts`) — trước đó mỗi phím gõ vẽ lại cả lưới (gõ tìm chậm ~3 lần trên điện thoại chậm). Vẽ lại khi `allProducts` là mảng
+  MỚI (`loadProducts` đặt `_theSp = null`; test gán mảng giả cũng tự vẽ lại). Dòng "Không tìm thấy…" là `.loading` chèn đầu
+  lưới. Test đếm thẻ ĐANG HIỆN (`!x.hidden`), đừng đếm mọi `.product-card`. Ưu tiên ảnh (mục trên) tính theo 4 thẻ đầu của
+  danh sách lúc vẽ. Đổi bộ lọc: tối đa 6 thẻ đang thấy hiện dần (WAAPI, bỏ khi máy bật giảm chuyển động).
+  Đã thử `content-visibility` cho thẻ ngoài màn → BỎ (hàng trượt ngang có thể nháy trắng), đừng thêm lại.
 - **Màu "Vườn kem" như admin (07/11/2026, phương án A "Làm gọn")**: token ở `:root` đầu `css/style.css` (`--bg` kem
   `#F8F5EE`, `--kem-dam`, `--heading` xanh rêu `#1f3a22`, `--text-mid` `#557355`, `--shadow` bóng nâu nhạt). Thẻ trắng nổi
   = nhóm "Thẻ nổi" ở phần 13. Tiêu đề xanh rêu chỉ đặt cho tiêu đề trên nền SÁNG (danh sách ở phần 1) — đặt chung `h1, h2`
@@ -124,6 +131,10 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   "chừa vạch home iPhone" (thanh tab, nút "Đặt mẫu này", form) KHÔNG có tác dụng. Có nó thì trang vẽ tràn tai thỏ khi xoay
   ngang → `.container` lấy lề `max(20px, env(safe-area-inset-left/right))`. Ô nhập trên điện thoại phải ≥ 16px (ô tìm Sản
   phẩm từng 15,2px → iPhone tự phóng to cả trang).
+  **`theme-color` `#F8F5EE` (24/12/2026, 8 trang, test kiểm)**: Android tô thanh địa chỉ Chrome cùng màu kem đầu trang; iOS 26
+  Safari bỏ qua thẻ này, tự lấy màu nền `body` / thanh trên. Ảnh đầu trang chủ trên điện thoại: chữ phủ gần hết ảnh (từ ~20%
+  chiều cao) nên lớp tối `.hero-card::after` bắt đầu từ đỉnh (0,16 → 0,5 ở 36% → 0,8) + bóng chữ nhẹ — ảnh shop đổi được, phải
+  chắc tay cho cả ảnh sáng. Link chân trang trên máy cảm ứng: cả hàng bấm được (`pointer: coarse`, nhìn y cũ).
 - **Ảnh trượt trang chi tiết = khung cuộn ngang bắt dính (07/11/2026)**: `#carouselTrack` `overflow-x: auto` +
   `scroll-snap-type: x mandatory` → khách vuốt tay; mũi tên / ảnh nhỏ gọi `_carGoTo(i)` = `scrollTo`, ảnh nhỏ sáng theo vị
   trí cuộn (`_carTheoDoi`), vị trí hiện tại = `_carIdx()` (hàm, không còn là biến). BỎ tự chuyển 5 giây. Đừng quay lại
@@ -138,7 +149,7 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   → đẩy cả trang xuống 73px (xô bố cục ở mọi trang khi shop bật thông báo). `primeBanner()` lúc mở trang hiện ngay chữ đã
   nhớ, `loadBanner()` tải xong thì sửa cho đúng (đổi chữ / shop tắt → ẩn + quên). Lần ĐẦU vào web vẫn xô ở các trang
   khác trang chủ (trang chủ đã có contact sớm). Khách bấm ✕ → `banner_dismissed` (sessionStorage) thắng mọi thứ.
-- **Chế độ trưng bày (21/12/2026, SQL 38, `contact.dat_hang_web`)**: shop tắt đặt hàng trên web ở admin → Liên hệ.
+- **Chế độ trưng bày (21/12/2026, SQL 38, `contact.dat_hang_web`)**: shop tắt đặt hàng trên web ở admin → Cài đặt web → Đặt hàng & tiền.
   `dangTrungBay()` / `apCheDoBan()` (main.js) gắn `html.trung-bay`; chữ / nút có HAI bộ mặt `.khi-ban` / `.khi-tb` (CSS phần 13
   ẩn bộ không dùng) → thẻ mẫu vẽ trước khi contact về vẫn tự đổi, KHÔNG phải vẽ lại. `<head>` 7 trang đọc `lt_tb` (localStorage)
   để khỏi nháy chữ lần xem sau. `openOrderModal()` là CỬA DUY NHẤT: trưng bày → `moBangNhan()` (bảng 5 kênh `kenhNhanShop()`: Zalo cả hàng +
@@ -147,8 +158,13 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   `TAM_NGUNG_DAT_HANG` → `submitOrder` chuyển sang bảng nhắn). Trưng bày thì `initDoLuong` không nạp Clarity.
   `lockBodyScroll()` ĐẾM số lần khoá: mở bảng / form khi lớp phủ ĐANG mở (bấm 2 lần, database vừa từ chối) thì KHÔNG khoá thêm
   — không thì đóng 1 lần trang vẫn kẹt (lỗi bắt được 21/12, có bài test). Nút thẻ mẫu khi trưng bày ghi "Liên hệ".
+  **Khoá cuộn TRƯỚC khi vẽ, mở khoá thì nhảy về chỗ cũ NGAY (24/12/2026)**: `moBangNhan` / `openOrderModal` gọi
+  `lockBodyScroll()` trước khi gắn HTML vào trang (đọc `scrollY` sau khi vừa sửa trang = bắt trình duyệt tính lại bố cục cả
+  trang, ~190 ms lần mở bảng đầu trên điện thoại chậm). `unlockBodyScroll` tắt tạm `scroll-behavior: smooth` của `html` khi
+  trả trang về chỗ cũ — không thì trang TRÔI từ đầu xuống sau khi đóng bảng (test-web-khach "[sản phẩm] đóng bảng → trang về
+  ĐÚNG chỗ cũ ngay lập tức").
   Test form đặt hoa phải gán `w.dangTrungBay = () => false` (web thật có thể đang trưng bày). Xem thử: `test/xem-web.html?…&tb=1`,
-  `test/xem-admin.html?v=lien&phan=0&tb=1`.
+  `test/xem-admin.html?v=lien&phan=2&tb=1` (phần Đặt hàng & tiền).
 - **Ô đồng ý điều khoản dữ liệu trong form đặt hoa (21/12/2026, Luật BVDLCN 2025)**: `#orderDongY` KHÔNG tick sẵn; chưa tick thì
   `submitOrder` báo tại ô (`khungCuaO` nhận `.dy-o`). Tóm tắt 5 ý trong form ↔ mục `#du-lieu` ở `chinh-sach.html` — sửa 1 bên thì
   sửa cả bên kia. Shop chốt: chính sách KHÔNG nêu tên công cụ (test-do-luong kiểm), không ghi mốc lưu cố định.

@@ -95,7 +95,7 @@ function doiKhung(fr) {
 
   const thieu = []
   for (const f of ['slugVi', 'bstDangHien', 'bstLyDoAn', 'bstSoMau', 'bstCuaMau', 'bstChuaGan',
-                   'bstNhanChu', 'renderCollections', 'renderProductBstChips', 'bstSlugRieng',
+                   'renderCollections', 'renderProductBstChips', 'bstSlugRieng',
                    'layProductBstChon'])
     if (typeof A[f] !== 'function') thieu.push('admin: ' + f)
   for (const f of ['bstDangHien', 'bstMauIds', 'bstCuaMau', 'bstTheoSlug', 'bstAnhBia',
@@ -200,9 +200,6 @@ function doiKhung(fr) {
   test('Mẫu 1 nằm trong 1 bộ', () => bang(A.bstCuaMau(1).map(c => c.id), [10]))
   test('Mẫu 3 chưa thuộc bộ nào', () => bang(A.bstCuaMau(3), []))
   test('Đếm số mẫu từng bộ', () => bang([10, 20, 30].map(A.bstSoMau), [2, 2, 1]))
-  test('Nhãn trên bảng Sản phẩm ghi đủ các bộ', () =>
-    bang(A.bstNhanChu(2), '🌕 BST Trông Trăng, 💝 BST 20/10'))
-  test('Mẫu chưa vào bộ nào được cảnh báo rõ', () => bang(A.bstNhanChu(3), 'chưa vào bộ nào'))
   test('Admin liệt kê đúng mẫu chưa thuộc bộ nào', () => bang(A.bstChuaGan().map(p => p.id), [3]))
 
   // ════════════════════════════════════════════
@@ -224,25 +221,24 @@ function doiKhung(fr) {
     bang(nut, ['all', 'bst-trong-trang'])
   })
 
+  // Lọc / tìm = ẨN thẻ đã vẽ (24/12/2026, main.js renderProducts), không xoá → đếm thẻ ĐANG HIỆN
+  const theHien = () => [...W.document.querySelectorAll('#productsGrid .product-card')].filter(x => !x.hidden)
   test('Xem "Tất cả" → thấy đủ 4 mẫu, kể cả mẫu không thuộc bộ nào', () => {
     dat(W, 'currentBst', 'all'); dat(W, 'prodSearchTerm', '')
     W.applyProductFilters()
-    bang(W.document.querySelectorAll('#productsGrid .product-card').length, 4,
-         'Đây là lá chắn chính: tắt bộ thì mẫu vẫn phải bán được')
+    bang(theHien().length, 4, 'Đây là lá chắn chính: tắt bộ thì mẫu vẫn phải bán được')
   })
 
   test('Lọc theo bộ đang hiện → chỉ mẫu của bộ đó', () => {
     dat(W, 'currentBst', 'bst-trong-trang')
     W.applyProductFilters()
-    const ten = [...W.document.querySelectorAll('#productsGrid .product-name')].map(e => e.textContent.trim())
-    bang(ten.length, 2)
+    bang(theHien().length, 2)
   })
 
   test('Mẫu 4 chỉ thuộc bộ đang TẮT → vẫn còn ở "Tất cả"', () => {
     dat(W, 'currentBst', 'all')
     W.applyProductFilters()
-    const html = W.document.getElementById('productsGrid').innerHTML
-    if (!html.includes('Mix Garden pastel')) throw new Error('mẫu bị biến mất khỏi web khi tắt bộ')
+    if (!theHien().some(x => x.textContent.includes('Mix Garden pastel'))) throw new Error('mẫu bị biến mất khỏi web khi tắt bộ')
   })
 
   test('Link lạ ?bst=khong-co-that → không có bộ nào khớp', () =>
@@ -251,7 +247,7 @@ function doiKhung(fr) {
   test('Tìm theo tên bộ sưu tập cũng ra mẫu', () => {
     dat(W, 'currentBst', 'all'); dat(W, 'prodSearchTerm', 'trong trang')
     W.applyProductFilters()
-    bang(W.document.querySelectorAll('#productsGrid .product-card').length, 2)
+    bang(theHien().length, 2)
     dat(W, 'prodSearchTerm', '')
   })
 

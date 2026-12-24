@@ -227,6 +227,11 @@ html:active-view-transition-type(sang-trai)::view-transition-new(root) { animati
   margin-bottom:16px; font-weight:700;
 }
 .footer-col li { margin-bottom:8px; }
+@media (pointer: coarse) {
+  /* Ngón tay: cả hàng bấm được (chữ cao 18px, khe 8px giữa 2 link trước đây bấm trượt) — khoảng cách nhìn y như cũ */
+  .footer-col li { margin-bottom:0; }
+  .footer-col a { display:inline-block; padding:4px 0; }
+}
 .footer-col a  { color:rgba(255,255,255,.6); font-size:.9rem; transition:color .2s; }
 @media (hover: hover) and (pointer: fine) { .footer-col a:hover { color:var(--green-light); } }
 .footer-bottom {
@@ -517,7 +522,10 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
   /* Trang chủ */
   .hero { padding: 12px 0 4px; }
   .hero-card { min-height: 430px; border-radius: 20px; }
-  .hero-card::after { background: linear-gradient(180deg, rgba(10,26,10,0) 30%, rgba(10,26,10,.75) 100%); }
+  /* Lớp tối dưới chữ (24/12/2026): trên điện thoại chữ phủ gần hết ảnh (từ ~20% chiều cao) — lớp tối cũ bắt đầu ở 30% nên
+     tiêu đề trắng nằm trên phần ảnh gần như không phủ → ảnh hoa sáng màu là chữ chìm mất. Ảnh nền shop đổi được nên phải chắc tay. */
+  .hero-card::after { background: linear-gradient(180deg, rgba(10,26,10,.16) 0%, rgba(10,26,10,.5) 36%, rgba(10,26,10,.8) 100%); }
+  .hero h1, .hero p { text-shadow: 0 1px 14px rgba(0,0,0,.28); }
   .hero-content { padding: 20px 18px 22px; text-align: left; }
   .hero h1 { font-size: 1.75rem; }
   .hero p { font-size: .9rem; margin-bottom: 16px; }
@@ -619,6 +627,8 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
   overflow:hidden; box-shadow:var(--shadow);
   transition:var(--t); display:flex; flex-direction:column;
 }
+.product-card[hidden] { display:none; }
+.products-grid > .loading { grid-column:1/-1; }   /* "Không tìm thấy…" trải hết bề ngang lưới, không bó trong 1 cột */   /* lọc bộ sưu tập / tìm = ẩn thẻ (main.js renderProducts); display:flex ở trên đè mất [hidden] */
 /* KHÔNG nhấc thẻ: transform của thẻ là của hiệu ứng hiện dần (.reveal) */
 .product-img {
   aspect-ratio:4/5; position:relative; overflow:hidden;

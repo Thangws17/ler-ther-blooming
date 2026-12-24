@@ -105,7 +105,7 @@ Từ 24/12/2026 mỗi người đăng nhập trang quản lý bằng **tài kho�
 khoản **quyền ngang nhau**: xem, sửa được mọi thứ như nhau. Nhớ tài khoản nào thì vào bằng tài khoản đó.
 
 Lợi: mã 6 số nằm trên điện thoại của chính mình; "Đăng xuất mọi máy", "Đổi mật khẩu" không làm phiền người kia;
-lịch sử đổi tài khoản nhận tiền (tab Liên hệ) và mail cảnh báo ghi rõ **ai** đổi.
+lịch sử đổi tài khoản nhận tiền (Cài đặt web → Đặt hàng & tiền) và mail cảnh báo ghi rõ **ai** đổi.
 
 **Thêm tài khoản** (làm 1 lần, khoảng 3 phút, người đang có tài khoản làm):
 

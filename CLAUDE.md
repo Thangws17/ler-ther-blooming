@@ -136,6 +136,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Web lưu sẵn trong máy — người giữ nhà `/sw.js` (23/12/2026): thêm trang / CSS / JS thì sửa `KHUNG`; ĐỌC HẾT nội dung ngay khi tải; tắt khẩn cấp = `TU_GO` + `SW_BAT`
 - Font tự lưu ở `fonts/` (23/12/2026): thứ tự khai báo latin-ext → vietnamese → latin là cố ý; đổi font = đặt TÊN file mới
 - Ảnh nền trang chủ hiện ngay khi tải xong (`datAnh` + `html.hero-xong`, 23/12/2026); tải trước trang kế tiếp (`speculationrules`)
+- Lưới mẫu hoa vẽ 1 lần rồi lọc bằng ẩn/hiện thẻ (`renderProducts`, `_theSp`) — test đếm thẻ ĐANG HIỆN; khoá cuộn TRƯỚC khi vẽ bảng, mở khoá về chỗ cũ ngay (24/12/2026)
 
 **[Admin — khung màn hình, iPhone, ô nhập, form](huong-dan/ky-thuat/admin-khung-man-hinh.md)**
 - Admin có CSP bằng thẻ `<meta>`
@@ -157,6 +158,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Dải trượt ngang + chuột
 - Ô tìm `.filter-search`: `:focus` chỉ đổi `background-color`, KHÔNG viết tắt `background:` (xoá mất kính lúp, 22/12/2026)
 - Admin cài như app (23/12/2026): `admin/sw.js` KHÔNG lưu gì; app tự tải lại sau 30 phút chạy nền — thêm loại hộp mới thì thêm vào `dangDoViec()`
+- iPhone app iOS 26 (24/12/2026): dải tai thỏ lấy màu nền `body` / phần tử fixed chạm mép trên (bỏ qua `theme-color`); `viewport-fit=cover` + `--an-day` cho vạch Home; bàn phím: `--phim`/`--phim-tren`, khung cuộn có ô nhập phải nằm trong `giuONhapTrongTam()`
 
 **[Admin — từng tab (Đơn hàng, Báo cáo, Khách hàng, Sản phẩm…)](huong-dan/ky-thuat/admin-tung-tab.md)**
 - Mảng `orders` CHỈ chứa trang đơn đang xem, không phải cả bảng
@@ -178,7 +180,8 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Lọc thanh toán ở Đơn hàng (21/10/2026)
 - Lọc trạng thái + thanh toán trên điện thoại = nút "Lọc" + bảng trượt (07/11/2026)
 - Nguyên liệu: so tên bằng `tenKhoa()`, KHÔNG so chuỗi y hệt (12/11/2026)
-- Tab Liên hệ chia 6 phần, mỗi lần hiện 1 phần (12/11/2026, kiểu A)
+- Menu admin chia nhóm (`.nav-nhom`, 24/12/2026) — thêm tab thì đặt đúng nhóm + sửa bài "Menu chia nhóm"
+- Cài đặt web (= tab `Contact`, tên cũ Liên hệ) chia 6 phần `data-phan`, phần 5 = Nhật ký cập nhật; `#Changelog` cũ → `tabThat()` (24/12/2026)
 - Xác thực 2 lớp (23/12/2026): Đăng xuất = `scope: 'local'` (mặc định thư viện là MỌI máy); nhập lại mật khẩu dùng client phụ (giữ phiên `aal2`); ảnh QR phải mã hoá lại
 
 **[Dùng chung web + admin, và luật viết code](huong-dan/ky-thuat/dung-chung.md)**
@@ -202,7 +205,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Script Python in tiếng Việt ra cửa sổ lệnh Windows bị lỗi `UnicodeEncodeError`
 - Báo lỗi nhập liệu NGAY TẠI Ô (`baoLoiO`), không dùng thông báo nổi (08/11/2026)
 - Thanh cuộn KHÔNG được chạm góc bo (12/11/2026) — viền trong suốt đẩy thanh cuộn vào trong
-- Thanh tab dưới (web + admin) dùng `bamNhanh` + admin đổi tab "vẽ trước, nạp sau" (08/11/2026)
+- Thanh tab dưới (web + admin) dùng `bamNhanh` + admin đổi tab "vẽ trước, nạp sau" (08/11/2026); `bamNhanh` nuốt "click ma" của Android (24/12/2026)
 
 **[Kiểm thử (test) và xem thử bằng dữ liệu giả](huong-dan/ky-thuat/kiem-thu.md)**
 - Xem admin với dữ liệu giả
@@ -233,4 +236,4 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 
 ## Quy trình làm việc
 
-Code xong → chạy local → `python test/chay-tat-ca.py` (phải "tất cả đạt") → **mở sẵn trình duyệt** cho chủ shop tự xem (đừng chỉ dán URL) → họ xác nhận → mới push → verify bản live → soạn sẵn câu SQL `insert into changelog ...` đưa họ dán (tab 📝 Cập nhật) để Ler cùng đọc.
+Code xong → chạy local → `python test/chay-tat-ca.py` (phải "tất cả đạt") → **mở sẵn trình duyệt** cho chủ shop tự xem (đừng chỉ dán URL) → họ xác nhận → mới push → verify bản live → soạn sẵn câu SQL `insert into changelog ...` đưa họ dán (SQL Editor, hoặc tự thêm ở admin → Cài đặt web → Nhật ký) để Ler cùng đọc.

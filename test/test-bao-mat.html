@@ -156,6 +156,7 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     const quet = buoc => dauVet(d).forEach(x => lot.add(`[${buoc}] ${x}`))
 
     nhom(`A. Admin ${rong}px — mở từng tab, từng form với dữ liệu độc`)
+    // "Changelog" = link cũ, giờ mở Cài đặt web → phần Nhật ký (24/12/2026) — vẫn vẽ danh sách nhật ký với dữ liệu độc
     const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact', 'Tools']
     for (const tab of TABS) { try { w.applyTab(tab) } catch (e) { loi.push(tab + ': ' + e.message) } await cho(300); quet(tab) }
     w.cacheOrders(dl.orders)

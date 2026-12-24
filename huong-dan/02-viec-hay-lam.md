@@ -69,7 +69,7 @@ Cuối cùng in ra `TỔNG KẾT: 13/13 mục đạt — tất cả đạt` (12 
    ```bash
    curl --ssl-no-revoke -s https://lertherblooming.vn/ | head
    ```
-4. **Ghi nhật ký:** admin → tab **Cập nhật** → thêm bản cập nhật mới (hoặc dán câu SQL `insert into changelog …` mà Claude soạn sẵn)
+4. **Ghi nhật ký:** admin → **Cài đặt web** → phần **Nhật ký** → thêm bản cập nhật mới (hoặc dán câu SQL `insert into changelog …` mà Claude soạn sẵn)
    để Ler cùng đọc và góp ý.
 
 > Làm cùng Claude: Claude chỉ đẩy lên mạng **khi bạn nói rõ** ("push đi"). Quy trình quen thuộc là: Claude sửa → chạy
@@ -115,7 +115,9 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Đăng mẫu hoa mới, đổi giá, chọn mẫu lên trang chủ (ngôi sao) | Tab **Sản phẩm** |
 | Mở / tắt / hẹn ngày cho bộ sưu tập | Tab **Bộ sưu tập** |
 | Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
-| Sửa số điện thoại, địa chỉ, chính sách, tài khoản nhận tiền, mã đo lường | Tab **Liên hệ** |
+| Sửa số điện thoại, địa chỉ, ảnh trang chủ, thông báo đầu trang, chính sách, tài khoản nhận tiền, mã đo lường; bật / tắt đặt hàng trên web | Mục **Cài đặt web** (nhóm *Trang web* trên menu) |
+| Mở xem web khách | Cài đặt web → nút **Xem website** (góc trên bên phải) |
+| Đọc / ghi nhật ký cập nhật web, góp ý cho nhau | Cài đặt web → phần **Nhật ký** |
 | Sao lưu dữ liệu, bật / tắt xác thực 2 lớp, đổi mật khẩu, đăng xuất mọi máy, làm nhẹ ảnh cũ | Mục **Công cụ** (cuối menu) |
 | Thêm / gỡ người quản trị (vd tài khoản riêng cho Ler), quên mật khẩu | Supabase + file `supabase/41_nguoi_quan_tri.sql` — xem [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 6 |
 
@@ -136,7 +138,7 @@ trang "Chưa có mạng", có mạng lại là tự vào.
 
 ## 7. Đo lượt xem web (Google Analytics + Clarity)
 
-Mã đã được dán sẵn ở admin → tab **Liên hệ**. Muốn tắt đo lường thì xoá trống 2 ô đó. Web chỉ đếm lượt xem trên trang thật;
+Mã đã được dán sẵn ở admin → **Cài đặt web** → phần **Đo lường**. Muốn tắt đo lường thì xoá trống 2 ô đó. Web chỉ đếm lượt xem trên trang thật;
 máy đã đăng nhập admin (máy của shop) sẽ không bị đếm để số liệu không lẫn lượt xem của chính shop.
 
 - Google Analytics: <https://analytics.google.com> (lượt xem, khách tới từ đâu).

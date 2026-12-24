@@ -179,11 +179,20 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   "Bóng mờ" bấm Lưu không ăn (lỗi thật tới 22/12). `saveMaterialEdit` dùng `nlKhop` + `khop.id !== id`. Tên cũ viết thường: mở ra
   bấm Lưu là tự viết hoa (dòng chi phí cũ đổi theo). Bảng Nguyên liệu: chip loại (`mtLoai`, đếm theo kết quả tìm), "gần nhất
   dd/mm" (dòng đầu mỗi tên trong `nlDong`), không còn thùng rác từng hàng — Xoá nằm trong bảng sửa.
-- **Tab Liên hệ chia 6 phần, mỗi lần hiện 1 phần (12/11/2026, shop chọn kiểu A cho cả điện thoại + máy tính)** — thanh
-  `#ctTabs` (Liên hệ · Ảnh web · Banner · Chính sách · Chuyển khoản · Đo lường; điện thoại xếp 3 × 2), `ctChonPhan(i)` ẩn/hiện
-  `section.ct-muc` bằng `hidden`, nhớ phần đang mở ở `lt_ctPhan`. Vẫn MỘT form `#contactForm`: Lưu là lưu cả 6 phần; sửa mà
-  chưa lưu → chấm cam (`ctDanhDauDoi`, xoá ở `ctBoDanhDau` sau khi nạp / lưu). Báo lỗi ô thuộc phần đang ẩn thì gọi
-  `ctMoPhanCua(id)` TRƯỚC `baoLoiO`. Mỗi ô có biểu tượng (`label.fx-in`); logo Facebook/Instagram/TikTok/Threads là SVG đặc
+- **Menu admin chia nhóm (24/12/2026)**: `.nav-nhom` (chữ nhóm: Bán hàng · Sổ sách · Trang web) đứng NGAY TRONG
+  `<nav class="sidebar-nav">` giữa các nút, `.nav-chia` (vạch) trước Công cụ. Thêm tab mới: đặt nút vào đúng nhóm + sửa bài
+  "Menu chia nhóm" trong test-admin-giao-dien (nó ghi cả thứ tự). Menu KHÔNG còn mục "Cập nhật" và link "Xem website".
+- **Cài đặt web = tab `Contact` cũ (tên trong code giữ nguyên `panelContact` / `loadContact`), chia 6 phần, mỗi lần hiện 1
+  phần (12/11/2026 kiểu A; 24/12/2026 đổi tên + gom Nhật ký)** — thanh `#ctTabs`: 0 Thông tin shop · 1 Ảnh & thông báo
+  (ảnh trang chủ + thông báo đầu trang) · 2 Đặt hàng & tiền (công tắc đặt hàng `#ctBanO` + chuyển khoản) · 3 Chính sách ·
+  4 Đo lường · 5 **Nhật ký** (bảng `changelog`; điện thoại xếp 3 × 2). Mỗi khối mang `data-phan="<số>"`; `ctChonPhan(i)` ẩn/hiện
+  MỌI `#panelContact [data-phan]` bằng `hidden` (một phần có thể gồm nhiều khối, khối có thể nằm ngoài form như `#ctBanO`),
+  phần 5 ẩn luôn cả `#contactForm` + nạp `loadChangelog()`. Nhớ phần đang mở ở `lt_ctPhan2` (số mới, khác `lt_ctPhan` cũ).
+  Link cũ `#Changelog` vẫn mở được: `tabThat()` đổi sang `Contact` + đặt `_ctPhanCho = 5` (dùng ở `showApp` lẫn `applyTab`).
+  Nút "Xem website" nằm ở thanh trên của Cài đặt web (`.ct-xem-web`). Vẫn MỘT form `#contactForm`: Lưu là lưu cả 5 phần cài
+  đặt; sửa mà chưa lưu → chấm cam (`ctDanhDauDoi`, xoá ở `ctBoDanhDau` sau khi nạp / lưu). Báo lỗi ô thuộc phần đang ẩn thì gọi
+  `ctMoPhanCua(id)` TRƯỚC `baoLoiO`. Chuyển thứ tự / thêm phần: sửa `data-phan` + `CT_PHAN_NHAT_KY` + nhóm 7b của
+  test-admin-giao-dien. Mỗi ô có biểu tượng (`label.fx-in`); logo Facebook/Instagram/TikTok/Threads là SVG đặc
   `.ic-mxh` (class `.ic` đặt `fill:none` → logo đặc sẽ tàng hình). Lưới ô phải `minmax(0, 1fr)`: ô có biểu tượng giữ bề
   rộng tối thiểu → `1fr` thường làm trang tràn 172px ở 390px. Ô banner là textarea 3 dòng nhưng web hiện 1 dòng: Enter bị
   chặn, `saveContact` gộp xuống dòng thành dấu cách. Xem thử: `/test/xem-admin.html?v=lien&phan=0…5`.

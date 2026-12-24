@@ -87,7 +87,8 @@ function nutCoEmoji(goc) {
 }
 
 ;(async function main() {
-  const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact', 'Tools']
+  // "Changelog" (Nhật ký cập nhật) không còn là tab riêng từ 24/12/2026 — giờ là phần Nhật ký trong Cài đặt web (nhóm 7b kiểm)
+  const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Contact', 'Tools']
 
   for (const [rong, cao, ten] of [[390, 780, 'điện thoại 390px'], [1280, 860, 'máy tính 1280px']]) {
     const A = await moAdmin(rong, cao)
@@ -182,6 +183,18 @@ function nutCoEmoji(goc) {
         const nut = d.querySelector('.nav-item[data-tab="Tools"]')
         bang([nut?.textContent.trim(), nut === [...d.querySelectorAll('.sidebar-nav .nav-item')].pop()], ['Công cụ', true])
         bang(!!d.getElementById('i-tool')?.querySelector('path'), true)
+      })
+      // ── Menu chia nhóm + Cài đặt web (24/12/2026, shop chọn đề xuất "menu 4 nhóm", Xem website + Nhật ký vào Cài đặt web) ──
+      test('Menu chia nhóm Bán hàng · Sổ sách · Trang web, đúng mục trong từng nhóm; Công cụ đứng riêng cuối, sau 1 vạch', () => {
+        const ds = [...d.querySelectorAll('.sidebar-nav > *')].map(x => x.classList.contains('nav-nhom') ? '#' + x.textContent.trim()
+          : x.classList.contains('nav-chia') ? '|' : x.dataset.tab)
+        bang(ds.join(' '), '#Bán hàng Orders Delivery Customers #Sổ sách Expenses Reports #Trang web Products Collections Gallery Testimonials Contact | Tools')
+      })
+      test('Mục "Liên hệ" đổi tên "Cài đặt web"; menu không còn "Cập nhật" + "Xem website" (đã vào trong Cài đặt web)', () => {
+        bang(d.querySelector('.nav-item[data-tab="Contact"]').textContent.trim(), 'Cài đặt web')
+        bang(d.querySelector('.nav-item[data-tab="Changelog"]'), null)
+        bang(d.querySelector('.sidebar a[href="../"]'), null)
+        bang(id('panelChangelog'), null)
       })
       test('Ô sao lưu vẫn còn đủ id (test-sao-luu dựa vào)', () =>
         bang(['backupBox', 'backupLast', 'backupStatus', 'backupBtn'].every(x => id(x)), true))
@@ -1077,18 +1090,35 @@ function nutCoEmoji(goc) {
       w.closeMaterialEditModal(); await cho(50)
       A.dl.expenses.splice(A.dl.expenses.length - chiTC.length)
 
-      // ── Liên hệ chia 6 phần (12/11/2026, kiểu A) ──
-      nhom('7b. Liên hệ — 6 phần')
+      // ── Cài đặt web chia 6 phần (12/11/2026 kiểu A; 24/12/2026: tên cũ "Liên hệ", Ảnh + Banner gộp 1 phần, thêm phần Nhật ký) ──
+      nhom('7b. Cài đặt web — 6 phần')
       Object.assign(A.dl.contact[0], { banner_text: '', banner_active: false })   // database giả có đủ cột banner như thật
       w.applyTab('Contact'); await cho(300)
-      const phanHien = () => [...d.querySelectorAll('#contactForm > .ct-muc')].filter(s => !s.hidden)
-      w.ctChonPhan(2); await cho(30)
-      test('Bấm "Banner" → chỉ hiện đúng 1 phần (có ô nội dung banner)', () => {
-        bang(phanHien().length, 1); bang(!!phanHien()[0].querySelector('#ctBanner'), true)
-        bang(d.querySelector('#ctTabs > button.on').textContent.trim(), 'Banner')
+      const khoiHien = () => [...d.querySelectorAll('#panelContact [data-phan]')].filter(k => !k.hidden)
+      const nutOn = () => d.querySelector('#ctTabs > button.on').textContent.trim()
+      test('Tên 6 phần theo thứ tự', () => bang([...d.querySelectorAll('#ctTabs > button')].map(b => b.textContent.trim()),
+        ['Thông tin shop', 'Ảnh & thông báo', 'Đặt hàng & tiền', 'Chính sách', 'Đo lường', 'Nhật ký']))
+      test('Nút "Xem website" nằm ở đầu Cài đặt web, mở web khách ở thẻ mới', () => {
+        const a = d.querySelector('#panelContact .panel-topbar a.ct-xem-web')
+        bang([a?.getAttribute('href'), a?.target, a?.textContent.trim()], ['../', '_blank', 'Xem website'])
+        const r = a.getBoundingClientRect(); bang(r.width > 0 && r.right <= w.innerWidth, true)
+      })
+      w.ctChonPhan(1); await cho(30)
+      test('Bấm "Ảnh & thông báo" → hiện đúng 2 khối: ảnh trên web + thông báo đầu trang (banner)', () => {
+        bang(khoiHien().length, 2); bang(!!khoiHien()[0].querySelector('#heroImgInput'), true); bang(!!khoiHien()[1].querySelector('#ctBanner'), true)
+        bang(nutOn(), 'Ảnh & thông báo')
       })
       id('ctBanner').value = 'Nhận đặt hoa\n20/11'; id('ctBanner').dispatchEvent(new w.Event('input', { bubbles: true }))
-      test('Sửa mà chưa Lưu → ô "Banner" có chấm cam', () => bang(d.querySelectorAll('#ctTabs > button')[2].classList.contains('doi'), true))
+      test('Sửa mà chưa Lưu → nút "Ảnh & thông báo" có chấm cam', () => bang(d.querySelectorAll('#ctTabs > button')[1].classList.contains('doi'), true))
+      w.ctChonPhan(2); await cho(30)
+      test('Bấm "Đặt hàng & tiền" → công tắc Đặt hàng trên web (ngoài form) + tài khoản nhận chuyển khoản', () => {
+        bang(khoiHien().map(k => k.id || (k.querySelector('#ctSoTk') ? 'ck' : '?')), ['ctBanO', 'ck'])
+        bang(id('ctBanO').closest('form'), null)
+      })
+      test('Công tắc Đặt hàng chỉ hiện ở phần "Đặt hàng & tiền"', () => {
+        w.ctChonPhan(0); const an0 = id('ctBanO').hidden; w.ctChonPhan(2)
+        bang([an0, id('ctBanO').hidden], [true, false])
+      })
       id('ctGa4').value = 'sai-ma'
       await w.saveContact({ preventDefault() {}, target: id('contactForm') }); await cho(50)
       test('Mã đo lường sai khi đang ở phần khác → tự mở phần "Đo lường" để thấy ô báo lỗi', () =>
@@ -1100,10 +1130,25 @@ function nutCoEmoji(goc) {
         bang(A.nhatKy.slice(dauLh).find(x => x.ten === 'contact' && x.lenh === 'update')?.v.banner_text, 'Nhận đặt hoa 20/11')
         bang(d.querySelectorAll('#ctTabs > button.doi').length, 0)
       })
-      test('Phần Liên hệ: mọi ô nhập đều có nhãn đọc được', () => {
+      test('Cài đặt web: mọi ô nhập đều có nhãn đọc được', () => {
         const thieu = [...d.querySelectorAll('#contactForm input:not([type=hidden]):not([type=file]), #contactForm textarea, #contactForm select')]
           .filter(x => !x.labels || ![...x.labels].some(l => l.textContent.trim())).map(x => x.name)
         bang(thieu, [])
+      })
+      w.ctChonPhan(5); await cho(200)
+      test('Bấm "Nhật ký" → ẩn form + nút Lưu, hiện nhật ký cập nhật (trước là mục "Cập nhật" riêng ở menu)', () => {
+        bang([id('contactForm').hidden, getComputedStyle(id('contactForm')).display], [true, 'none'])
+        bang(d.querySelectorAll('#changelogList .cl-card').length, A.dl.changelog.length)
+        bang(!!d.querySelector('#panelContact .ct-nk button[onclick^="openChangelogModal"]'), true)
+      })
+      w.applyTab('Orders'); await cho(100)
+      w.applyTab('Contact'); await cho(300)
+      test('Rời tab rồi quay lại → vẫn đúng phần đang xem (Nhật ký)', () => bang(nutOn(), 'Nhật ký'))
+      w.ctChonPhan(0); w.applyTab('Orders'); await cho(100)
+      w.applyTab('Changelog'); await cho(300)
+      test('Link cũ #Changelog (F5, nút Back, link đã lưu) → mở Cài đặt web, đúng phần Nhật ký', () => {
+        bang([id('panelContact').style.display, nutOn(), w.eval('_tabDang')], ['block', 'Nhật ký', 'Contact'])
+        bang(d.querySelector('.nav-item.active')?.dataset.tab, 'Contact')
       })
       w.ctChonPhan(0)
       w.eval('materials').splice(0, w.eval('materials').length, ...w.eval('materials').filter(m => m.id < 30))
@@ -1513,6 +1558,33 @@ function nutCoEmoji(goc) {
       A.f.style.width = '1280px'; await cho(200)
       test('Màn 1280px: lại là bảng', () =>
         bang(getComputedStyle(d.querySelector('#expensesTable .table-desktop')).display === 'none', false))
+
+      nhom('12c. Laptop màn thấp + cửa sổ nửa màn hình — 24/12/2026')
+      // Laptop 1366×768: phần trang chỉ cao ~657px → "Xem website" + "Đăng xuất" từng bị đẩy khuất dưới đáy menu, không cuộn tới
+      A.f.style.width = '1366px'; A.f.style.height = '657px'; await cho(250)
+      test('Laptop 1366×657: menu bên cuộn được + nút Đăng xuất nằm trong màn', () => {
+        bang(getComputedStyle(d.querySelector('.sidebar')).overflowY, 'auto')
+        const r = d.querySelector('.logout-btn').getBoundingClientRect()
+        if (r.bottom > w.innerHeight + 1) throw new Error('nút Đăng xuất ở ' + Math.round(r.top) + '→' + Math.round(r.bottom) + 'px, màn cao ' + w.innerHeight)
+      })
+      // Cửa sổ chia đôi màn 1920 (~960px): bảng Khách hàng gãy SĐT 3 dòng; 6 nút phần ở Liên hệ cắt mất "Đo lường"
+      A.f.style.width = '960px'; A.f.style.height = '860px'; await cho(250)
+      w.applyTab('Customers'); await cho(400)
+      test('Cửa sổ 960px: bảng Khách hàng ẩn cột Địa chỉ, SĐT 1 dòng, không tràn ngang', () => {
+        bang(getComputedStyle(d.querySelector('#customersTable th.kh-dc-o')).display, 'none')
+        bang(getComputedStyle(d.querySelector('#customersTable td.kh-sdt-o')).whiteSpace, 'nowrap')
+        const c = d.querySelector('.content'); if (c.scrollWidth > c.clientWidth + 1) throw new Error('tràn ngang ' + (c.scrollWidth - c.clientWidth) + 'px')
+      })
+      w.applyTab('Contact'); await cho(400)
+      test('Cửa sổ 960px: 6 nút phần ở tab Liên hệ nằm trọn, không cắt chữ', () => {
+        const khung = d.querySelector('.ct-tabs').getBoundingClientRect()
+        bang([...d.querySelectorAll('.ct-tabs button')].filter(b => b.getBoundingClientRect().right > khung.right + 1 || b.scrollWidth > b.clientWidth + 1)
+          .map(b => b.textContent.trim()), [])
+      })
+      A.f.style.width = '1280px'; await cho(200)
+      w.applyTab('Customers'); await cho(400)
+      test('Màn 1280px: bảng Khách hàng có lại cột Địa chỉ', () =>
+        bang(getComputedStyle(d.querySelector('#customersTable th.kh-dc-o')).display, 'table-cell'))
       test('Không lỗi JS nào trong suốt quá trình', () => bang(A.loi, []))
     }
     if (rong === 390) test('Không lỗi JS nào trong suốt quá trình (điện thoại)', () => bang(A.loi, []))

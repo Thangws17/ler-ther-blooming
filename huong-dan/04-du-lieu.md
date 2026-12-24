@@ -14,12 +14,12 @@ vì admin có kiểm lỗi còn Table Editor thì không.
 | `gallery` | Ảnh hoa thật đã giao + chú thích | Công khai | Web: Khoảnh khắc · Admin: tab Khoảnh khắc |
 | `gallery_categories` | Nhóm ảnh (= album) của Khoảnh khắc | Công khai | (như trên) |
 | `testimonials` | Lời khen của khách | Công khai | Web: Trang chủ · Admin: tab Đánh giá |
-| `contact` | **1 dòng cài đặt chung**: SĐT, Zalo, mạng xã hội, ảnh đầu trang chủ, nội dung chính sách, "thông tin chung" dưới mọi mẫu, tài khoản nhận chuyển khoản, mã đo lường | Công khai | Mọi trang web · Admin: tab Liên hệ |
+| `contact` | **1 dòng cài đặt chung**: SĐT, Zalo, mạng xã hội, ảnh đầu trang chủ, nội dung chính sách, "thông tin chung" dưới mọi mẫu, tài khoản nhận chuyển khoản, mã đo lường | Công khai | Mọi trang web · Admin: Cài đặt web |
 | `orders` | **Đơn hàng**: khách, SĐT, mẫu hoa, số lượng, giá, phí ship, tổng, địa chỉ, ngày giao, ghi chú, lời thiệp, trạng thái, thanh toán / cọc, nguồn khách | **Chỉ shop** | Admin: Tổng quan, Đơn hàng, Lịch giao, Báo cáo |
 | `customers` | Sổ khách: tên, SĐT (không trùng), địa chỉ | **Chỉ shop** | Admin: tab Khách hàng |
 | `expenses` | Sổ chi phí: ngày, loại, món, số lượng, đơn giá, số tiền, ảnh hoá đơn | **Chỉ shop** | Admin: Sổ chi phí, Báo cáo |
 | `materials` | Sổ tay nguyên liệu: tên + giá lần mua gần nhất (gõ vài chữ là gợi ý) | **Chỉ shop** | Admin: Sổ chi phí → Nguyên liệu |
-| `changelog` | Nhật ký các lần cập nhật web + góp ý | **Chỉ shop** | Admin: tab Cập nhật |
+| `changelog` | Nhật ký các lần cập nhật web + góp ý | **Chỉ shop** | Admin: Cài đặt web → Nhật ký |
 | `quan_tri` | Danh sách email được quyền vào admin | **Chỉ shop** | Thêm bằng SQL (file 24) |
 | `nhat_ky_tai_khoan` | Lịch sử đổi tài khoản nhận tiền (chống bị đổi lén) | **Chỉ shop**, không ai sửa/xoá được | Admin: bảng mã QR cảnh báo nếu vừa đổi |
 | `app_settings` | Mã bí mật gửi email (Brevo), email nhận báo | **Không ai** đọc được từ web, kể cả admin | Chỉ sửa trong SQL Editor |

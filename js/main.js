@@ -426,6 +426,7 @@ async function loadProducts() {
   if (!grid) return;
 
   grid.innerHTML = skeletonCards(6);
+  _theSp = null;   // lưới vẽ lại từ đầu (bấm "Thử lại" sau khi mạng lỗi)
 
   // Bộ lọc dựng từ Bộ sưu tập đang hiện (bảng collections), không còn danh mục
   const [prodRes] = await Promise.all([
@@ -463,6 +464,10 @@ function buildProductFilterTabs() {
 function veBstBanner(c) {
   const el = document.getElementById('bstBanner');
   if (!el) return;
+  // Cùng bộ đang hiện (vd đang gõ tìm) → giữ nguyên, khỏi tạo lại ảnh bìa mỗi lần gõ 1 chữ
+  const khoa = c ? String(c.id) : '';
+  if (el.dataset.bst === khoa) return;
+  el.dataset.bst = khoa;
   if (!c) { el.innerHTML = ''; return; }
   const n = bstMauIds(c.id).length;
   el.innerHTML = `
@@ -475,14 +480,50 @@ function veBstBanner(c) {
 </div>`;
 }
 
-function renderProducts(list, grid) {
-  if (!list.length) {
+// Lưới Sản phẩm vẽ thẻ MỘT lần; bấm chip bộ sưu tập / gõ tìm chỉ ẨN–HIỆN thẻ (24/12/2026). Trước đó mỗi lần bấm chip hay gõ
+// 1 chữ là xoá đi vẽ lại cả ~65 thẻ — đo máy chậm (CPU chậm 4 lần) 0,15–0,35 giây mỗi lần, gõ tìm thấy rõ khựng.
+// Thứ tự thẻ trong lưới = thứ tự allProducts → lọc xong vẫn đúng thứ tự shop xếp. Danh sách mẫu bị thay (tải lại) → tự vẽ lại.
+let _theSp = null;   // Map id mẫu → thẻ đã vẽ (null = chưa vẽ); _theSp.nguon = mảng allProducts lúc vẽ
+function renderProducts(list, grid, q = '') {
+  if (!allProducts.length) {
+    _theSp = null;
     grid.innerHTML = `<div class="loading"><div class="l-icon">${ic('flower')}</div><p>Chưa có sản phẩm trong mục này.</p></div>`;
     return;
   }
-  grid.innerHTML = list.map((p, i) => productCardHTML(p, i < 4)).join('');
-  wireOrderButtons();
-  initScrollReveal(grid);
+  const lanDau = !_theSp || _theSp.nguon !== allProducts;
+  if (lanDau) {
+    const uuTien = new Set(list.slice(0, 4).map(p => p.id));   // 4 thẻ đầu khách thấy: ảnh tải trước
+    grid.innerHTML = allProducts.map(p => productCardHTML(p, uuTien.has(p.id))).join('');
+    const the = grid.querySelectorAll(':scope > .product-card');
+    _theSp = new Map(allProducts.map((p, i) => [p.id, the[i]]));
+    _theSp.nguon = allProducts;
+    wireOrderButtons();
+  }
+  const hien = new Set(list.map(p => p.id));
+  _theSp.forEach((el, id) => {
+    const an = !hien.has(id);
+    if (el.hidden !== an) el.hidden = an;
+  });
+  // Không còn thẻ nào → báo rõ (tìm không ra thì kèm lối thoát), nằm ĐẦU lưới
+  let tb = grid.querySelector(':scope > .loading');
+  if (!list.length) {
+    if (!tb) { tb = document.createElement('div'); tb.className = 'loading'; grid.prepend(tb); }
+    tb.innerHTML = q
+      ? `<div class="l-icon">${ic('search')}</div><p>Không tìm thấy hoa nào khớp "<strong>${esc(prodSearchTerm)}</strong>".</p>
+         <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="resetProductSearch()">Xoá tìm kiếm</button>`
+      : `<div class="l-icon">${ic('flower')}</div><p>Chưa có sản phẩm trong mục này.</p>`;
+  } else if (tb) tb.remove();
+  if (lanDau) { initScrollReveal(grid); return; }
+  // Đổi bộ lọc: vài thẻ đầu đang hiện trồi nhẹ lên như lúc mới vẽ (thẻ chưa từng hiện thì .reveal tự lo khi cuộn tới).
+  // Chỉ đổi độ mờ + vị trí → máy làm trên card đồ hoạ, không bắt tính lại bố cục.
+  if (giamChuyenDong() || !Element.prototype.animate) return;
+  let k = 0;
+  for (const el of _theSp.values()) {
+    if (k >= 6) break;
+    if (el.hidden || !el.classList.contains('in-view')) continue;
+    el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 380, delay: k++ * 40, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' });
+  }
 }
 
 // noAccent() (bỏ dấu để tìm kiếm) nằm ở js/dungchung.js — dùng chung với admin
@@ -507,17 +548,8 @@ function applyProductFilters() {
   const clearBtn = document.getElementById('productSearchClear');
   if (clearBtn) clearBtn.style.display = prodSearchTerm ? 'flex' : 'none';
 
-  // Tìm không ra thì nói rõ đang tìm gì + lối thoát, đừng để khách bơ vơ
-  if (!list.length && q) {
-    grid.innerHTML = `
-<div class="loading">
-  <div class="l-icon">${ic('search')}</div>
-  <p>Không tìm thấy hoa nào khớp "<strong>${esc(prodSearchTerm)}</strong>".</p>
-  <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="resetProductSearch()">Xoá tìm kiếm</button>
-</div>`;
-    return;
-  }
-  renderProducts(list, grid);
+  // Tìm không ra thì renderProducts nói rõ đang tìm gì + lối thoát, đừng để khách bơ vơ
+  renderProducts(list, grid, q);
 }
 
 function resetProductSearch() {
@@ -1247,6 +1279,8 @@ function focusOrderField(id, loi) {
 // ─── Khoá cuộn nền khi mở lớp phủ ─────────────────────────
 // iOS Safari PHỚT LỜ `overflow:hidden` trên body → nền vẫn cuộn sau lớp phủ.
 // Cách duy nhất ăn trên iPhone: ghim body bằng position:fixed rồi trả lại vị trí cũ khi đóng.
+// Gọi TRƯỚC khi dựng nội dung lớp phủ (24/12/2026): đọc window.scrollY lúc trang vừa bị đổi là bắt trình duyệt dựng lại bố cục
+// cả trang ngay giữa lúc bấm — đo máy chậm: 0,15 giây chỉ để mở bảng Liên hệ.
 let _scrollLockY = 0;
 let _scrollLockCount = 0;   // đếm lớp phủ đang mở (lightbox mở trên form…)
 
@@ -1267,7 +1301,12 @@ function unlockBodyScroll() {
   if (_scrollLockCount > 0) return;            // còn lớp phủ khác đang mở
   const b = document.body.style;
   b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = ''; b.overflow = '';
-  window.scrollTo(0, _scrollLockY);            // trả về đúng chỗ khách đang xem
+  // Trả về đúng chỗ khách đang xem, NGAY LẬP TỨC. html có scroll-behavior:smooth (css/style.css) → không tắt tạm thì đóng bảng
+  // xong trang nhảy lên đầu rồi trôi từ từ xuống lại chỗ cũ (lỗi thật, soi 24/12/2026)
+  const h = document.documentElement.style;
+  h.scrollBehavior = 'auto';
+  window.scrollTo(0, _scrollLockY);
+  h.scrollBehavior = '';
 }
 
 // ─── Chế độ trưng bày (21/12/2026, SQL 38) ───────────────
@@ -1326,6 +1365,9 @@ function moBangNhan(productId, productName, imgOverride) {
   const img = imgOverride || cached.image || '';
   const price = cached.price ? fmtPrice(cached.price) : '';
   const nut = nutKenhHTML(productName, imgOverride);
+  const ov = document.getElementById('orderOverlay');
+  const daMo = ov.classList.contains('open');   // đang mở form (database vừa từ chối đơn) → đã khoá cuộn rồi, đừng khoá thêm
+  if (!daMo) lockBodyScroll();   // TRƯỚC khi đổi trang — xem lockBodyScroll
   document.getElementById('orderModalBody').innerHTML = `
 <div class="kd-sheet">
   <div class="omx-sp">
@@ -1337,10 +1379,7 @@ function moBangNhan(productId, productName, imgOverride) {
   <div class="kd-list">${nut || '<p>Shop đang cập nhật thông tin liên hệ — bạn quay lại sau ít phút nhé.</p>'}</div>
   <div class="kd-note">Web không thu thập thông tin của bạn · <a href="chinh-sach#du-lieu">Chính sách</a></div>
 </div>`;
-  const ov = document.getElementById('orderOverlay');
-  const daMo = ov.classList.contains('open');   // đang mở form (database vừa từ chối đơn) → đã khoá cuộn rồi, đừng khoá thêm
   ov.classList.add('open');
-  if (!daMo) lockBodyScroll();
 }
 
 // ─── Order Modal ──────────────────────────────────────────
@@ -1364,6 +1403,10 @@ function openOrderModal(productId, productName, imgOverride, _daCho) {
   // Mặc định thân thiện: ngày giao = NGÀY MAI (đặt trước 1 ngày), không chọn được ngày quá khứ
   const _today = new Date().toLocaleDateString('sv-SE');
   const _tomorrow = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE');
+  // Khoá cuộn ĐẾM số lần (lockBodyScroll): lớp phủ đang mở sẵn (bấm 2 lần lúc contact chưa về) mà khoá thêm → đóng 1 lần
+  // chỉ trả 1 → trang kẹt không cuộn được. Khoá TRƯỚC khi dựng form — xem lockBodyScroll
+  const _daMo = document.getElementById('orderOverlay').classList.contains('open');
+  if (!_daMo) lockBodyScroll();
 
   // Form kiểu mới (24/09/2026) — cùng kiểu form admin: Người đặt · Người nhận · Giao.
   // Người nhận + giờ giao ghép vào GHI CHÚ đơn (ghepGhiChuDon, js/dungchung.js) → không đổi database.
@@ -1466,15 +1509,11 @@ function openOrderModal(productId, productName, imgOverride, _daCho) {
   if (imgOverride && !productId) document.getElementById('orderNote').value = `Đặt theo mẫu ảnh: ${imgOverride}`;
   _lichThang = _tomorrow.slice(0, 7)
   dongBoNgayGiao();
-  const _daMo = document.getElementById('orderOverlay').classList.contains('open');
   document.getElementById('orderOverlay').classList.add('open');
   // Giờ giao = bánh xe cuộn giờ | phút (banhXeGio, js/dungchung.js) — y hệt form admin (26/09/2026).
   // Dựng SAU khi form hiện: khung ẩn thì bánh xe không cuộn tới đúng chỗ được.
   const oTime = document.getElementById('orderTime');
   banhXeGio(document.getElementById('omGio'), { lay: () => oTime.value, dat: v => { oTime.value = v; }, gon: true });   // web: chỉ bánh xe, không chữ bên cạnh
-  // Khoá cuộn ĐẾM số lần (lockBodyScroll): lớp phủ đang mở sẵn (bấm 2 lần lúc contact chưa về) mà khoá thêm → đóng 1 lần
-  // chỉ trả 1 → trang kẹt không cuộn được
-  if (!_daMo) lockBodyScroll();
 }
 
 // ── Chip trong form đặt hoa ──

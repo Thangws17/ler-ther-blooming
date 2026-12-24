@@ -93,6 +93,29 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
   lúp là `background-image` của ô; `.filter-search:focus { background: #fff }` xoá luôn ảnh → bấm vào ô là kính lúp biến mất, ở MỌI
   tab (lỗi có từ lâu, shop chụp màn hình báo). Nút × của ô `type="search"` tự vẽ cùng tông (`::-webkit-search-cancel-button`,
   ngay dưới khối kính lúp ở phần 5), đừng để nút × xanh dương mặc định của trình duyệt.
+- **iPhone app (iOS 26) — dải tai thỏ, vạch Home, bàn phím (24/12/2026, từ 4 ảnh iPhone 11 của shop)**:
+  - **Dải tai thỏ (48pt)**: iOS 26 BỎ QUA `theme-color` / `theme_color`. Nó lấy màu nền của phần tử `fixed`/`sticky` chạm mép trên,
+    rộng ≥ 90% màn, cao > 10px, có `background-color` (gradient KHÔNG tính; màu mờ thì trộn lên nền); không có thì lấy nền
+    **`body`** (thắng `html`). Đổi màu là dải đổi theo ngay. Vì vậy: điện thoại `body` nền `#F8F5EE` = màu thanh trên (trước
+    `#EAE2D0` → dải lệch màu); `#loginWrap` có `background-color` đặc `#1B5E20` dưới lớp gradient (trước dải kem trên màn xanh).
+    `env(safe-area-inset-top)` = 0 ở app toàn màn hình — đừng chừa thêm. `theme-color` vẫn đổi theo màn (`datMauThanhTrangThai`:
+    đăng nhập xanh, trong app kem) vì **Android** dùng nó.
+  - **Vạch Home**: `--an-day` = `max(0px, env(safe-area-inset-bottom) - 20px)` (iPhone 14px, máy không vạch 0) — cộng vào đáy thanh
+    tab, nút ＋, nút lên đầu, toast, `.bulk-bar`, khoảng trống cuối tab. Thanh tab dưới giờ NỔI: vẫn là anh em tĩnh của `.content`
+    (luật trên giữ nguyên) nhưng lề trên ÂM đúng bằng chiều cao của nó → nội dung cuộn trôi bên dưới viên; dải nền trong suốt
+    `pointer-events: none`, chỉ viên `.bt-vien` bấm được. Test khung: "thanh trên + khung cuộn = khung app".
+  - **Bàn phím**: `measureViewport()` ghi thêm `--phim` (phần cửa sổ bị bàn phím che) + `--phim-tren` (vùng thấy bị đẩy xuống) —
+    CHỈ khi `phim-dang-mo`, còn lại 0: iOS 26.0 đóng bàn phím xong vẫn báo hụt ~24px (WebKit 297779), đừng để khoảng hụt đó
+    làm lệch hộp. Màn đăng nhập (`#loginWrap`) + lớp phủ hộp xác nhận (`.confirm-overlay`: mã 6 số, Đổi mật khẩu…) đệm
+    `--phim-tren` / `--phim` để thẻ dời lên phần còn thấy (trước bị che ô mật khẩu, ô mã + nút Xác nhận). `resetPageScroll` luôn
+    trả trang về 0 nên **cú cuộn tự động của iOS bị huỷ** → mọi khung chứa ô nhập phải tự lo: `giuONhapTrongTam()` cuộn RIÊNG
+    `.modal-body`, `.bm-hop`, `#loginWrap`, `.confirm-overlay` VÀ `.content` (ô nằm thẳng trong tab, vd Cài đặt web); cuối tab có
+    khoảng trống `--phim` (`.panel::after`) để ô cuối cũng lên được. Thêm khung cuộn mới có ô nhập → thêm vào `closest(…)` đó.
+  - Thử: giả bàn phím như test (`visualViewport` giả + `measureViewport()`); giả iPhone bằng CDP `Emulation.setSafeAreaInsetsOverride`
+    (cần `viewport-fit=cover`) + `display-mode: standalone`. Máy tính không giả được màu chữ giờ/pin trên dải — xem trên máy thật.
+- **Máy tính màn thấp / cửa sổ nửa màn (24/12/2026)**: menu bên `overflow-y: auto` (laptop 1366×768 chỉ còn ~657px → từng mất
+  "Đăng xuất"); màn ≤ 760px cao thì các mục menu + chữ nhóm sát lại. 821–1179px: bảng Khách hàng ẩn cột Địa chỉ
+  (`.kh-dc-o`), SĐT không xuống dòng; 6 nút phần ở Cài đặt web đặt biểu tượng trên chữ (trước cắt mất "Đo lường").
 - **Dải trượt ngang + chuột**: hàng chip trên máy tính phải xuống dòng (CSS `(hover: hover) and (pointer: fine)`), hàng thẻ
   thì nhấn-giữ-kéo được nhờ `keoNgangBangChuot()` (dungchung.js) — dải trượt ngang mới thêm vào `KEO_NGANG`.
 - **Admin cài như app (23/12/2026)** — mục JS "App trên màn hình chính". Cần đủ 3 thứ: `admin/manifest.json` (`start_url` /
@@ -106,5 +129,7 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
     (`.modal-overlay`, `.confirm-overlay`, `.img-viewer`, `#galleryPicker`, `#discardDialog`, `.spc-sheet-nen`, hộp xác nhận /
     mật khẩu đang chờ, ô đang gõ). **Thêm loại hộp / bảng trượt mới thì thêm vào danh sách đó**, không thì app có thể tự tải
     lại giữa lúc shop đang gõ dở.
-  - iPhone: app có bộ nhớ RIÊNG, tách Safari → lần đầu mở app phải đăng nhập lại (+ mã 6 số). Viewport admin KHÔNG có
-    `viewport-fit=cover` → iOS tự chừa vùng tai thỏ / thanh home (env(safe-area-inset-*) = 0), thanh trạng thái kiểu `default`.
+  - iPhone: app có bộ nhớ RIÊNG, tách Safari → lần đầu mở app phải đăng nhập lại (+ mã 6 số). Thanh trạng thái kiểu
+    `default` (đừng đổi sang `black-translucent`: iOS 26 lỗi vẽ mờ đỉnh + dải đáy không tô, WebKit 301108).
+    **Từ 24/12/2026 viewport CÓ `viewport-fit=cover`** (trước không có → mọi `env(safe-area-inset-*)` = 0 → vạch Home đè lên thanh
+    tab — ảnh thật của shop). Xem mục "iPhone app (iOS 26)" ngay dưới.
