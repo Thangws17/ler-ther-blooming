@@ -115,6 +115,7 @@ async function kiemTraDoTinCay(admin, sql15, sql35) {
         sb: db, FormData: class { forEach(fn) { fn('0900000001', 'phone'); fn('970436', 'ck_ngan_hang'); fn('12345678', 'ck_so_tk') } },
         MA_GA4: /^G-[A-Z0-9]+$/, MA_CLARITY: /^[a-z0-9]+$/, noAccent: s => s || '',
         _contactCot: null, _ckGoc: 'old', ckCua: () => 'new', hoiMatKhau: async () => true,
+        camKetTuForm: () => '',   // 3 ô cam kết trang chủ (SQL 42) → 1 chuỗi; ở đây không cần chữ thật
         ctBoDanhDau() { throw new Error('Mất dấu chưa lưu') },
         taiKhoanCk() { throw new Error('Đổi cache trước khi lưu') },
       })

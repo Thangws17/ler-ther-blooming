@@ -14,7 +14,7 @@ vì admin có kiểm lỗi còn Table Editor thì không.
 | `gallery` | Ảnh hoa thật đã giao + chú thích | Công khai | Web: Khoảnh khắc · Admin: tab Khoảnh khắc |
 | `gallery_categories` | Nhóm ảnh (= album) của Khoảnh khắc | Công khai | (như trên) |
 | `testimonials` | Lời khen của khách | Công khai | Web: Trang chủ · Admin: tab Đánh giá |
-| `contact` | **1 dòng cài đặt chung**: SĐT, Zalo, mạng xã hội, ảnh đầu trang chủ, nội dung chính sách, "thông tin chung" dưới mọi mẫu, tài khoản nhận chuyển khoản, mã đo lường | Công khai | Mọi trang web · Admin: Cài đặt web |
+| `contact` | **1 dòng cài đặt chung**: SĐT, Zalo, mạng xã hội, ảnh đầu trang chủ, chữ trên ảnh lớn + 3 ô cam kết (SQL 42), nội dung chính sách, "thông tin chung" dưới mọi mẫu, tài khoản nhận chuyển khoản, mã đo lường | Công khai | Mọi trang web · Admin: Cài đặt web |
 | `orders` | **Đơn hàng**: khách, SĐT, mẫu hoa, số lượng, giá, phí ship, tổng, địa chỉ, ngày giao, ghi chú, lời thiệp, trạng thái, thanh toán / cọc, nguồn khách | **Chỉ shop** | Admin: Tổng quan, Đơn hàng, Lịch giao, Báo cáo |
 | `customers` | Sổ khách: tên, SĐT (không trùng), địa chỉ | **Chỉ shop** | Admin: tab Khách hàng |
 | `expenses` | Sổ chi phí: ngày, loại, món, số lượng, đơn giá, số tiền, ảnh hoá đơn | **Chỉ shop** | Admin: Sổ chi phí, Báo cáo |

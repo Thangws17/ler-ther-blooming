@@ -87,7 +87,9 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | Mô tả mẫu hoa theo **khuôn "tạp chí"**: “Biệt danh” / thành phần cách bằng · / 3 chữ khoá — / "Phù hợp tặng …" | 24/09/2026 |
 | Dùng **tên gọi hoa của shop**: cẩm chướng = **"phăng"** (phăng đơn / phăng chùm), cỏ lăn tăn / "tua tua" = **"cỏ suối"**, bông trắng nhuỵ vàng = **"hoa khô"** | 07–09/10/2026 |
 | Trang **Câu chuyện** (cắm chéo gốc): **lời văn do shop tự viết**, giọng kể chuyện mềm ("hai đứa"). Chỉ được chỉnh bố cục, không sửa chữ | 07/10/2026 |
-| "Thông tin chung" dưới mọi mẫu (giao miễn phí, COD, ảnh duyệt, theo size, tặng túi + thiệp) sửa ở admin, không ghi cứng | 02/10/2026 |
+| "Thông tin chung" dưới mọi mẫu (COD, ảnh duyệt, theo size, tặng túi + thiệp) sửa ở admin, không ghi cứng | 02/10/2026 |
+| Shop **KHÔNG còn giao miễn phí**: web không ghi "miễn phí" giao hàng ở đâu cả (trang chủ ghi "giao tận nơi"). Phí ngoại thành để "liên hệ báo phí", **không ghi số cụ thể** | 24/12/2026 |
+| **Hoa cưới chỉ nhận người quen** → không quảng cáo hoa cưới (hay hoa để bàn) trên web | 24/12/2026 |
 
 ## Cách làm việc với Claude
 

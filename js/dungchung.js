@@ -479,12 +479,13 @@ function soGiaDau(raw) {
 }
 
 // ─── Thông tin chung cho MỌI mẫu hoa (02/10/2026) ─────────────
-// Các dòng hiện dưới mọi mẫu ở trang chi tiết (giao miễn phí, COD…). Shop sửa ở admin → tab Sản phẩm →
+// Các dòng hiện dưới mọi mẫu ở trang chi tiết (duyệt ảnh, COD…). Shop sửa ở admin → tab Sản phẩm →
 // nút "Thông tin chung"; lưu ở cột contact.thong_tin_chung (mỗi dòng 1 ý, SQL 28).
 // null/undefined = chưa cài (chưa chạy SQL 28 hoặc chưa lưu lần nào) → dùng bộ mặc định dưới đây.
 // Chuỗi rỗng = shop đã xoá hết → không hiện dòng nào.
-const THONG_TIN_CHUNG_MAC_DINH = ['Hoa có đặt theo size', 'Giao nội thành miễn phí', 'Gửi ảnh duyệt trước khi giao',
-  'COD hoặc chuyển khoản', 'Tặng kèm túi giấy, thiệp khi bạn yêu cầu']
+// Bộ mặc định = đúng bộ shop đang dùng (24/12/2026). Shop KHÔNG còn giao miễn phí → đừng thêm lại dòng "miễn phí" nào.
+const THONG_TIN_CHUNG_MAC_DINH = ['Hoa có đặt theo size', 'Gửi ảnh duyệt trước khi giao',
+  'COD hoặc chuyển khoản', 'Tặng kèm túi giấy, thiệp theo yêu cầu']
 function dongThongTinChung(giaTri) {
   if (giaTri == null) return THONG_TIN_CHUNG_MAC_DINH.slice()
   return String(giaTri).split('\n').map(s => s.trim()).filter(Boolean)

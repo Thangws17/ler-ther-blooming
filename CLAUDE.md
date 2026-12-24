@@ -12,7 +12,7 @@ Tài liệu (11/10/2026 sắp xếp lại):
   shop đã chốt ở `06-quyet-dinh-da-chot.md` (đọc trước khi đề xuất đổi hướng).
 - [huong-dan/ky-thuat/](huong-dan/ky-thuat/) — chi tiết kỹ thuật + **mọi bẫy đã gặp** (tách từ file này). Danh sách
   tiêu đề ở mục "Bẫy đã biết" bên dưới: sửa phần nào thì ĐỌC file chủ đề đó trước.
-- [supabase/README.md](supabase/README.md) — 41 file SQL: làm gì, loại nào, đã chạy chưa.
+- [supabase/README.md](supabase/README.md) — 42 file SQL: làm gì, loại nào, đã chạy chưa.
 
 ## Lệnh thường dùng
 
@@ -134,6 +134,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Ảnh trượt trang chi tiết = khung cuộn ngang bắt dính (07/11/2026)
 - Trang chủ "chào khách" lần đầu (07/11/2026)
 - Dải thông báo đầu trang nhớ trong máy (07/11/2026, `lt_banner`)
+- Chữ đầu trang chủ shop tự sửa (24/12/2026, SQL 42, `lt_chuTC`): chữ mặc định nằm ở 3 nơi (index.html · chữ mờ admin · SQL 42) — test so khớp
 - Chế độ trưng bày — tắt đặt hàng trên web (21/12/2026, SQL 38, `html.trung-bay` + `.khi-ban`/`.khi-tb`)
 - Ô đồng ý điều khoản dữ liệu trong form đặt hoa ↔ mục `#du-lieu` trang Chính sách (21/12/2026)
 - Web lưu sẵn trong máy — người giữ nhà `/sw.js` (23/12/2026): thêm trang / CSS / JS thì sửa `KHUNG`; ĐỌC HẾT nội dung ngay khi tải; tắt khẩn cấp = `TU_GO` + `SW_BAT`

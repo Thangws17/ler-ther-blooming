@@ -1135,8 +1135,8 @@ function nutCoEmoji(goc) {
         const r = a.getBoundingClientRect(); bang(r.width > 0 && r.right <= w.innerWidth, true)
       })
       w.ctChonPhan(1); await cho(30)
-      test('Bấm "Ảnh & thông báo" → hiện đúng 2 khối: ảnh trên web + thông báo đầu trang (banner)', () => {
-        bang(khoiHien().length, 2); bang(!!khoiHien()[0].querySelector('#heroImgInput'), true); bang(!!khoiHien()[1].querySelector('#ctBanner'), true)
+      test('Bấm "Ảnh & thông báo" → hiện đúng 3 khối: ảnh trên web + chữ đầu trang chủ + thông báo đầu trang (banner)', () => {
+        bang(khoiHien().map(k => ['#heroImgInput', '#ctHeroMoTa', '#ctBanner'].findIndex(x => k.querySelector(x))), [0, 1, 2])
         bang(nutOn(), 'Ảnh & thông báo')
       })
       id('ctBanner').value = 'Nhận đặt hoa\n20/11'; id('ctBanner').dispatchEvent(new w.Event('input', { bubbles: true }))
@@ -1166,6 +1166,69 @@ function nutCoEmoji(goc) {
           .filter(x => !x.labels || ![...x.labels].some(l => l.textContent.trim())).map(x => x.name)
         bang(thieu, [])
       })
+      // ── Chữ đầu trang chủ (24/12/2026, SQL 42): dòng chữ trên ảnh lớn + 3 ô cam kết ──
+      // Database giả mặc định CHƯA có 2 cột (như lúc shop chưa chạy file 42) → ô khoá + lời nhắc, Lưu không gửi 2 cột
+      w.ctChonPhan(1); await cho(30)
+      const chuTc = () => ['ctHeroMoTa', 'ctCamKet1', 'ctCamKet2', 'ctCamKet3'].map(id)
+      const icCk = i => id('ctCamKet' + i).closest('.fx-in').querySelector('use').getAttribute('href')
+      const capNhatLh = tu => A.nhatKy.slice(tu).find(x => x.ten === 'contact' && x.lenh === 'update')?.v
+      test('[chữ trang chủ] chưa chạy SQL 42 → lời nhắc ghi đúng tên file, khoá cả 4 ô', () => {
+        bang([id('chuTcCanSql').hidden, /42_chu_trang_chu\.sql/.test(id('chuTcCanSql').textContent), chuTc().every(o => o.disabled)], [false, true, true])
+      })
+      let dauCk = A.nhatKy.length
+      await w.saveContact({ preventDefault() {}, target: id('contactForm') }); await cho(50)
+      test('[chữ trang chủ] chưa chạy SQL 42 → Lưu KHÔNG gửi 2 cột chưa có (các ô khác vẫn lưu được)', () => {
+        const v = capNhatLh(dauCk); bang([!!v, 'hero_mo_ta' in (v || {}), 'cam_ket' in (v || {})], [true, false, false])
+      })
+      Object.assign(A.dl.contact[0], { hero_mo_ta: 'Hoa tươi mỗi sáng', cam_ket: 'Giao nhanh trong 2 giờ\n\nTặng thiệp viết tay' })
+      await w.loadContact(); await cho(50)
+      test('[chữ trang chủ] đã chạy SQL 42 → hết lời nhắc, mở khoá, nạp đúng chữ (dòng trống = ô trống, hiện chữ mặc định mờ)', () => {
+        bang([id('chuTcCanSql').hidden, chuTc().some(o => o.disabled)], [true, false])
+        bang(chuTc().map(o => o.value), ['Hoa tươi mỗi sáng', 'Giao nhanh trong 2 giờ', '', 'Tặng thiệp viết tay'])
+      })
+      test('[chữ trang chủ] biểu tượng ô cam kết tự chọn theo chữ (ô trống → theo chữ mặc định)', () =>
+        bang([1, 2, 3].map(icCk), ['#i-truck', '#i-camera', '#i-gift']))
+      id('ctCamKet1').value = 'Thanh toán khi nhận hoa'; id('ctCamKet1').dispatchEvent(new w.Event('input', { bubbles: true }))
+      test('[chữ trang chủ] gõ chữ → biểu tượng đổi ngay + nút "Ảnh & thông báo" có chấm cam', () => {
+        bang(icCk(1), '#i-card'); bang(d.querySelectorAll('#ctTabs > button')[1].classList.contains('doi'), true)
+      })
+      id('ctHeroMoTa').value = '  Hoa tươi\nmỗi   sáng  '
+      dauCk = A.nhatKy.length
+      await w.saveContact({ preventDefault() {}, target: id('contactForm') }); await cho(50)
+      test('[chữ trang chủ] Lưu → đoạn chữ gộp 1 dòng, 3 ô thành 3 dòng giữ đúng vị trí ô trống', () => {
+        const v = capNhatLh(dauCk) || {}; bang([v.hero_mo_ta, v.cam_ket], ['Hoa tươi mỗi sáng', 'Thanh toán khi nhận hoa\n\nTặng thiệp viết tay'])
+      })
+      chuTc().forEach(o => { o.value = '' })
+      dauCk = A.nhatKy.length
+      await w.saveContact({ preventDefault() {}, target: id('contactForm') }); await cho(50)
+      test('[chữ trang chủ] xoá hết → lưu chữ rỗng, không phải null (chạy lại file 42 không điền lại chữ mẫu)', () => {
+        const v = capNhatLh(dauCk) || {}; bang([v.hero_mo_ta, v.cam_ket], ['', ''])
+      })
+      test(`[chữ trang chủ] ${rong}px: 3 ô cam kết ${rong > 720 ? 'nằm 1 hàng như trên web' : 'xếp dọc, mỗi ô đủ rộng'}`, () => {
+        const r = [1, 2, 3].map(i => id('ctCamKet' + i).getBoundingClientRect())
+        if (rong > 720) bang(r.every(x => Math.abs(x.top - r[0].top) < 2), true)
+        else bang(r.every((x, i) => x.width > 200 && (!i || x.top > r[i - 1].top)), true)
+      })
+      // Chữ mặc định ở 3 nơi phải GIỐNG nhau: index.html (web) · chữ mờ trong admin · chữ file 42 điền sẵn
+      const tcGoc = new DOMParser().parseFromString(await (await fetch('../index.html', { cache: 'no-store' })).text(), 'text/html')
+      const sql42 = await (await fetch('../supabase/42_chu_trang_chu.sql', { cache: 'no-store' })).text()
+      const mainJs = await (await fetch('../js/main.js', { cache: 'no-store' })).text()
+      test('[chữ trang chủ] chữ mặc định: index.html = chữ mờ trong admin = chữ file SQL 42 điền sẵn', () => {
+        const web = [tcGoc.getElementById('heroMoTa').textContent.trim(),
+          ...[...tcGoc.querySelectorAll('#camKet > div > span')].map(x => [...x.childNodes].map(n => n.nodeName === 'BR' ? ' ' : n.textContent).join('').trim())]
+        bang(web.length, 4)
+        bang(chuTc().map(o => o.placeholder), web)
+        bang((sql42.match(/set hero_mo_ta = '([^']*)'/) || [])[1], web[0])
+        bang(((sql42.match(/set cam_ket = E'([^']*)'/) || [])[1] || '').split('\\n'), web.slice(1))
+      })
+      test('[chữ trang chủ] tối đa 160 / 30 chữ cái — khớp chỗ web khách cắt (chuTrangChu trong main.js)', () => {
+        bang([id('ctHeroMoTa').maxLength, ...[1, 2, 3].map(i => id('ctCamKet' + i).maxLength)], [160, 30, 30, 30])
+        bang([(mainJs.match(/gon\(c\?\.hero_mo_ta, (\d+)\)/) || [])[1], (mainJs.match(/map\(x => gon\(x, (\d+)\)\)/) || [])[1]], ['160', '30'])
+      })
+      test('[chữ trang chủ] admin tự nhắc khi database chưa chạy file 42 (SQL_DAU_HIEU)', () =>
+        bang(w.eval('SQL_DAU_HIEU').some(([tep, , dau]) => tep === '42_chu_trang_chu' && dau.includes('contact.hero_mo_ta') && dau.includes('contact.cam_ket')), true))
+      delete A.dl.contact[0].hero_mo_ta; delete A.dl.contact[0].cam_ket
+      await w.loadContact(); await cho(30)
       w.ctChonPhan(5); await cho(200)
       test('Bấm "Nhật ký" → ẩn form + nút Lưu, hiện nhật ký cập nhật (trước là mục "Cập nhật" riêng ở menu)', () => {
         bang([id('contactForm').hidden, getComputedStyle(id('contactForm')).display], [true, 'none'])
@@ -1437,8 +1500,9 @@ function nutCoEmoji(goc) {
       nhom('10c. Thông tin chung cho mọi mẫu')
       const dongTtc = () => [...d.querySelectorAll('#ttcDs .ttc-h input')].map(i => i.value)
       id('spTtcBtn').click(); await cho(80)
-      test('Chưa chạy SQL 28 → 5 dòng mặc định + cảnh báo + khoá nút Lưu', () => {
-        bang(dongTtc().length, 5)
+      test('Chưa chạy SQL 28 → các dòng mặc định (THONG_TIN_CHUNG_MAC_DINH, không có "miễn phí") + cảnh báo + khoá nút Lưu', () => {
+        bang(dongTtc(), w.eval('THONG_TIN_CHUNG_MAC_DINH'))
+        bang(dongTtc().filter(x => /miễn phí/i.test(x)), [])
         bang(id('ttcCanhBao').style.display, '')
         bang(id('ttcLuu').disabled, true)
       })

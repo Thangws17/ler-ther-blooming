@@ -151,6 +151,16 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   → đẩy cả trang xuống 73px (xô bố cục ở mọi trang khi shop bật thông báo). `primeBanner()` lúc mở trang hiện ngay chữ đã
   nhớ, `loadBanner()` tải xong thì sửa cho đúng (đổi chữ / shop tắt → ẩn + quên). Lần ĐẦU vào web vẫn xô ở các trang
   khác trang chủ (trang chủ đã có contact sớm). Khách bấm ✕ → `banner_dismissed` (sessionStorage) thắng mọi thứ.
+- **Chữ đầu trang chủ shop tự sửa (24/12/2026, SQL 42, `contact.hero_mo_ta` + `contact.cam_ket`)**: dòng chữ trên ảnh lớn
+  `#heroMoTa` + 3 ô cam kết `#camKet` (mỗi dòng của `cam_ket` = 1 ô, dòng trống = ô giữ chữ mặc định). Sửa ở admin → Cài đặt
+  web → Ảnh & thông báo → "Chữ đầu trang chủ". `chuTrangChu()` (main.js) gộp khoảng trắng, cắt 160 / 30 chữ cái (khớp
+  `maxlength` ở admin), chia ô thành 2 dòng dài gần bằng nhau (`chiaHaiDong`), biểu tượng theo chữ (`bieuTuongTtc`, giống
+  "Thông tin chung"). Đặt chữ bằng `textContent` — chữ shop gõ KHÔNG bao giờ thành HTML. Đoạn script NGAY SAU `#camKet` trong
+  index.html định nghĩa `window.apChuTrangChu` và đặt sẵn chữ máy đã nhớ (`lt_chuTC`) trước khi trang vẽ → khỏi nháy chữ cũ;
+  main.js đọc contact xong thì đặt lại + nhớ / quên. Lần ĐẦU vào web (máy chưa nhớ) vẫn thấy chữ mặc định ~1 giây rồi mới đổi.
+  **Chữ mặc định nằm ở 3 nơi phải giống nhau**: HTML index.html · chữ mờ (placeholder) 4 ô admin · chữ file 42 điền sẵn —
+  đổi chữ mặc định thì sửa cả 3 (test-admin-giao-dien so khớp). Chưa chạy SQL 42: web giữ chữ mặc định, admin khoá 4 ô + nhắc
+  tên file, Lưu không gửi 2 cột. Xoá trống ô → lưu chuỗi rỗng (không phải null) để chạy lại file 42 không điền lại chữ mẫu.
 - **Chế độ trưng bày (21/12/2026, SQL 38, `contact.dat_hang_web`)**: shop tắt đặt hàng trên web ở admin → Cài đặt web → Đặt hàng & tiền.
   `dangTrungBay()` / `apCheDoBan()` (main.js) gắn `html.trung-bay`; chữ / nút có HAI bộ mặt `.khi-ban` / `.khi-tb` (CSS phần 13
   ẩn bộ không dùng) → thẻ mẫu vẽ trước khi contact về vẫn tự đổi, KHÔNG phải vẽ lại. `<head>` 7 trang đọc `lt_tb` (localStorage)

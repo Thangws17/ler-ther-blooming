@@ -34,7 +34,7 @@
       Bộ sưu tập   "Bộ sưu tập (BST)"  "Modal thêm/sửa BST"  "Ô chọn BST trong form Sản phẩm"
       Khoảnh khắc  "Gallery"  "Album"  "Chi tiết một ảnh"  "Chọn nhiều ảnh"
                    "Kéo-thả sắp xếp ảnh"  "Gallery Picker"
-      Cài đặt web  "Contact" (tab tên cũ: Liên hệ)  "Hero Image"  "Bảo vệ tài khoản nhận tiền"
+      Cài đặt web  "Contact" (tab tên cũ: Liên hệ)  "Hero Image"  "Chữ đầu trang chủ"  "Bảo vệ tài khoản nhận tiền"
                    "Nhật ký cập nhật" (phần Nhật ký trong Cài đặt web)
       Đánh giá     "Testimonials"
   Hàm dùng chung với web khách (esc, giá, ảnh nhỏ, biểu tượng, bánh xe giờ…) nằm ở ../js/dungchung.js.
@@ -2898,6 +2898,7 @@
     .ct-muc h2 { font-size: 1.02rem; margin: 0 0 14px; color: #2E5E2D; }
     .ct-muc .form-grid { margin-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ct-muc .hero-slots { grid-template-columns: 1fr; }
+    .ct-muc .form-grid.ct-camket { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }   /* 3 ô cam kết như trên web */
     .ct-muc .check-row { padding-top: 0; }
     @media (max-width: 720px) {
       .ct-muc { padding: 18px 16px; }
@@ -2958,7 +2959,7 @@
     }
     @media (max-width: 720px) {
       .ct-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-      .ct-muc .form-grid { grid-template-columns: minmax(0, 1fr); }   /* điện thoại: 1 ô 1 hàng, đọc hết chữ */
+      .ct-muc .form-grid, .ct-muc .form-grid.ct-camket { grid-template-columns: minmax(0, 1fr); }   /* điện thoại: 1 ô 1 hàng, đọc hết chữ */
       .ct-tabs button { flex-direction: column; gap: 3px; height: 58px; padding: 0 4px; font-size: .76rem; }
       .ct-tabs button .ic { width: 22px; height: 22px; }
     }
@@ -3522,6 +3523,44 @@
             <p class="ct-ghi">Ảnh được lưu ngay khi tải lên (không cần bấm Lưu). Facebook/Zalo sẽ cập nhật ảnh mới sau một thời gian.</p>
           </div>
         </div>
+        </section>
+
+        <!-- Chữ đầu trang chủ (24/12/2026, SQL 42): chữ mờ trong ô = chữ MẶC ĐỊNH viết sẵn trong index.html (test so khớp) -->
+        <section class="ct-muc" data-phan="1" hidden>
+        <div class="ct-dau"><span class="ct-dau-ic"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><h2>Chữ đầu trang chủ</h2></div>
+        <p class="ct-muc-mota">Dòng chữ nằm trên ảnh lớn (ngay dưới câu "Gửi yêu thương qua từng bông hoa") và 3 ô cam kết ngay dưới ảnh.
+          Để trống ô nào thì ô đó dùng chữ mặc định (chữ mờ trong ô).</p>
+        <p id="chuTcCanSql" class="ct-can-sql" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> Cần chạy file <b>supabase/42_chu_trang_chu.sql</b> trước thì mới sửa được phần này.
+        </p>
+        <div class="form-grid">
+          <div class="field-group full">
+            <label for="ctHeroMoTa">Dòng chữ trên ảnh lớn</label>
+            <!-- Web hiện 1 đoạn → Enter không xuống dòng, Lưu gộp dòng (như ô banner) -->
+            <label class="fx-in fx-cao"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg><textarea id="ctHeroMoTa" name="hero_mo_ta" rows="3" maxlength="160"
+              placeholder="Mỗi bó hoa được chọn và cắm thủ công trong ngày — giao tận nơi, gửi ảnh duyệt trước khi giao."
+              onkeydown="if(event.key==='Enter')event.preventDefault()"></textarea></label>
+          </div>
+        </div>
+        <div class="form-grid ct-camket">
+          <div class="field-group">
+            <label for="ctCamKet1">Ô cam kết 1 <span class="nhan-phu">(bên trái)</span></label>
+            <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><input type="text" id="ctCamKet1" maxlength="30" autocomplete="off"
+              placeholder="Giao tận nơi tại Hà Nội" oninput="veIcCamKet(this)"></label>
+          </div>
+          <div class="field-group">
+            <label for="ctCamKet2">Ô cam kết 2 <span class="nhan-phu">(giữa)</span></label>
+            <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><input type="text" id="ctCamKet2" maxlength="30" autocomplete="off"
+              placeholder="Duyệt ảnh trước khi giao" oninput="veIcCamKet(this)"></label>
+          </div>
+          <div class="field-group">
+            <label for="ctCamKet3">Ô cam kết 3 <span class="nhan-phu">(bên phải)</span></label>
+            <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg><input type="text" id="ctCamKet3" maxlength="30" autocomplete="off"
+              placeholder="COD hoặc chuyển khoản" oninput="veIcCamKet(this)"></label>
+          </div>
+        </div>
+        <p class="ct-ghi">Biểu tượng tự chọn theo chữ: "giao" → xe giao hàng, "ảnh / duyệt" → máy ảnh, "COD / chuyển khoản" → thẻ,
+          "quà / thiệp" → hộp quà, chữ khác → chiếc lá. Trên web, chữ mỗi ô tự chia 2 dòng.</p>
         </section>
 
         <section class="ct-muc" data-phan="1" hidden>
@@ -5396,6 +5435,7 @@ const SQL_DAU_HIEU = [
   ['38_che_do_trung_bay', 'Công tắc tạm ngừng đặt hàng trên web', ['contact.dat_hang_web']],
   // File chỉ có HÀM (không cột / bảng mới) → dấu hiệu "rpc:<tên hàm>": gọi thử, database báo không có hàm = chưa chạy
   ['40_xac_thuc_2_lop', 'Database đòi mã 6 số khi đã bật xác thực 2 lớp', ['rpc:phien_2_lop']],
+  ['42_chu_trang_chu', 'Chữ đầu trang chủ (dòng trên ảnh lớn + 3 ô cam kết)', ['contact.hero_mo_ta', 'contact.cam_ket']],
 ]
 // Mã lỗi Supabase nghĩa là "chưa có cột / chưa có bảng / chưa có hàm"
 const SQL_LOI_THIEU = ['42703', '42P01', '42883', 'PGRST202', 'PGRST204', 'PGRST205']
@@ -8569,6 +8609,7 @@ async function loadContact() {
   const thieuCot = !_contactCot.has('ga4_id') || !_contactCot.has('clarity_id')
   document.getElementById('doLuongCanSql').style.display = thieuCot ? 'block' : 'none'
   document.getElementById('ckCanSql').style.display = _contactCot.has('ck_so_tk') ? 'none' : 'block'
+  napChuTrangChu(data)
   const nh = document.getElementById('ctNganHang')
   if (nh.options.length < 2) nh.insertAdjacentHTML('beforeend', NGAN_HANG.map(([bin, ten]) => `<option value="${bin}">${ten}</option>`).join(''))
   _taiKhoanCk = taiKhoanCk(data)
@@ -8586,6 +8627,36 @@ async function loadContact() {
   veAnhChiaSe()
   veCongTacDatHang(data)
   ctBoDanhDau()   // vừa nạp lại từ database = chưa có gì sửa
+}
+
+// ── Chữ đầu trang chủ (24/12/2026, SQL 42): dòng chữ trên ảnh lớn + 3 ô cam kết ──
+// contact.hero_mo_ta (1 đoạn) + contact.cam_ket (3 dòng = 3 ô, dòng trống = ô đó dùng chữ mặc định). Chữ mờ trong ô = chữ mặc
+// định viết sẵn trong index.html + chữ file 42 điền sẵn (test-admin-giao-dien so khớp cả 3 nơi). Biểu tượng ô cam kết tự chọn
+// theo chữ bằng bieuTuongTtc (js/dungchung.js) — CÙNG luật web khách dùng. Chưa chạy SQL 42 (bảng chưa có cột) → khoá các ô +
+// lời nhắc chạy file; saveContact tự bỏ 2 cột (_contactCot) để các ô khác vẫn lưu được.
+const CAM_KET_O = ['ctCamKet1', 'ctCamKet2', 'ctCamKet3']
+function veIcCamKet(o) {
+  const u = o.closest('.fx-in')?.querySelector('use')
+  if (u) u.setAttribute('href', '#i-' + bieuTuongTtc(o.value.trim() || o.placeholder))
+}
+function napChuTrangChu(data) {
+  const co = 'hero_mo_ta' in data && 'cam_ket' in data
+  document.getElementById('chuTcCanSql').hidden = co
+  const moTa = document.getElementById('ctHeroMoTa')
+  moTa.value = data.hero_mo_ta || ''
+  moTa.disabled = !co
+  const dong = String(data.cam_ket || '').split('\n')
+  CAM_KET_O.forEach((id, i) => {
+    const o = document.getElementById(id)
+    o.value = (dong[i] || '').trim()
+    o.disabled = !co
+    veIcCamKet(o)
+  })
+}
+// 3 ô → 3 dòng, giữ đúng vị trí (ô giữa trống = dòng giữa trống). Cả 3 trống → '' (web dùng chữ mặc định cả 3 ô)
+function camKetTuForm() {
+  const d = CAM_KET_O.map(id => document.getElementById(id).value.replace(/\s+/g, ' ').trim())
+  return d.some(Boolean) ? d.join('\n') : ''
 }
 
 // ── Công tắc Đặt hàng trên web (21/12/2026, SQL 38) ──
@@ -8718,6 +8789,10 @@ async function saveContact(e) {
   data.ga4_id = String(data.ga4_id || '').trim().toUpperCase()
   data.clarity_id = String(data.clarity_id || '').trim()
   data.banner_text = String(data.banner_text || '').replace(/\s*\n\s*/g, ' ').trim()   // web hiện banner 1 dòng
+  // Chữ đầu trang chủ (SQL 42): web hiện 1 đoạn → gộp dòng; 3 ô cam kết → 3 dòng. Trống lưu '' (KHÔNG null): chạy lại file 42
+  // chỉ điền chữ mẫu vào ô null, không điền lại ô shop cố ý xoá trống
+  data.hero_mo_ta = String(data.hero_mo_ta || '').replace(/\s+/g, ' ').trim()
+  data.cam_ket = camKetTuForm()
   if (data.ga4_id && !MA_GA4.test(data.ga4_id)) {
     ctMoPhanCua('ctGa4'); baoLoiO('ctGa4', 'Mã Google Analytics phải có dạng G-XXXXXXXXXX'); return
   }
@@ -8740,6 +8815,8 @@ async function saveContact(e) {
     // Bấm Lưu khi dữ liệu Liên hệ chưa tải xong: chưa biết database có 2 cột mới chưa.
     // Ô trống thì bỏ hẳn khỏi lần lưu này, để form Liên hệ không hỏng vì cột chưa có.
     for (const k of ['ga4_id', 'clarity_id', 'ck_ngan_hang', 'ck_so_tk', 'ck_chu_tk']) if (data[k] === null) delete data[k]
+    // Chữ đầu trang chủ: các ô chưa nạp chữ từ database → lưu lúc này là xoá trắng chữ shop đã viết
+    delete data.hero_mo_ta; delete data.cam_ket
   }
   // Đổi tài khoản nhận tiền = thao tác nguy hiểm nhất của web (đổi là tiền khách chuyển vào túi người khác)
   // → bắt nhập lại mật khẩu: người cầm máy đang đăng nhập sẵn mà không biết mật khẩu thì không đổi được.

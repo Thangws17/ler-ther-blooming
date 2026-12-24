@@ -464,6 +464,9 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         test('[sản phẩm] máy tính: lưới ≥ 3 cột', () => { if (soCot(T.id('productsGrid')) < 3) throw new Error(soCot(T.id('productsGrid')) + ' cột') })
       }
       if (ten === 'khoanh-khac') {
+        // Lưới chỉ dựng cột SAU KHI đo xong kích thước ảnh lấy từ kho Supabase THẬT → mạng chậm thì 2,2 giây của moTrang chưa đủ
+        // (24/12/2026 hỏng oan 1 lần: 0 cột ở 1280px, chạy lại đạt). Chờ thêm tối đa 6 giây; vẫn 0 cột mới là lỗi thật.
+        for (let i = 0; i < 60 && !d.querySelector('#galleryGrid .gallery-col'); i++) await cho(100)
         const mong = rong <= 860 ? 2 : 4
         test(`[khoảnh khắc] ${mong} cột ảnh ở khổ ${rong}px`, () => bang(d.querySelectorAll('#galleryGrid .gallery-col').length, mong))
         if (rong === 390) {
@@ -910,6 +913,80 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
         bang([f.contentWindow.location.pathname.replace(/\.html$/, ''), f.contentWindow.location.search], ['/chi-tiet', '?id=' + mong]))
       f.remove()
     }
+  }
+
+  // ── 8. Chữ đầu trang chủ shop tự sửa ở admin (24/12/2026, SQL 42): dòng chữ trên ảnh lớn + 3 ô cam kết ──
+  nhom('8. Chữ đầu trang chủ (admin → Cài đặt web → Ảnh & thông báo, SQL 42)')
+  {
+    const tcRaw = await (await fetch('../index.html', { cache: 'no-store' })).text()
+    const tcGoc = new DOMParser().parseFromString(tcRaw, 'text/html')
+    const chuSpan = x => [...x.childNodes].map(n => n.nodeName === 'BR' ? '|' : n.textContent).join('')
+    const docChu = dd => [dd.getElementById('heroMoTa').textContent,
+      ...[...dd.querySelectorAll('#camKet > div')].map(o => chuSpan(o.querySelector('span')) + ' ' + o.querySelector('use').getAttribute('href'))]
+    const macDinh = docChu(tcGoc)
+    const H = await moTrang('', 390)
+    const { w, d } = H
+    test('[chữ trang chủ] tải trang xong: máy nhớ ĐÚNG chữ đọc từ contact (chưa có chữ riêng → không nhớ gì)', () => {
+      const chu = w.chuTrangChu(w.eval('contactInfo'))
+      bang(w.localStorage.getItem('lt_chuTC'), chu ? JSON.stringify(chu) : null)
+    })
+    test('[chữ trang chủ] ô cam kết tự chia 2 dòng dài gần bằng nhau (giống chữ viết tay cũ)', () => bang(
+      ['Giao tận nơi tại Hà Nội', 'Duyệt ảnh trước khi giao', 'COD hoặc chuyển khoản', 'Hoa tươi', 'Freeship'].map(x => w.chiaHaiDong(x)),
+      [['Giao tận nơi', 'tại Hà Nội'], ['Duyệt ảnh', 'trước khi giao'], ['COD hoặc', 'chuyển khoản'], ['Hoa', 'tươi'], ['Freeship']]))
+    test('[chữ trang chủ] đọc contact: gộp khoảng trắng, dòng trống = ô mặc định, cắt 160 / 30 chữ, trống hết = không có gì', () => {
+      bang(w.chuTrangChu({ hero_mo_ta: '  Hoa \n tươi ', cam_ket: ' Giao  nhanh \n\nquà' }),
+        { m: 'Hoa tươi', k: [{ d: ['Giao', 'nhanh'], i: 'truck' }, null, { d: ['quà'], i: 'gift' }] })
+      bang([w.chuTrangChu({}), w.chuTrangChu({ hero_mo_ta: '', cam_ket: '\n\n' }), w.chuTrangChu(null)], [null, null, null])
+      const dai = w.chuTrangChu({ hero_mo_ta: 'a'.repeat(300), cam_ket: 'b'.repeat(80) })
+      bang([dai.m.length, dai.k[0].d.join('').length], [160, 30])
+    })
+    window.__xss = 0
+    w.datChuTrangChu({ hero_mo_ta: 'Hoa <b>tươi</b> <img src=x onerror="top.__xss=1"> mỗi sáng', cam_ket: 'Giao nhanh 2 giờ\n\nTặng thiệp viết tay' })
+    await cho(80)
+    test('[chữ trang chủ] đổi chữ: đúng chữ, ô trống giữ chữ mặc định, biểu tượng theo chữ', () => bang(docChu(d),
+      ['Hoa <b>tươi</b> <img src=x onerror="top.__xss=1"> mỗi sáng', 'Giao nhanh|2 giờ #i-truck', macDinh[2], 'Tặng thiệp|viết tay #i-gift']))
+    test('[chữ trang chủ] chữ shop gõ chỉ là CHỮ — không thành thẻ HTML, không chạy mã', () =>
+      bang([d.querySelectorAll('#heroMoTa *, #camKet span *:not(br)').length, window.__xss], [0, 0]))
+    test('[chữ trang chủ] máy nhớ chữ mới (lt_chuTC) để lần sau đặt trước khi trang vẽ', () =>
+      bang(JSON.parse(w.localStorage.getItem('lt_chuTC') || 'null')?.k?.[2]?.d, ['Tặng thiệp', 'viết tay']))
+    w.datChuTrangChu({ hero_mo_ta: '', cam_ket: '' })
+    test('[chữ trang chủ] shop xoá trống → về đúng chữ + biểu tượng mặc định, máy quên chữ cũ', () => {
+      bang(docChu(d), macDinh); bang(w.localStorage.getItem('lt_chuTC'), null)
+    })
+    // Chữ dài tối đa (160 / 30) không được tràn khung ảnh / tràn ngang — điện thoại nhỏ nhất + máy tính
+    for (const [rong, cao] of [[360, 740], [1280, 800]]) {
+      const T = await moTrang('', rong, cao)
+      T.w.datChuTrangChu({ hero_mo_ta: 'Hoa tươi cắm tay mỗi sáng, giao tận nơi trong ngày. '.repeat(4),
+        cam_ket: ['Tặng thiệp viết tay miễn phí nha', 'Đổi hoa mới nếu hoa bị dập héo', 'Nhận đặt trước cho mọi dịp lễ'].join('\n') })
+      await cho(80)
+      test(`[chữ trang chủ ${rong}px] chữ dài tối đa: nằm gọn trong ảnh lớn, 3 ô cao bằng nhau, không tràn ngang`, () => {
+        const p = T.d.getElementById('heroMoTa').getBoundingClientRect(), anh = T.d.getElementById('heroBg').getBoundingClientRect()
+        const o = [...T.d.querySelectorAll('#camKet > div')].map(x => x.getBoundingClientRect())
+        bang([p.bottom <= anh.bottom + 1, o.every(x => Math.abs(x.height - o[0].height) < 1), T.d.documentElement.scrollWidth <= T.w.innerWidth], [true, true, true])
+      })
+      T.w.datChuTrangChu({})
+      T.f.remove()
+    }
+    H.f.remove()
+    // Đoạn đặt chữ SỚM trong index.html (ngay dưới ảnh lớn, trước khi trang vẽ): chạy riêng trên bản index.html chưa có main.js,
+    // máy đã nhớ chữ → phải đặt đúng chữ đó. (Mở trang thật thì main.js đọc contact thật xong là đặt lại — không thấy được bước sớm.)
+    const maSom = [...tcGoc.querySelectorAll('script:not([src])')].find(x => x.textContent.includes('window.apChuTrangChu'))
+    test('[chữ trang chủ] đoạn đặt chữ sớm nằm NGAY sau 3 ô cam kết, trước mọi file script', () => {
+      if (!maSom) throw new Error('index.html không còn đoạn window.apChuTrangChu')
+      const sau = tcGoc.getElementById('camKet').compareDocumentPosition(maSom) & Node.DOCUMENT_POSITION_FOLLOWING
+      const fileJs = tcGoc.querySelector('body script[src]')
+      bang([!!sau, !fileJs || !!(maSom.compareDocumentPosition(fileJs) & Node.DOCUMENT_POSITION_FOLLOWING)], [true, true])
+    })
+    if (maSom) {
+      const nho = { m: 'Chữ đã nhớ', k: [null, { d: ['Quà', 'tặng kèm'], i: 'gift' }, null] }
+      const cua = {}
+      new Function('window', 'document', 'localStorage', maSom.textContent)(cua, tcGoc, { getItem: k => k === 'lt_chuTC' ? JSON.stringify(nho) : null })
+      test('[chữ trang chủ] máy đã nhớ chữ → đoạn sớm đặt đúng chữ trước khi main.js chạy (ô không nhớ giữ mặc định)', () =>
+        bang(docChu(tcGoc), ['Chữ đã nhớ', macDinh[1], 'Quà|tặng kèm #i-gift', macDinh[3]]))
+      cua.apChuTrangChu({ m: '', k: [] })
+      test('[chữ trang chủ] đoạn sớm: gọi lại với chữ trống → về đúng chữ mặc định', () => bang(docChu(tcGoc), macDinh))
+    }
+    try { localStorage.removeItem('lt_chuTC') } catch (_) {}
   }
 
   const tk = document.getElementById('tongket')

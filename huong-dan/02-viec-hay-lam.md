@@ -119,6 +119,7 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Mở / tắt / hẹn ngày cho bộ sưu tập | Tab **Bộ sưu tập** |
 | Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
 | Sửa số điện thoại, địa chỉ, ảnh trang chủ, thông báo đầu trang, chính sách, tài khoản nhận tiền, mã đo lường; bật / tắt đặt hàng trên web | Mục **Cài đặt web** (nhóm *Trang web* trên menu) |
+| Sửa dòng chữ trên ảnh lớn trang chủ + 3 ô cam kết ngay dưới (Giao tận nơi…) | Cài đặt web → phần **Ảnh & thông báo** → khối **Chữ đầu trang chủ** → **Lưu** (cần chạy file SQL 42 một lần) |
 | Mở xem web khách | Cài đặt web → nút **Xem website** (góc trên bên phải) |
 | Gửi khách link 1 mẫu (Zalo / Facebook hiện ảnh + tên + giá) | Tab **Sản phẩm** → nút **Chép link** trên dòng mẫu (hoặc trong form sửa mẫu) → dán gửi khách |
 | Gửi khách link "các mẫu tầm 400–500k" | `lertherblooming.vn/san-pham?gia=400-500` (các tầm khác: `duoi-300`, `300-400`, `tren-500`; thêm `&sap=gia` = giá thấp trước) |

@@ -41,7 +41,7 @@ ler-ther-blooming/
 │   ├── sw.js ............. Người giữ nhà của admin: chỉ hiện trang "Chưa có mạng" (không lưu bản cũ)
 │   └── icon-*.png, apple-touch-icon.png  Biểu tượng app (bông hoa nền xanh)
 │
-├── supabase/ ............. Các file SQL dựng kho dữ liệu, ĐÁNH SỐ theo thứ tự chạy (01 → 41).
+├── supabase/ ............. Các file SQL dựng kho dữ liệu, ĐÁNH SỐ theo thứ tự chạy (01 → 42).
 │   └── README.md ......... Bảng liệt kê từng file: làm gì, đã chạy chưa ← đọc trước khi chạy
 │
 ├── test/ ................. Kiểm tra tự động (dùng dữ liệu GIẢ, không đụng dữ liệu thật)

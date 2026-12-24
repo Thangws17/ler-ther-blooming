@@ -187,7 +187,7 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   nền menu thì chạy test-admin-giao-dien nhóm 2b (đo tương phản, cỡ chữ, khối hết ngang — ở cả 2 khổ).
 - **Cài đặt web = tab `Contact` cũ (tên trong code giữ nguyên `panelContact` / `loadContact`), chia 6 phần, mỗi lần hiện 1
   phần (12/11/2026 kiểu A; 24/12/2026 đổi tên + gom Nhật ký)** — thanh `#ctTabs`: 0 Thông tin shop · 1 Ảnh & thông báo
-  (ảnh trang chủ + thông báo đầu trang) · 2 Đặt hàng & tiền (công tắc đặt hàng `#ctBanO` + chuyển khoản) · 3 Chính sách ·
+  (ảnh trang chủ + chữ đầu trang chủ — SQL 42 + thông báo đầu trang) · 2 Đặt hàng & tiền (công tắc đặt hàng `#ctBanO` + chuyển khoản) · 3 Chính sách ·
   4 Đo lường · 5 **Nhật ký** (bảng `changelog`; điện thoại xếp 3 × 2). Mỗi khối mang `data-phan="<số>"`; `ctChonPhan(i)` ẩn/hiện
   MỌI `#panelContact [data-phan]` bằng `hidden` (một phần có thể gồm nhiều khối, khối có thể nằm ngoài form như `#ctBanO`),
   phần 5 ẩn luôn cả `#contactForm` + nạp `loadChangelog()`. Nhớ phần đang mở ở `lt_ctPhan2` (số mới, khác `lt_ctPhan` cũ).

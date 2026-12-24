@@ -1171,6 +1171,35 @@ let contactInfo = null;
 // thay vì hỏi database lần thứ 2 (trước 08/10/2026 trang chi tiết hỏi contact 2 lần)
 let _contactReady = null;
 
+// ─── Chữ đầu trang chủ: dòng chữ trên ảnh lớn + 3 ô cam kết (24/12/2026, SQL 42) ─────
+// Shop sửa ở admin → Cài đặt web → Ảnh & thông báo: contact.hero_mo_ta (1 đoạn) + contact.cam_ket (3 dòng = 3 ô, dòng trống =
+// ô đó giữ chữ mặc định). Cột trống / chưa chạy SQL 42 → chữ mặc định viết sẵn trong index.html. Ô cam kết tự chia 2 dòng
+// (chiaHaiDong — như chữ viết tay cũ "Giao tận nơi / tại Hà Nội") + biểu tượng theo chữ (bieuTuongTtc, cùng luật "Thông tin
+// chung"). Độ dài cắt theo maxlength của admin (160 / 30). Kết quả nhớ vào máy (lt_chuTC) ở MỌI trang → đoạn script ngay dưới
+// ảnh lớn trong index.html đặt chữ trước khi trang vẽ, cả khi khách vào trang khác trước rồi mới sang trang chủ.
+function chiaHaiDong(t) {
+  const tu = t.split(' ');
+  if (tu.length < 2) return [t];
+  let cat = 1, lech = Infinity;   // chỗ ngắt làm 2 dòng dài gần bằng nhau nhất (bằng nhau thì dòng trên ngắn hơn)
+  for (let i = 1; i < tu.length; i++) {
+    const l = Math.abs(tu.slice(0, i).join(' ').length - tu.slice(i).join(' ').length);
+    if (l < lech) { lech = l; cat = i; }
+  }
+  return [tu.slice(0, cat).join(' '), tu.slice(cat).join(' ')];
+}
+function chuTrangChu(c) {
+  const gon = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const m = gon(c?.hero_mo_ta, 160);
+  const k = String(c?.cam_ket || '').split('\n').slice(0, 3).map(x => gon(x, 30))
+    .map(t => t ? { d: chiaHaiDong(t), i: bieuTuongTtc(t) } : null);
+  return m || k.some(Boolean) ? { m, k } : null;
+}
+function datChuTrangChu(c) {
+  const chu = chuTrangChu(c);
+  if (window.apChuTrangChu) window.apChuTrangChu(chu || { m: '', k: [] });   // trang chủ; trống = về chữ mặc định
+  try { if (chu) localStorage.setItem('lt_chuTC', JSON.stringify(chu)); else localStorage.removeItem('lt_chuTC'); } catch (_) {}
+}
+
 async function loadContact() {
   // Promise.resolve(): câu truy vấn chỉ CHẠY khi có người chờ nó — gói lại thành 1 lời hỏi duy nhất,
   // không thì mỗi chỗ await lại gửi 1 lần (y như thư viện Supabase)
@@ -1183,6 +1212,7 @@ async function loadContact() {
   if (!data) return;
   contactInfo = data;
   apCheDoBan();
+  datChuTrangChu(contactInfo);
 
   setText('cPhone',   contactInfo.phone   || '—');
   setText('cAddress', contactInfo.address || '—');
@@ -1606,7 +1636,7 @@ function openOrderModal(productId, productName, imgOverride, _daCho) {
       <div class="omx-tong"><small>Tạm tính</small><b>${price ? esc(price) : 'Shop báo giá'}</b></div>
       <button type="submit" class="btn btn-primary order-submit" id="orderSubmitBtn">Gửi đơn</button>
     </div>
-    <p class="om-foot-note">Miễn phí nội thành · Duyệt ảnh trước khi giao · <a href="chinh-sach" target="_blank" rel="noopener">Chính sách</a></p>
+    <p class="om-foot-note">Giao tận nơi · Duyệt ảnh trước khi giao · <a href="chinh-sach" target="_blank" rel="noopener">Chính sách</a></p>
   </div>
 </form>`;
   // Đặt theo ảnh Khoảnh khắc (có ảnh, không có mã mẫu) → ghi chú kèm link ảnh cho shop biết khách chọn ảnh nào
@@ -2095,8 +2125,9 @@ ${khoiCachDat(lienHe)}`;
   // Google: mô tả + địa chỉ gốc của đúng mẫu này + thẻ thông tin sản phẩm (tên, ảnh, giá) — xem thongTinGoogleMau()
   const moTa = cap ? [`“${cap.bietDanh}”`, cap.thanhPhan.join(', '), cap.chuKhoa].filter(Boolean).join(' · ')
                    : String(p.description || '').replace(/\s*\n\s*/g, ' · ');
+  // Mẫu chưa có mô tả (shop vừa đăng) vẫn có tên + giá; câu thay thế giống trang chia sẻ (cong-cu/tao-trang-chia-se.py, mo_ta)
   const _moTaMeta = document.querySelector('meta[name="description"]');
-  if (_moTaMeta && moTa) _moTaMeta.content = `${p.name} — ${fmtPrice(p.price)}. ${moTa}`.slice(0, 300);
+  if (_moTaMeta) _moTaMeta.content = `${p.name} — ${fmtPrice(p.price)}. ${moTa || 'Xem ảnh, giá và đặt mẫu hoa này tại Ler & Ther Blooming.'}`.slice(0, 300);
   datLinkGoc(`chi-tiet?id=${p.id}`);
   datThongTinGoogle(thongTinGoogleMau(p, imgs, moTa));
 

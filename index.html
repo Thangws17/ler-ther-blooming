@@ -128,7 +128,7 @@
       <div class="hero-content">
         <div class="hero-badge">Shop hoa tươi · Hà Nội</div>
         <h1>Gửi yêu thương<br>qua từng <em>bông hoa</em></h1>
-        <p>Mỗi bó hoa được chọn và cắm thủ công trong ngày — giao nội thành miễn phí, gửi ảnh duyệt trước khi giao.</p>
+        <p id="heroMoTa">Mỗi bó hoa được chọn và cắm thủ công trong ngày — giao tận nơi, gửi ảnh duyệt trước khi giao.</p>
         <div class="hero-cta">
           <a href="san-pham" class="btn btn-white"><span class="khi-ban">Đặt hoa</span><span class="khi-tb">Xem mẫu hoa</span></a>
           <a href="khoanh-khac" class="btn btn-ghost">Xem Khoảnh khắc</a>
@@ -136,13 +136,40 @@
         <p class="hero-price-hint" id="heroPriceHint" style="visibility:hidden" aria-hidden="true">Hoa tươi chỉ từ 000.000đ · Giao tận nơi nội thành</p>
       </div>
     </div>
-    <div class="trust3">
-      <div><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><span>Giao nội thành<br>miễn phí</span></div>
+    <div class="trust3" id="camKet">
+      <div><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><span>Giao tận nơi<br>tại Hà Nội</span></div>
       <div><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span>Duyệt ảnh<br>trước khi giao</span></div>
       <div><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg><span>COD hoặc<br>chuyển khoản</span></div>
     </div>
   </div>
 </section>
+<!-- Chữ đầu trang chủ do shop sửa (24/12/2026, SQL 42 — admin → Cài đặt web → Ảnh & thông báo): #heroMoTa + 3 ô #camKet.
+     Chữ viết sẵn ở trên = chữ MẶC ĐỊNH (shop để trống / chưa chạy SQL 42), phải GIỐNG chữ mờ trong admin + chữ điền sẵn ở file
+     SQL 42 (test-admin-giao-dien so khớp). main.js (datChuTrangChu) gọi hàm này khi tải xong contact rồi nhớ vào máy (lt_chuTC);
+     lần sau đoạn này đặt chữ đã nhớ NGAY lúc trang dựng, trước khi vẽ → không nháy chữ mặc định. Chữ của shop chỉ đi qua
+     textContent (không innerHTML); data-goc giữ chữ mặc định để đặt lại khi shop xoá trống. -->
+<script>
+window.apChuTrangChu = function (c) {
+  var p = document.getElementById('heroMoTa'), k = document.getElementById('camKet');
+  if (!c || !p || !k) return;
+  if (p.getAttribute('data-goc') == null) p.setAttribute('data-goc', p.textContent);
+  p.textContent = c.m || p.getAttribute('data-goc');
+  for (var i = 0; i < k.children.length; i++) {
+    var o = k.children[i], s = o.querySelector('span'), u = o.querySelector('use'), x = (c.k || [])[i];
+    if (!s || !u) continue;
+    if (o.getAttribute('data-goc') == null) { o.setAttribute('data-goc', s.innerHTML); o.setAttribute('data-goc-ic', u.getAttribute('href')); }
+    if (x && x.d && x.d[0]) {
+      s.textContent = x.d[0];
+      if (x.d[1]) { s.appendChild(document.createElement('br')); s.appendChild(document.createTextNode(x.d[1])); }
+      u.setAttribute('href', '#i-' + (String(x.i || '').replace(/[^a-z0-9-]/g, '') || 'leaf'));
+    } else {
+      s.innerHTML = o.getAttribute('data-goc');   // chữ mặc định viết sẵn trong file này (không phải chữ shop gõ)
+      u.setAttribute('href', o.getAttribute('data-goc-ic'));
+    }
+  }
+};
+try { window.apChuTrangChu(JSON.parse(localStorage.getItem('lt_chuTC') || 'null')); } catch (e) {}   // máy chặn bộ nhớ → bỏ qua
+</script>
 
 <!-- ── Bộ sưu tập ─────────────────────────────────────
      Ẩn sẵn; JS bật lên khi có bộ sưu tập đang hiện (js/main.js → loadBoSuuTap) -->
