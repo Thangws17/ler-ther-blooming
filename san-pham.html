@@ -10,17 +10,17 @@
        vào đây ở CẢ 8 trang (test-web-khach bắt vi phạm). 'unsafe-eval' vì trang test gọi eval() trong khung. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.vn https://*.clarity.ms https://c.bing.com; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.vn https://*.clarity.ms https://c.bing.com; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Sản phẩm — Ler & Ther Blooming</title>
-  <meta name="description" content="Khám phá các mẫu hoa bó, giỏ hoa, hoa để bàn và hoa cưới tại Ler & Ther Blooming.">
+  <meta name="description" content="Các mẫu bó hoa, giỏ hoa tươi của Ler & Ther Blooming kèm giá — lọc theo tầm giá, theo bộ sưu tập. Đặt hoa qua Zalo, giao tận nơi ở Hà Nội.">
   <meta property="og:type"        content="website">
   <meta property="og:site_name"   content="Ler & Ther Blooming">
   <meta property="og:locale"      content="vi_VN">
   <meta property="og:title"       content="Sản phẩm — Ler & Ther Blooming">
-  <meta property="og:description" content="Khám phá các mẫu hoa bó, giỏ hoa, hoa để bàn và hoa cưới. Đặt hoa qua Zalo, giao tận nơi.">
+  <meta property="og:description" content="Xem ảnh, giá các mẫu bó hoa, giỏ hoa tươi — lọc theo tầm giá. Đặt hoa qua Zalo, giao tận nơi.">
   <meta property="og:image"       content="https://oijcwborkebjpavzyisl.supabase.co/storage/v1/object/public/images/site/anh-chia-se.jpg">
   <link rel="canonical" href="https://lertherblooming.vn/san-pham">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
   <link rel="preconnect" href="https://oijcwborkebjpavzyisl.supabase.co">
-  <!-- Hỏi bảng contact SỚM ngay khi trang mở (07/11/2026, như trang chủ): dải thông báo (khuyến mãi) hiện kịp trước khi trang
+  <!-- Hỏi bảng contact (+ dữ liệu chính của trang, 24/12/2026) SỚM ngay khi trang mở (07/11/2026, như trang chủ): dải thông báo (khuyến mãi) hiện kịp trước khi trang
        vẽ xong → không đẩy cả trang xuống 73px lúc khách vào lần đầu (đo 4G chậm: xô bố cục 0,08 ở trang Sản phẩm / Khoảnh khắc).
        main.js (loadContact) dùng lại qua window.__contactSom. Phải đứng TRƯỚC file CSS. Khoá công khai: xem web-khach.md. -->
   <script>
@@ -28,11 +28,41 @@
     // Chế độ trưng bày (SQL 38): nhớ từ lần xem trước → chữ "Đặt…" không nháy trước khi đổi (main.js apCheDoBan)
     try { if (localStorage.getItem('lt_tb') === '1') document.documentElement.classList.add('trung-bay'); } catch (_) {}
     if (!window.fetch || !window.Promise) return;
-    var hoi = fetch('https://oijcwborkebjpavzyisl.supabase.co/rest/v1/contact?select=*&id=eq.1&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP')
+    var GOC = 'https://oijcwborkebjpavzyisl.supabase.co', K = '&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP';
+    var hoi = fetch(GOC + '/rest/v1/contact?select=*&id=eq.1' + K)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (ds) { return Array.isArray(ds) ? { c: ds[0] || null } : null; });
     window.__contactSom = Promise.race([hoi, new Promise(function (ok) { setTimeout(ok, 15000, null); })])
       .catch(function () { return null; });
+    // Hỏi SỚM cả dữ liệu chính của trang (24/12/2026): trước đây khách mới phải chờ main.js tải + chạy xong (~2 giây trên 4G)
+    // mới bắt đầu hỏi. main.js (bộ đọc nhẹ taoSbNhe) dùng lại qua window.__docSom — khoá = ĐÚNG đường dẫn main.js hỏi
+    // ("bảng?select=…&apikey=…"); lệch là main.js tự hỏi lại (test-web-khach kiểm: mỗi bảng chỉ hỏi 1 lần).
+    var som = window.__docSom = {};
+    function doc(d) {   // → { data, error: null } | null (lỗi / quá 15 giây → main.js tự hỏi lại)
+      var p = fetch(GOC + '/rest/v1/' + d + K).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (x) { return x == null ? null : { data: x, error: null }; });
+      return som[d + K] = Promise.race([p, new Promise(function (ok) { setTimeout(ok, 15000, null); })]).catch(function () { return null; });
+    }
+    // Biết link ảnh là xin tải luôn, khỏi chờ main.js vẽ thẻ. anhNhoSom = anhNho(url, 600) ở js/dungchung.js (gói Free: bản nhỏ tự
+    // làm trong nho/) — test-web-khach so link xin trước với ảnh thẻ thật, lệch là báo
+    function anhNhoSom(u) {
+      u = String(u || '');
+      return /\/storage\/v1\/object\/public\/images\/(?!nho\/)[^?#]*\/\d{13}n_[^\/?#]+$/.test(u)
+        ? u.replace('/object/public/images/', '/object/public/images/nho/') : u;
+    }
+    function taiTruocAnh(u, uuTien) {
+      if (!u || u.indexOf(GOC + '/storage/') !== 0) return;
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', uuTien === false ? 'low' : 'high');
+      document.head.appendChild(l);
+    }
+    // Trang Sản phẩm: danh sách mẫu + bộ sưu tập (lọc); ảnh 4 thẻ đầu — chỉ khi xem mặc định (link ?bst / ?gia / ?sap đổi thứ tự)
+    var ds = doc('products?select=*&order=order_index.asc');
+    doc('collections?select=*&order=order_index.asc');
+    doc('collection_products?select=collection_id%2Cproduct_id');
+    if (!/[?&](bst|gia|sap)=/.test(location.search)) ds.then(function (kq) {
+      if (kq && Array.isArray(kq.data)) kq.data.slice(0, 4).forEach(function (p) { taiTruocAnh(anhNhoSom(p.image)); });
+    });
   })();
   </script>
   <!-- Chuyển giữa các mục của thanh tab dưới (07/11/2026, shop xin): nội dung trượt THEO HƯỚNG viên — sang mục bên phải thì vào
@@ -96,7 +126,7 @@
          Bỏ dấu khi so khớp nên gõ "hoa hong" vẫn ra "Hoa Hồng" -->
     <div class="prod-search">
       <span class="ps-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
-      <input type="search" id="productSearch" placeholder="Tìm hoa theo tên… (VD: hồng, cưới, sinh nhật)"
+      <input type="search" id="productSearch" placeholder="Tìm mẫu: hồng, sinh nhật…"
              aria-label="Tìm sản phẩm" autocomplete="off">
       <button type="button" class="ps-clear" id="productSearchClear" aria-label="Xoá ô tìm"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
@@ -104,6 +134,17 @@
     <!-- Nút lọc — dựng động theo Bộ sưu tập cấu hình trong admin -->
     <div class="filter-tabs" id="productFilters">
       <button class="filter-tab active" data-bst="all">Tất cả</button>
+    </div>
+
+    <!-- Tầm giá + "Giá thấp trước" (24/12/2026, main.js TAM_GIA): data-gia = khoá trên link — shop dán san-pham?gia=400-500
+         (&sap=gia = xếp giá thấp trước) cho khách hỏi giá. Số mẫu từng tầm (.gia-dem) JS điền khi dữ liệu về. -->
+    <div class="gia-loc" id="giaLoc" role="group" aria-label="Lọc theo tầm giá">
+      <span class="gia-loc-t">Tầm giá</span>
+      <button type="button" class="gia-chip" data-gia="duoi-300" aria-pressed="false">Dưới 300k<span class="gia-dem"></span></button>
+      <button type="button" class="gia-chip" data-gia="300-400" aria-pressed="false">300–400k<span class="gia-dem"></span></button>
+      <button type="button" class="gia-chip" data-gia="400-500" aria-pressed="false">400–500k<span class="gia-dem"></span></button>
+      <button type="button" class="gia-chip" data-gia="tren-500" aria-pressed="false">Trên 500k<span class="gia-dem"></span></button>
+      <button type="button" class="gia-chip gia-sap" id="giaSap" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Giá thấp trước</button>
     </div>
 
     <!-- Dải giới thiệu bộ sưu tập đang xem (JS đổ vào, trống khi xem Tất cả) -->

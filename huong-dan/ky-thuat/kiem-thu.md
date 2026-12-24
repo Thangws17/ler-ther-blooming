@@ -44,7 +44,12 @@ mấy trang test chạy trong trình duyệt (vẫn server 8765 đó):
 - `/test/test-bo-suu-tap.html` — bộ sưu tập: luật hiện/ẩn, đuôi link, tắt bộ không làm mất mẫu hoa
 - `/test/test-nguoi-nhan.html` — người nhận + giờ giao: web ghép vào ghi chú đơn, admin tách ra (bấm thật, database giả)
 - `/test/test-web-khach.html` — mọi trang web khách × 3 khổ (360/390/1280): tràn ngang, lỗi JS, nút có tên, emoji,
-  thanh tab, nút nổi, lọc/tìm/xem ảnh/menu, form đặt hoa + các lỗi nhập (gửi đơn bằng database giả), trang chi tiết
+  thanh tab, nút nổi, lọc/tìm/xem ảnh/menu, form đặt hoa + các lỗi nhập (gửi đơn bằng database giả), trang chi tiết.
+  Mục 7 (24/12/2026): lọc tầm giá + "Giá thấp trước" (số trên nút, link `?gia=`, xếp lại thẻ cũ), nút Zalo nổi ẩn ở màn đầu,
+  hàng Khoảnh khắc trang chủ, trang mẫu (nút dưới giá, laptop 1366×657 thấy nút ở màn đầu, "Gửi cho bạn" ra link `/mau/<id>`,
+  2 câu hỏi đáp giống hệt trang Chính sách, câu Phí giao = `contact.policy_delivery`, JSON-LD + canonical), hỏi sớm dữ liệu
+  chỉ 1 lần / trang (đếm bằng `performance.getEntriesByType('resource')` — bài test tự hỏi database thì đếm TRƯỚC), link chia
+  sẻ `mau/<id>.html` + `sitemap.xml` + `/mau/<id>` chưa có trang (404.html) vẫn về đúng mẫu
 - `/test/test-admin-giao-dien.html` — admin × 2 khổ (390/1280) với DATABASE GIẢ (`test/gia-lap-sb.js`): từng tab không
   lỗi / không tràn, số đỏ, nút ＋ nổi, dải nhắc đầu Đơn hàng, Lịch giao, chi phí, bộ sưu tập, album, nguyên liệu, cảnh báo nhập dở
 - `/test/test-cu-phap.html` — biên dịch thử toàn bộ JS (web + admin) + kiểm MỤC LỤC đầu admin không lỗi thời. Chạy sau mọi lần sửa file lớn
@@ -65,7 +70,9 @@ chi phí "1–3 ngày trước" rơi sang tháng trước trong khi tab Chi phí
 Trang test **bốc hàm/DOM thật ra khỏi `admin/index.html`** chứ không copy code, nên sửa admin là test
 biết ngay. Không nối Supabase để ghi, chạy bao nhiêu lần cũng không đụng dữ liệu thật.
 
-Ngoài 12 trang test, `chay-tat-ca.py` còn kiểm **file `.md`** (xem bẫy Jekyll ở [dung-chung.md](dung-chung.md)).
+Ngoài 15 trang test, `chay-tat-ca.py` còn kiểm **file `.md`** (xem bẫy Jekyll ở [dung-chung.md](dung-chung.md)) và
+**công cụ trang chia sẻ** (`kiem_cong_cu_chia_se`, 24/12/2026): nạp `cong-cu/tao-trang-chia-se.py`, chạy `hien_gia()` trên
+CÙNG bộ ca giá với test-web-khach (sửa 1 bộ ca thì sửa cả 2), có file workflow, `_config.yml` giấu `cong-cu`.
 
 Công cụ xem thử (không phải test, không tự chấm điểm):
 - `/test/xem-admin.html?v=…` — admin với dữ liệu giả (danh sách `?v=` ở đầu file).

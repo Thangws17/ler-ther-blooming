@@ -31,11 +31,14 @@ hoặc mở `/test/` bấm "Chạy tất cả". Danh sách từng trang test, c�
 `/test/xem-admin.html?v=ds` (đơn hàng), `?v=tq` (tổng quan)… — danh sách `?v=` ở đầu file đó.
 
 ```bash
-git push origin main                                     # deploy: GitHub Pages tự cập nhật sau ~1 phút
+git pull --rebase origin main && git push origin main    # deploy: GitHub Pages tự cập nhật sau ~1 phút
 curl --ssl-no-revoke -s https://lertherblooming.vn/ | head   # verify bản live
 ```
 
-`--ssl-no-revoke` là bắt buộc — curl trên máy này lỗi kiểm tra thu hồi chứng chỉ.
+`--ssl-no-revoke` là bắt buộc — curl trên máy này lỗi kiểm tra thu hồi chứng chỉ. **`git pull --rebase` trước khi push là
+bắt buộc** (24/12/2026): mỗi sáng 5:00 GitHub tự chạy `cong-cu/tao-trang-chia-se.py` (`.github/workflows/trang-chia-se.yml`)
+rồi ghi commit `mau/` + `sitemap.xml` lên `main` — không kéo về trước thì push bị từ chối. Đây là bước tạo file DUY NHẤT, chạy
+trên máy chủ GitHub; web vẫn không có bước build.
 
 SQL chạy thủ công: chủ shop tự dán file trong `supabase/` vào Supabase SQL Editor. Không có CLI migration.
 
@@ -123,7 +126,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Web khách trên điện thoại có thanh tab dưới đáy
 - Form đặt hoa web khách không còn `<input type="date">`
 - Chống xô lệch bố cục (CLS, đo 11/10/2026)
-- Mọi trang khách hỏi contact SỚM ngay trong `<head>` (07/11/2026) — khoá công khai giờ ở 9 chỗ (test kiểm khớp)
+- Mọi trang khách hỏi contact SỚM ngay trong `<head>` (07/11/2026) — khoá công khai giờ ở 10 chỗ (test kiểm khớp)
 - Ảnh ở màn đầu được ưu tiên (07/11/2026)
 - Màu "Vườn kem" như admin (07/11/2026, phương án A "Làm gọn")
 - Mọi `:hover` của web khách bọc `@media (hover: hover) and (pointer: fine)` (07/11/2026)
@@ -137,6 +140,10 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Font tự lưu ở `fonts/` (23/12/2026): thứ tự khai báo latin-ext → vietnamese → latin là cố ý; đổi font = đặt TÊN file mới
 - Ảnh nền trang chủ hiện ngay khi tải xong (`datAnh` + `html.hero-xong`, 23/12/2026); tải trước trang kế tiếp (`speculationrules`)
 - Lưới mẫu hoa vẽ 1 lần rồi lọc bằng ẩn/hiện thẻ (`renderProducts`, `_theSp`) — test đếm thẻ ĐANG HIỆN; khoá cuộn TRƯỚC khi vẽ bảng, mở khoá về chỗ cũ ngay (24/12/2026)
+- Hỏi sớm dữ liệu Sản phẩm / chi tiết / Khoảnh khắc trong `<head>` (`__docSom`, 24/12/2026): đường dẫn phải khớp TỪNG CHỮ câu main.js; `anhNhoSom` = bản sao `anhNho`
+- Lọc tầm giá `TAM_GIA` + `?gia=` / `?sap=gia` (24/12/2026); "Giá thấp trước" xếp lại thẻ cũ, không vẽ lại
+- Link chia sẻ `/mau/<id>` (24/12/2026): `cong-cu/tao-trang-chia-se.py` + GitHub chạy mỗi sáng, ảnh JPEG 1200×630; `sitemap.xml` đừng sửa tay; `hien_gia` Python = bản sao `hienGia`
+- Trang chi tiết: nút đặt ngay dưới giá, "Gửi cho bạn", Cách đặt + Hỏi đáp (2 câu giống hệt `#hoi-dap` Chính sách), JSON-LD `#ttGoogle` (24/12/2026)
 
 **[Admin — khung màn hình, iPhone, ô nhập, form](huong-dan/ky-thuat/admin-khung-man-hinh.md)**
 - Admin có CSP bằng thẻ `<meta>`
@@ -158,7 +165,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Dải trượt ngang + chuột
 - Ô tìm `.filter-search`: `:focus` chỉ đổi `background-color`, KHÔNG viết tắt `background:` (xoá mất kính lúp, 22/12/2026)
 - Admin cài như app (23/12/2026): `admin/sw.js` KHÔNG lưu gì; app tự tải lại sau 30 phút chạy nền — thêm loại hộp mới thì thêm vào `dangDoViec()`
-- iPhone app iOS 26 (24/12/2026): dải tai thỏ lấy màu nền `body` / phần tử fixed chạm mép trên (bỏ qua `theme-color`); `viewport-fit=cover` + `--an-day` cho vạch Home; bàn phím: `--phim`/`--phim-tren`, khung cuộn có ô nhập phải nằm trong `giuONhapTrongTam()`
+- iPhone app iOS 26 (24/12/2026): dải tai thỏ lấy màu nền `body` / phần tử fixed chạm mép trên (bỏ qua `theme-color`); app web KHÔNG vẽ lên dải được → menu điện thoại nền sau kính mờ sáng + cùng màu kem (`mauDaiIos()` trong test); `viewport-fit=cover` + `--an-day` cho vạch Home; bàn phím: `--phim`/`--phim-tren`, khung cuộn có ô nhập phải nằm trong `giuONhapTrongTam()`
 
 **[Admin — từng tab (Đơn hàng, Báo cáo, Khách hàng, Sản phẩm…)](huong-dan/ky-thuat/admin-tung-tab.md)**
 - Mảng `orders` CHỈ chứa trang đơn đang xem, không phải cả bảng

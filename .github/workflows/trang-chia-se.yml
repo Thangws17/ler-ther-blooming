@@ -1,0 +1,58 @@
+# Trang chia sẻ mẫu hoa + sơ đồ trang (24/12/2026) — GitHub TỰ CHẠY, shop không phải làm gì.
+# Mỗi sáng 5 giờ (giờ Việt Nam) đọc danh sách mẫu hoa → tạo / sửa / xoá mau/<id>.html + ảnh xem trước + sitemap.xml
+# (cong-cu/tao-trang-chia-se.py) → có gì đổi thì lưu lại (commit) rồi nhờ GitHub dựng lại web.
+# Chạy tay: GitHub → tab Actions → "Trang chia sẻ mẫu hoa" → Run workflow (vd vừa thêm mẫu, muốn có link đẹp ngay).
+#
+# BẪY: commit do GitHub tự làm (GITHUB_TOKEN) KHÔNG làm web tự cập nhật (tài liệu GitHub Pages, "Troubleshooting publishing from
+# a branch") → bước cuối gọi API "Request a GitHub Pages build". Máy của shop / Claude: trước khi push nhớ
+# "git pull --rebase origin main" (GitHub có thể đã tự commit trong đêm). Repo 60 ngày không ai push thì GitHub tạm tắt lịch
+# chạy → vào tab Actions bấm bật lại.
+name: Trang chia sẻ mẫu hoa
+
+on:
+  schedule:
+    - cron: '0 22 * * *'          # 22:00 giờ quốc tế = 5:00 sáng giờ Việt Nam
+  workflow_dispatch:              # nút "Run workflow" chạy tay
+  push:
+    branches: [main]
+    paths:
+      - 'cong-cu/tao-trang-chia-se.py'
+      - '.github/workflows/trang-chia-se.yml'
+
+permissions:
+  contents: write                 # lưu trang mới vào repo
+  pages: write                    # nhờ GitHub dựng lại web
+
+concurrency:
+  group: trang-chia-se
+  cancel-in-progress: false
+
+jobs:
+  tao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cài Pillow (làm ảnh xem trước JPEG)
+        run: pip install --quiet pillow
+      - name: Tạo trang chia sẻ + sơ đồ trang
+        run: python cong-cu/tao-trang-chia-se.py
+      - name: Lưu thay đổi (nếu có) + dựng lại web
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add -A mau sitemap.xml
+          if git diff --cached --quiet; then
+            echo "Không có gì mới."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Tự cập nhật trang chia sẻ mẫu hoa + sơ đồ trang"
+          git pull --rebase origin main   # lỡ có người vừa push trong lúc chạy
+          git push
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds"

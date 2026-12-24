@@ -92,9 +92,10 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   Đo lại: CDP + PerformanceObserver `layout-shift` (giả lập điện thoại CPU ×4).
 - **Mọi trang khách (trừ 404) hỏi contact SỚM ngay trong `<head>` (07/11/2026 tối)** — 6 trang còn lại có bản rút gọn của đoạn trang
   chủ (chỉ hỏi contact, không có ảnh nền): dải thông báo (khuyến mãi) có dữ liệu trước khi trang vẽ xong → hết đẩy trang
-  xuống 73px khi khách vào LẦN ĐẦU (đo 4G chậm: Sản phẩm 0,11 → 0,03, Khoảnh khắc 0,23 → 0,02). **Khoá công khai giờ ở 9 chỗ**:
-  `js/main.js`, `admin/index.html`, 7 trang khách — đổi khoá thì `grep -rln sb_publishable_ .` sửa hết; test-web-khach mục 1
-  kiểm từng trang: đoạn hỏi sớm đứng trước file CSS + khoá trùng main.js. Khoảnh khắc: `#galleryGrid:has(.sk-tile)` cao bằng
+  xuống 73px khi khách vào LẦN ĐẦU (đo 4G chậm: Sản phẩm 0,11 → 0,03, Khoảnh khắc 0,23 → 0,02). **Khoá công khai giờ ở 10 chỗ**:
+  `js/main.js`, `admin/index.html`, 7 trang khách, `cong-cu/tao-trang-chia-se.py` (24/12/2026) — đổi khoá thì
+  `grep -rln sb_publishable_ .` sửa hết; test-web-khach mục 1 kiểm từng trang: đoạn hỏi sớm đứng trước file CSS + khoá trùng
+  main.js (mục 7 kiểm file Python). Khoảnh khắc: `#galleryGrid:has(.sk-tile)` cao bằng
   màn hình lúc đang tải (khung chờ thấp hơn ảnh thật → đẩy dải kêu gọi). Ảnh bìa Bộ sưu tập trang chủ `fetchpriority="low"`
   (nhường ảnh nền). Ảnh mẫu hoa vẫn chậm chủ yếu vì bản nhỏ JPEG 120–255KB từ iPhone → admin bấm "Tạo ảnh nhỏ cho ảnh cũ"
   TRÊN MÁY TÍNH (Chrome xuất WebP).
@@ -112,8 +113,9 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
   (nhường ảnh nền) — `productCardHTML(p, uuTien)` chỉ nhận `true` thật, `data.map(productCardHTML)` truyền số thứ tự
   vào tham số 2 nên phải so `=== true`.
 - **Lưới mẫu hoa trang Sản phẩm vẽ 1 LẦN, lọc bằng ẩn/hiện thẻ (24/12/2026)**: `renderProducts(list, grid, q)` vẽ hết
-  `allProducts` một lần (`_theSp` = bảng id → thẻ, nhớ luôn mảng nguồn), bấm chip BST / gõ tìm chỉ bật tắt `hidden` (thứ tự thẻ
-  luôn = thứ tự `allProducts`) — trước đó mỗi phím gõ vẽ lại cả lưới (gõ tìm chậm ~3 lần trên điện thoại chậm). Vẽ lại khi `allProducts` là mảng
+  `allProducts` một lần (`_theSp` = bảng id → thẻ, nhớ luôn mảng nguồn), bấm chip BST / tầm giá / gõ tìm chỉ bật tắt `hidden`
+  (thứ tự thẻ = thứ tự `allProducts`; nút "Giá thấp trước" XẾP LẠI chính các thẻ cũ bằng `appendChild`, `_theSp.thuTu` nhớ đang
+  xếp kiểu nào — không vẽ lại, ảnh khỏi tải lại) — trước đó mỗi phím gõ vẽ lại cả lưới (gõ tìm chậm ~3 lần trên điện thoại chậm). Vẽ lại khi `allProducts` là mảng
   MỚI (`loadProducts` đặt `_theSp = null`; test gán mảng giả cũng tự vẽ lại). Dòng "Không tìm thấy…" là `.loading` chèn đầu
   lưới. Test đếm thẻ ĐANG HIỆN (`!x.hidden`), đừng đếm mọi `.product-card`. Ưu tiên ảnh (mục trên) tính theo 4 thẻ đầu của
   danh sách lúc vẽ. Đổi bộ lọc: tối đa 6 thẻ đang thấy hiện dần (WAAPI, bỏ khi máy bật giảm chuyển động).
@@ -206,3 +208,55 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
 - **Tải trước trang kế tiếp (23/12/2026, `taiTruocTrangKe()`)**: thẻ `<script type="speculationrules">` — Chrome / Edge / Android
   tải sẵn trang khách đặt tay / rê chuột lên link (`eagerness: 'moderate'`), không tải admin. Chỉ tải, không chạy mã → không
   đếm lượt xem. Safari / Firefox bỏ qua.
+
+### Đợt soát web khách 24/12/2026 (lọc tầm giá, link chia sẻ, trang mẫu, Google)
+
+- **Hỏi SỚM dữ liệu ở trang Sản phẩm / chi tiết / Khoảnh khắc (`window.__docSom`, 24/12/2026)** — đoạn script đầu `<head>` (đã có
+  sẵn phần hỏi contact) hỏi luôn đúng những câu main.js sẽ hỏi: Sản phẩm = `products` + `collections` + `collection_products`,
+  chi tiết = mẫu đang xem + 2 bảng BST, Khoảnh khắc = `gallery` + `gallery_categories`. Cất vào `__docSom[đường dẫn sau /rest/v1/]`;
+  `taoSbNhe` → `goi()` thấy đúng đường dẫn đó thì lấy kết quả (1 lần, rồi xoá), hỏng thì tự hỏi mạng như cũ. **Bẫy:** đường dẫn
+  phải KHỚP TỪNG CHỮ với câu main.js dựng (`select=*`, `order=order_index.asc`, dấu phẩy viết `%2C`…) — sửa câu hỏi trong
+  `loadProducts` / `loadProductDetail` / `loadGallery` mà quên sửa `<head>` thì KHÔNG lỗi gì, chỉ âm thầm hỏi 2 lần (test-web-khach
+  mục 7 đếm đúng 1 lần). Cùng lúc xin tải trước ảnh (`<link rel=preload>`): 4 thẻ đầu Sản phẩm (chỉ khi link không có bộ lọc —
+  có `?bst=` / `?gia=` / `?sap=` thì thứ tự khác), ảnh đầu trang chi tiết, ≤ 12 ảnh Khoảnh khắc. `anhNhoSom()` trong `<head>` là
+  BẢN SAO của `anhNho(url, 600)` (dungchung.js): đổi luật ảnh nhỏ / `ANH_NHO_RONG` thì sửa cả 3 trang (test so link xin trước với
+  `src` thẻ ảnh thật — lệch là tải 2 bản).
+- **Lọc tầm giá + "Giá thấp trước" (trang Sản phẩm, 24/12/2026)** — `TAM_GIA` (main.js): dưới 300k · 300–400k · 400–500k ·
+  trên 500k, xét SỐ ĐẦU của giá (`giaMau` → `soGiaDau`): "Từ 350.000" vào 300–400k. Giá không có số (Liên hệ, "2xx") không vào
+  tầm nào, xếp CUỐI khi bật "Giá thấp trước". Số trên nút đếm trong BST / ô tìm đang chọn, tầm trống thì mờ (trừ tầm đang
+  bật). Bấm lại nút đang sáng = bỏ lọc. Bộ lọc ghi lên địa chỉ (`ghiLocLenLink`: `?bst=` `?gia=` `?sap=gia`) → shop dán link
+  `lertherblooming.vn/san-pham?gia=400-500` cho khách hỏi "tầm 400–500k có mẫu nào". `laTamGia()` dùng `hasOwnProperty`
+  (link `?gia=__proto__` không làm hỏng trang). Đổi mốc giá = sửa `TAM_GIA` + 4 nút trong `san-pham.html`.
+- **Trang chi tiết mẫu (24/12/2026)**: nút Đặt / Nhắn shop đứng NGAY SAU hàng giá (trước nằm dưới thành phần + thông tin chung →
+  laptop 1366×657 phải cuộn mới thấy). Nút "Gửi cho bạn" (`chiaSeMau`) mở bảng chia sẻ của máy với link **`/mau/<id>`** (không
+  có bảng chia sẻ thì chép link). Dưới mẫu: khối "Cách đặt hoa" 3 bước + 3 câu hỏi (`khoiCachDat()`): 2 câu "giao trong ngày" /
+  "thanh toán" GIỐNG HỆT mục `#hoi-dap` trang Chính sách — test so từng chữ, sửa bên này phải sửa bên kia; câu "Phí giao" lấy
+  nguyên chữ `contact.policy_delivery` (admin → Cài đặt web), để trống thì không có câu.
+- **Thẻ thông tin cho Google (JSON-LD `#ttGoogle`, 24/12/2026)**: trang chi tiết = `Product` (`thongTinGoogleMau`: tên, ảnh,
+  mô tả, tên BST, giá qua `giaChoGoogle` — 1 số = `Offer`, "Từ …" / khoảng = `AggregateOffer`, giá chữ = KHÔNG có `offers`, đừng
+  bịa giá); trang chủ + Liên hệ = `Florist` (`datThongTinShop()` cuối `loadContact`: tên, SĐT, địa chỉ, ảnh nền, link mạng xã hội
+  qua `linkAnToan`). Trang chi tiết còn đặt `<link rel=canonical>` (`datLinkGoc`) + mô tả trang theo mẫu. Google chạy JS nên đọc
+  được; **Zalo / Facebook KHÔNG chạy JS** → xem mục dưới.
+- **Link chia sẻ `/mau/<id>` = trang tĩnh cho Zalo / Facebook (24/12/2026)** — gửi `chi-tiet?id=…` lên Zalo / Facebook luôn ra
+  khung xem trước CHUNG của web (2 nơi này không chạy JS, chỉ đọc thẻ `og:` có sẵn trong file). `cong-cu/tao-trang-chia-se.py`
+  (Python + Pillow) đọc bảng products → viết `mau/<id>.html` (tiêu đề "Tên — giá", mô tả, ảnh, `noindex`, tự chuyển sang
+  `chi-tiet?id=`) + ảnh `mau/anh/<id>-<10 ký tự>.jpg` 1200×630 (ảnh gốc WebP: tài liệu Facebook chỉ nhận JPEG/PNG/GIF cho
+  `og:image`) + viết lại `sitemap.xml` (6 trang chính + từng mẫu — **đừng sửa tay**, sáng hôm sau bị ghi đè). Tên ảnh mang
+  dấu link ảnh gốc → shop đổi ảnh = file mới = Zalo / Facebook lấy ảnh mới (Facebook / Zalo có thể nhớ khung cũ của chính
+  link đó một thời gian; cần ngay thì dán link vào Facebook Sharing Debugger bấm "Scrape Again"). **GitHub tự chạy mỗi sáng 5:00** (giờ VN,
+  `.github/workflows/trang-chia-se.yml`) + khi sửa file công cụ; có thể chạy tay: GitHub → Actions → "Trang chia sẻ mẫu hoa"
+  → Run workflow. **Bẫy:** (1) máy chủ GitHub tự ghi commit lên `main` → trước khi push phải `git pull --rebase origin main`,
+  không thì bị từ chối; (2) commit do GitHub Actions ghi KHÔNG tự làm GitHub Pages đưa lên → workflow gọi API
+  `pages/builds` (quyền `pages: write`), bỏ bước đó là web đứng ở bản cũ; (3) mẫu mới thêm trong ngày chưa có trang →
+  `/mau/<id>` rơi vào `404.html`, đoạn đầu file đó chuyển sang `chi-tiet?id=<id>` (vẫn xem được, chỉ khung xem trước là chung tới
+  sáng hôm sau; nút "Chép link" trong admin tự báo); (4) `hien_gia()` trong file Python là BẢN SAO `hienGia()` (dungchung.js) —
+  `chay-tat-ca.py` chạy CÙNG bộ ca với test-web-khach, sửa luật giá thì sửa cả 2 + cả 2 bộ ca; (5) `_config.yml` giấu `cong-cu`
+  khỏi tên miền, KHÔNG giấu `mau/` (khách cần mở); `mau/` không nằm trong `KHUNG` của sw.js (luôn hỏi mạng).
+- **`hienGia()` (24/12/2026)**: giá gõ sẵn dấu chấm ("Từ 350.000") giờ cũng có "đ" (trước chỉ số liền như "350000" mới thêm);
+  khoảng giá có "đ" từng số ("Từ 300.000đ - 500.000đ"); số điện thoại ("0352.512.391"), "1.5 triệu", "2xx" để nguyên.
+- **Nút Zalo nổi trên điện thoại ẩn ở màn đầu (`body.da-cuon`, 24/12/2026)** — nút nổi đè lên chữ ở màn đầu (vd "COD hoặc
+  chuyển khoản" trang chủ); giờ chỉ hiện khi đã cuộn quá 80px (`initBackToTop` → `capNhat()` gắn `da-cuon`), vẫn ẩn khi đang gõ
+  (`dang-go`). Chỉ khi có thanh tab dưới (`body.co-w-tabs`); máy tính giữ như cũ.
+- **Hàng 4 ảnh Khoảnh khắc trên trang chủ (`loadKhoanhKhacMoi`, `#kkSection`, 24/12/2026)**: 4 ảnh đầu theo `order_index` (đúng thứ tự
+  shop xếp ở admin → Khoảnh khắc), bấm mở trang Khoảnh khắc; chưa có ảnh thì gỡ cả mục. `.kk-o` KHÔNG được đặt `background`
+  (đè mất hiệu ứng khung chờ `.sk-box`).

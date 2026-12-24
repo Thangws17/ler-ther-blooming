@@ -19,7 +19,7 @@
   <meta property="og:image"       content="https://oijcwborkebjpavzyisl.supabase.co/storage/v1/object/public/images/site/anh-chia-se.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
   <link rel="preconnect" href="https://oijcwborkebjpavzyisl.supabase.co">
-  <!-- Hỏi bảng contact SỚM ngay khi trang mở (07/11/2026, như trang chủ): dải thông báo (khuyến mãi) hiện kịp trước khi trang
+  <!-- Hỏi bảng contact (+ dữ liệu chính của trang, 24/12/2026) SỚM ngay khi trang mở (07/11/2026, như trang chủ): dải thông báo (khuyến mãi) hiện kịp trước khi trang
        vẽ xong → không đẩy cả trang xuống 73px lúc khách vào lần đầu (đo 4G chậm: xô bố cục 0,08 ở trang Sản phẩm / Khoảnh khắc).
        main.js (loadContact) dùng lại qua window.__contactSom. Phải đứng TRƯỚC file CSS. Khoá công khai: xem web-khach.md. -->
   <script>
@@ -27,11 +27,42 @@
     // Chế độ trưng bày (SQL 38): nhớ từ lần xem trước → chữ "Đặt…" không nháy trước khi đổi (main.js apCheDoBan)
     try { if (localStorage.getItem('lt_tb') === '1') document.documentElement.classList.add('trung-bay'); } catch (_) {}
     if (!window.fetch || !window.Promise) return;
-    var hoi = fetch('https://oijcwborkebjpavzyisl.supabase.co/rest/v1/contact?select=*&id=eq.1&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP')
+    var GOC = 'https://oijcwborkebjpavzyisl.supabase.co', K = '&apikey=sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP';
+    var hoi = fetch(GOC + '/rest/v1/contact?select=*&id=eq.1' + K)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (ds) { return Array.isArray(ds) ? { c: ds[0] || null } : null; });
     window.__contactSom = Promise.race([hoi, new Promise(function (ok) { setTimeout(ok, 15000, null); })])
       .catch(function () { return null; });
+    // Hỏi SỚM cả dữ liệu chính của trang (24/12/2026): trước đây khách mới phải chờ main.js tải + chạy xong (~2 giây trên 4G)
+    // mới bắt đầu hỏi. main.js (bộ đọc nhẹ taoSbNhe) dùng lại qua window.__docSom — khoá = ĐÚNG đường dẫn main.js hỏi
+    // ("bảng?select=…&apikey=…"); lệch là main.js tự hỏi lại (test-web-khach kiểm: mỗi bảng chỉ hỏi 1 lần).
+    var som = window.__docSom = {};
+    function doc(d) {   // → { data, error: null } | null (lỗi / quá 15 giây → main.js tự hỏi lại)
+      var p = fetch(GOC + '/rest/v1/' + d + K).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (x) { return x == null ? null : { data: x, error: null }; });
+      return som[d + K] = Promise.race([p, new Promise(function (ok) { setTimeout(ok, 15000, null); })]).catch(function () { return null; });
+    }
+    // Biết link ảnh là xin tải luôn, khỏi chờ main.js vẽ thẻ. anhNhoSom = anhNho(url, 600) ở js/dungchung.js (gói Free: bản nhỏ tự
+    // làm trong nho/) — test-web-khach so link xin trước với ảnh thẻ thật, lệch là báo
+    function anhNhoSom(u) {
+      u = String(u || '');
+      return /\/storage\/v1\/object\/public\/images\/(?!nho\/)[^?#]*\/\d{13}n_[^\/?#]+$/.test(u)
+        ? u.replace('/object/public/images/', '/object/public/images/nho/') : u;
+    }
+    function taiTruocAnh(u, uuTien) {
+      if (!u || u.indexOf(GOC + '/storage/') !== 0) return;
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'image'; l.href = u; l.setAttribute('fetchpriority', uuTien === false ? 'low' : 'high');
+      document.head.appendChild(l);
+    }
+    // Trang mẫu: đúng mẫu đang xem + bộ sưu tập (nhãn bộ, mẫu cùng bộ); ảnh to = ảnh GỐC (srcNho(…, 1000) lớn hơn bản nhỏ 640)
+    var id = new URLSearchParams(location.search).get('id');
+    if (id) doc('products?select=*&id=eq.' + encodeURIComponent(id)).then(function (kq) {
+      var p = kq && Array.isArray(kq.data) && kq.data[0];
+      if (p) taiTruocAnh((p.images && p.images[0]) || p.image);
+    });
+    doc('collections?select=*&order=order_index.asc');
+    doc('collection_products?select=collection_id%2Cproduct_id');
   })();
   </script>
   <!-- Chuyển giữa các mục của thanh tab dưới (07/11/2026, shop xin): nội dung trượt THEO HƯỚNG viên — sang mục bên phải thì vào

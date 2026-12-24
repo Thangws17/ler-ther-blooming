@@ -16,6 +16,15 @@ const SUPABASE_KEY = 'sb_publishable_vDRAF-LBS3nOpw1GHBchvw_xYuMfdqP'
 const DOC_CHO_TOI_DA = 15000   // ms — mạng treo thì báo lỗi (hiện nút Thử lại), khung chờ không quay mãi
 function taoSbNhe(goc, khoa, choDoc = DOC_CHO_TOI_DA) {
   async function goi(duong, tuyChon = {}, choToiDa = choDoc) {
+    // <head> trang đã hỏi SẴN đúng câu này (window.__docSom, 24/12/2026) → dùng luôn câu trả lời đó, khỏi chờ main.js tải xong
+    // mới hỏi. Khoá = đúng đường dẫn câu hỏi ("bảng?select=…&apikey=…"): main.js đổi câu hỏi mà <head> chưa đổi theo → khoá
+    // lệch → tự hỏi lại như thường (chậm hơn chút, không bao giờ sai). Hỏi sớm lỗi / quá 15 giây → null → hỏi lại.
+    const som = !tuyChon.method && window.__docSom && window.__docSom[duong]
+    if (som) {
+      delete window.__docSom[duong]
+      const kq = await som.catch(() => null)
+      if (kq) return kq
+    }
     const ngat = choToiDa && window.AbortController ? new AbortController() : null
     const hen = ngat ? setTimeout(() => ngat.abort(), choToiDa) : 0
     try {
@@ -440,9 +449,12 @@ async function loadProducts() {
   }
   allProducts = prodRes.data;
   buildProductFilterTabs();
-  // Link dạng /san-pham?bst=bst-trong-trang mở thẳng đúng bộ sưu tập
-  const slug = new URLSearchParams(location.search).get('bst');
+  // Link dạng /san-pham?bst=bst-trong-trang mở thẳng đúng bộ sưu tập; ?gia=400-500 (&sap=gia) mở đúng tầm giá
+  const qs = new URLSearchParams(location.search);
+  const slug = qs.get('bst');
   if (slug && bstTheoSlug(slug)) currentBst = slug;
+  if (laTamGia(qs.get('gia'))) prodGia = qs.get('gia');
+  if (qs.get('sap') === 'gia') prodSapGia = true;
   initFilters();
   applyProductFilters();
 }
@@ -497,6 +509,7 @@ function renderProducts(list, grid, q = '') {
     const the = grid.querySelectorAll(':scope > .product-card');
     _theSp = new Map(allProducts.map((p, i) => [p.id, the[i]]));
     _theSp.nguon = allProducts;
+    _theSp.thuTu = 'goc';
     wireOrderButtons();
   }
   const hien = new Set(list.map(p => p.id));
@@ -504,13 +517,24 @@ function renderProducts(list, grid, q = '') {
     const an = !hien.has(id);
     if (el.hidden !== an) el.hidden = an;
   });
-  // Không còn thẻ nào → báo rõ (tìm không ra thì kèm lối thoát), nằm ĐẦU lưới
+  // "Giá thấp trước" bật / tắt → XẾP LẠI thẻ cũ (appendChild dời thẻ, không vẽ lại, ảnh khỏi tải lại); dòng báo .loading vẫn đầu lưới
+  const thuTu = prodSapGia ? 'gia' : 'goc';
+  if (_theSp.thuTu !== thuTu) {
+    const lo = document.createDocumentFragment();
+    (prodSapGia ? allProducts.slice().sort(soGiaTang) : allProducts).forEach(p => lo.appendChild(_theSp.get(p.id)));
+    grid.appendChild(lo);
+    _theSp.thuTu = thuTu;
+  }
+  // Không còn thẻ nào → báo rõ (tìm không ra / tầm giá chưa có mẫu thì kèm lối thoát), nằm ĐẦU lưới
   let tb = grid.querySelector(':scope > .loading');
   if (!list.length) {
     if (!tb) { tb = document.createElement('div'); tb.className = 'loading'; grid.prepend(tb); }
+    const tam = prodGia ? TAM_GIA[prodGia].ten : '';
+    const nutGia = tam ? `<button type="button" class="btn btn-outline" onclick="chonTamGia('')">Xem mọi tầm giá</button>` : '';
     tb.innerHTML = q
-      ? `<div class="l-icon">${ic('search')}</div><p>Không tìm thấy hoa nào khớp "<strong>${esc(prodSearchTerm)}</strong>".</p>
-         <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="resetProductSearch()">Xoá tìm kiếm</button>`
+      ? `<div class="l-icon">${ic('search')}</div><p>Không tìm thấy hoa nào khớp "<strong>${esc(prodSearchTerm)}</strong>"${tam ? ` ở tầm giá ${tam}` : ''}.</p>
+         <div class="l-nut"><button type="button" class="btn btn-outline" onclick="resetProductSearch()">Xoá tìm kiếm</button>${nutGia}</div>`
+      : tam ? `<div class="l-icon">${ic('tag')}</div><p>Chưa có mẫu ${tam} trong mục này.</p><div class="l-nut">${nutGia}</div>`
       : `<div class="l-icon">${ic('flower')}</div><p>Chưa có sản phẩm trong mục này.</p>`;
   } else if (tb) tb.remove();
   if (lanDau) { initScrollReveal(grid); return; }
@@ -531,6 +555,66 @@ function renderProducts(list, grid, q = '') {
 let currentBst = 'all';
 let prodSearchTerm = '';
 
+// ─── Tầm giá + "Giá thấp trước" (24/12/2026, soát web khách) ─────────────
+// Khách hỏi "tầm 400k có mẫu nào?" → shop dán link san-pham?gia=400-500 (thêm &sap=gia = xếp giá thấp trước). Xét SỐ ĐẦU của
+// giá (soGiaDau): "Từ 500.000" → 500.000 → tầm 400–500k. Giá không phải số tiền ("Liên hệ", "Từ 2xx") không thuộc tầm nào:
+// chỉ hiện khi không lọc giá, nằm cuối khi xếp giá thấp trước. Nút nằm sẵn trong san-pham.html (data-gia = khoá dưới đây,
+// có sẵn chỗ cho số → không xô trang khi dữ liệu về) — đổi tầm giá thì sửa cả 2 nơi.
+const TAM_GIA = {
+  'duoi-300': { ten: 'dưới 300k', co: n => n < 300000 },
+  '300-400':  { ten: '300–400k',  co: n => n >= 300000 && n < 400000 },
+  '400-500':  { ten: '400–500k',  co: n => n >= 400000 && n <= 500000 },
+  'tren-500': { ten: 'trên 500k', co: n => n > 500000 },
+};
+let prodGia = '';        // khoá TAM_GIA đang chọn ('' = mọi giá)
+let prodSapGia = false;  // xếp giá thấp trước
+function laTamGia(k) { return Object.prototype.hasOwnProperty.call(TAM_GIA, k); }   // link gõ ?gia=__proto__ không làm hỏng trang
+function giaMau(p) { const n = soGiaDau(p.price); return n >= 1000 ? n : NaN; }
+// Giá thấp trước; giá không đọc được xuống cuối; bằng giá thì giữ thứ tự shop xếp (sort của trình duyệt giữ nguyên thứ tự)
+function soGiaTang(a, b) {
+  const x = giaMau(a), y = giaMau(b);
+  if (isNaN(x) || isNaN(y)) return isNaN(x) - isNaN(y);
+  return x - y;
+}
+// Bộ sưu tập + tầm giá + cách xếp ghi lên địa chỉ → khách / shop chép link gửi đi vẫn mở đúng như đang xem
+function ghiLocLenLink() {
+  const u = new URL(location.href);
+  if (currentBst && currentBst !== 'all') u.searchParams.set('bst', currentBst); else u.searchParams.delete('bst');
+  if (prodGia) u.searchParams.set('gia', prodGia); else u.searchParams.delete('gia');
+  if (prodSapGia) u.searchParams.set('sap', 'gia'); else u.searchParams.delete('sap');
+  history.replaceState(null, '', u);
+}
+// Bấm lại tầm đang chọn = bỏ lọc giá; chonTamGia('') = xem mọi tầm giá
+function chonTamGia(k) {
+  prodGia = laTamGia(k) && prodGia !== k ? k : '';
+  ghiLocLenLink();
+  applyProductFilters();
+  if (prodGia) doLuong('loc_tam_gia', { tam_gia: prodGia });
+}
+function doiSapGia() {
+  prodSapGia = !prodSapGia;
+  ghiLocLenLink();
+  applyProductFilters();
+}
+// Số mẫu từng tầm (theo bộ sưu tập + chữ tìm đang chọn) + nút nào đang bật. Tầm 0 mẫu thì mờ, trừ khi đang chọn (để bỏ chọn được)
+function capNhatTamGia(ds) {
+  const wrap = document.getElementById('giaLoc');
+  if (!wrap) return;
+  const dem = {};
+  for (const k in TAM_GIA) dem[k] = 0;
+  for (const p of ds) { const n = giaMau(p); for (const k in TAM_GIA) if (TAM_GIA[k].co(n)) dem[k]++; }
+  wrap.querySelectorAll('.gia-chip[data-gia]').forEach(b => {
+    const k = b.dataset.gia, bat = k === prodGia;
+    b.classList.toggle('active', bat);
+    b.setAttribute('aria-pressed', bat ? 'true' : 'false');
+    const so = b.querySelector('.gia-dem');
+    if (so) so.textContent = dem[k] ?? '';
+    b.disabled = !bat && !dem[k];
+  });
+  const sap = document.getElementById('giaSap');
+  if (sap) { sap.classList.toggle('active', prodSapGia); sap.setAttribute('aria-pressed', prodSapGia ? 'true' : 'false'); }
+}
+
 // Bộ sưu tập và ô tìm cùng lọc trên MỘT danh sách — đổi cái nào cũng gọi lại đây
 function applyProductFilters() {
   const grid = document.getElementById('productsGrid');
@@ -539,11 +623,15 @@ function applyProductFilters() {
   const bst = currentBst === 'all' ? null : bstTheoSlug(currentBst);
   veBstBanner(bst);
   const trongBo = bst ? new Set(bstMauIds(bst.id)) : null;
-  const list = allProducts.filter(p =>
+  const coBo = allProducts.filter(p =>
     (!trongBo || trongBo.has(p.id)) &&
     (!q || noAccent(p.name).includes(q) ||
            bstCuaMau(p.id).some(c => noAccent(c.name).includes(q)))
   );
+  // Số trên nút tầm giá đếm theo bộ sưu tập + chữ tìm đang chọn → khớp đúng số mẫu khách thấy khi bấm
+  capNhatTamGia(coBo);
+  let list = prodGia ? coBo.filter(p => TAM_GIA[prodGia].co(giaMau(p))) : coBo;
+  if (prodSapGia) list = list.slice().sort(soGiaTang);
 
   const clearBtn = document.getElementById('productSearchClear');
   if (clearBtn) clearBtn.style.display = prodSearchTerm ? 'flex' : 'none';
@@ -568,14 +656,17 @@ function initFilters() {
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       currentBst = tab.dataset.bst;
-      // Ghi vào địa chỉ để khách sao link gửi đi vẫn mở đúng bộ sưu tập
-      const u = new URL(location.href);
-      if (currentBst && currentBst !== 'all') u.searchParams.set('bst', currentBst);
-      else u.searchParams.delete('bst');
-      history.replaceState(null, '', u);
+      ghiLocLenLink();   // khách sao link gửi đi vẫn mở đúng bộ sưu tập
       applyProductFilters();
     });
   });
+  // Nút tầm giá + "Giá thấp trước" nằm sẵn trong HTML → nối 1 lần (initFilters chạy lại khi bấm "Thử lại")
+  const giaLoc = document.getElementById('giaLoc');
+  if (giaLoc && !giaLoc.dataset.noi) {
+    giaLoc.dataset.noi = '1';
+    giaLoc.querySelectorAll('.gia-chip[data-gia]').forEach(b => b.addEventListener('click', () => chonTamGia(b.dataset.gia)));
+    document.getElementById('giaSap')?.addEventListener('click', doiSapGia);
+  }
 
   const input = document.getElementById('productSearch');
   if (input) {
@@ -621,6 +712,18 @@ async function loadFeatured() {
   grid.innerHTML = data.map(productCardHTML).join('');
   wireOrderButtons();
   initScrollReveal(grid);
+}
+
+// ─── Trang chủ: 4 ảnh Khoảnh khắc (24/12/2026) ─────────────
+// Hoa thật, khách thật — 4 ảnh ĐẦU của trang Khoảnh khắc (shop xếp ở admin → Khoảnh khắc). Ô chờ vuông giữ sẵn chỗ trong
+// index.html (không xô trang); không có ảnh nào thì bỏ cả khối.
+async function loadKhoanhKhacMoi() {
+  const hang = document.getElementById('kkHang');
+  if (!hang) return;
+  const { data } = await sb.from('gallery').select('*').order('order_index').limit(4);
+  if (!data?.length) { document.getElementById('kkSection')?.remove(); return; }
+  hang.innerHTML = data.map((ph, i) => `<a class="kk-o" href="khoanh-khac">
+    <img ${srcNho(ph.url, 600)} alt="${esc(ph.caption || 'Ảnh hoa thật của shop ' + (i + 1))}" loading="lazy"></a>`).join('');
 }
 
 // ─── Gallery ──────────────────────────────────────────────
@@ -1165,6 +1268,7 @@ async function loadContact() {
   const phoneItem = document.getElementById('cPhone')?.closest('.c-item');
   if (phoneItem && contactInfo.phone) phoneItem.dataset.href = `tel:${clean(contactInfo.phone)}`;
   makeContactItemsClickable();
+  datThongTinShop();   // thẻ thông tin tiệm hoa cho Google (trang chủ + Liên hệ)
 }
 
 // Bấm cả DÒNG (icon + nhãn + chữ) trong thẻ liên hệ đều mở liên kết —
@@ -1956,17 +2060,12 @@ async function loadProductDetail() {
       : ''}
     <h1 class="detail-name">${esc(p.name)}</h1>
     ${cap ? `<div class="detail-nick">“${esc(cap.bietDanh)}”</div>` : ''}
-    <div class="detail-price">${esc(fmtPrice(p.price))}</div>
-    ${cap ? `<div class="detail-cap">
-      ${cap.thanhPhan.length ? `<div class="detail-tp">${cap.thanhPhan.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-      ${cap.chuKhoa ? `<div class="detail-kw">${esc(cap.chuKhoa)}</div>` : ''}
-    </div>` : `<p class="detail-desc">${esc(p.description)}</p>`}
-    <div class="detail-cam">
-      ${cap?.phuHop ? `<div>${ic('heart')}${esc(cap.phuHop)}</div>` : ''}
-      ${(cap?.them || []).filter(d => !chung.some(c => cungDongTtc(c, d))).map(d => `<div>${ic('leaf')}${esc(d)}</div>`).join('')}
-      ${chung.map(d => `<div>${ic(bieuTuongTtc(d))}${esc(d)}</div>`).join('')}
+    <div class="detail-gia-hang">
+      <div class="detail-price">${esc(fmtPrice(p.price))}</div>
+      <button type="button" class="detail-chia-se" onclick="chiaSeMau(${p.id}, '${jsAttr(p.name)}')">${ic('send')}<span>Gửi cho bạn</span></button>
     </div>
-    <!-- Máy tính: khối nút ngay dưới. Điện thoại: CSS ghim khối này xuống đáy màn hình -->
+    <!-- Nút đặt / nhắn shop NGAY DƯỚI GIÁ (24/12/2026): trước đây nằm sau thành phần + thông tin chung → laptop 1366×657 phải cuộn
+         mới thấy. Điện thoại: CSS ghim khối này xuống đáy màn hình (vị trí trong trang không ảnh hưởng) -->
     <div class="detail-actions">
       <a href="#" class="btn btn-outline order-btn detail-zalo khi-ban" data-product="${encodeURIComponent(p.name)}" aria-label="Hỏi qua Zalo">
         ${ic('chat')}<span>Hỏi qua Zalo</span>
@@ -1980,12 +2079,138 @@ async function loadProductDetail() {
       <div class="detail-kenh-t">Đặt mẫu này qua tin nhắn — tên mẫu tự chép sẵn, bạn chỉ cần dán vào.</div>
       <div class="detail-kenh-hang">${nutKenhHTML(p.name)}</div>
     </div>
+    ${cap ? `<div class="detail-cap">
+      ${cap.thanhPhan.length ? `<div class="detail-tp">${cap.thanhPhan.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+      ${cap.chuKhoa ? `<div class="detail-kw">${esc(cap.chuKhoa)}</div>` : ''}
+    </div>` : `<p class="detail-desc">${esc(p.description)}</p>`}
+    <div class="detail-cam">
+      ${cap?.phuHop ? `<div>${ic('heart')}${esc(cap.phuHop)}</div>` : ''}
+      ${(cap?.them || []).filter(d => !chung.some(c => cungDongTtc(c, d))).map(d => `<div>${ic('leaf')}${esc(d)}</div>`).join('')}
+      ${chung.map(d => `<div>${ic(bieuTuongTtc(d))}${esc(d)}</div>`).join('')}
+    </div>
   </div>
-</div>`;
+</div>
+${khoiCachDat(lienHe)}`;
+
+  // Google: mô tả + địa chỉ gốc của đúng mẫu này + thẻ thông tin sản phẩm (tên, ảnh, giá) — xem thongTinGoogleMau()
+  const moTa = cap ? [`“${cap.bietDanh}”`, cap.thanhPhan.join(', '), cap.chuKhoa].filter(Boolean).join(' · ')
+                   : String(p.description || '').replace(/\s*\n\s*/g, ' · ');
+  const _moTaMeta = document.querySelector('meta[name="description"]');
+  if (_moTaMeta && moTa) _moTaMeta.content = `${p.name} — ${fmtPrice(p.price)}. ${moTa}`.slice(0, 300);
+  datLinkGoc(`chi-tiet?id=${p.id}`);
+  datThongTinGoogle(thongTinGoogleMau(p, imgs, moTa));
 
   wireOrderButtons();
   if (imgs.length > 1) _carTheoDoi();
   loadRelated(p.id);
+}
+
+// ─── Cách đặt hoa 3 bước + 3 câu hay hỏi, ngay dưới mẫu (24/12/2026) ─────
+// Hỏi đáp đủ nằm tận cuối trang Chính sách nên ít khách thấy. 2 câu "giao trong ngày" + "thanh toán" GIỐNG HỆT Hỏi đáp ở
+// chinh-sach.html (test-web-khach so khớp từng chữ) — sửa 1 bên thì sửa cả bên kia. Câu "phí giao" lấy đúng chữ shop viết ở
+// admin → Cài đặt web (contact.policy_delivery); shop để trống thì không có câu này. Hai bộ chữ .khi-ban / .khi-tb: web đang
+// nhận đặt hàng / đang trưng bày (CSS tự ẩn bộ không dùng).
+function khoiCachDat(lienHe) {
+  const phiGiao = String(lienHe?.policy_delivery || '').trim();
+  return `
+<div class="cach-dat">
+  <div class="cach-dat-buoc">
+    <h2>Cách đặt hoa</h2>
+    <ol>
+      <li><b>Chọn mẫu</b><span>Xem ảnh, giá và thành phần của mẫu.</span></li>
+      <li><b class="khi-ban">Bấm "Đặt mẫu này"</b><b class="khi-tb">Nhắn shop</b><span class="khi-ban">Điền vài thông tin giao hoa — chưa tới 1 phút.</span><span class="khi-tb">Zalo, Messenger hoặc gọi — tên mẫu tự chép sẵn, bạn chỉ cần dán.</span></li>
+      <li><b>Duyệt ảnh rồi mới giao</b><span>Shop chụp bó hoa thật gửi bạn xem trước khi giao.</span></li>
+    </ol>
+  </div>
+  <div class="cach-dat-hoi">
+    <h2>Câu hỏi thường gặp</h2>
+    <details class="faq-item">
+      <summary>Shop có giao hoa trong ngày không?</summary>
+      <div class="faq-answer">
+        Có. Shop ưu tiên giao trong ngày với các đơn nội thành Hà Nội đặt sớm.
+        Bạn nhắn Zalo để shop xác nhận khung giờ giao phù hợp nhất.
+      </div>
+    </details>
+    ${phiGiao ? `<details class="faq-item">
+      <summary>Phí giao hoa thế nào?</summary>
+      <div class="faq-answer">${esc(phiGiao).replace(/\n/g, '<br>')}</div>
+    </details>` : ''}
+    <details class="faq-item">
+      <summary>Thanh toán như thế nào?</summary>
+      <div class="faq-answer">
+        Bạn có thể trả tiền mặt khi nhận hoa (COD) hoặc chuyển khoản ngân hàng — chuyển trước một phần (cọc)
+        hay trả đủ đều được, không bắt buộc. <span class="khi-ban">Sau khi đặt hoa trên web, màn xác nhận có sẵn mã QR của shop.</span><span
+        class="khi-tb">Shop gửi số tài khoản và mã QR cho bạn khi chốt đơn qua tin nhắn.</span>
+      </div>
+    </details>
+    <a class="cach-dat-them" href="chinh-sach#hoi-dap">Xem thêm câu hỏi thường gặp${ic('right')}</a>
+  </div>
+</div>`;
+}
+
+// ─── Gửi mẫu cho bạn bè (24/12/2026) ─────────────────────
+// Link /mau/<id> = trang chia sẻ có sẵn ảnh + tên + giá → Zalo / Facebook vẽ đúng khung xem trước (trang mẫu thật chỉ có thẻ
+// chung vì 2 nơi đó không chạy JS). GitHub tạo các trang này mỗi sáng (cong-cu/tao-trang-chia-se.py); mẫu mới chưa có trang
+// thì 404.html tự chuyển sang đúng mẫu. Điện thoại: mở bảng chia sẻ của máy (Zalo, Messenger…); không có thì chép link.
+async function chiaSeMau(id, ten) {
+  const url = new URL('mau/' + id, document.baseURI).href;
+  doLuong('share', { method: navigator.share ? 'bang_chia_se' : 'chep_link', content_type: 'product', item_id: String(id) });
+  if (navigator.share) {
+    try { await navigator.share({ title: ten, text: ten + ' — Ler & Ther Blooming', url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }   // khách tự đóng bảng chia sẻ
+  }
+  try { await navigator.clipboard.writeText(url); showMiniToast('Đã chép link mẫu — dán vào Zalo, Messenger để gửi nhé'); }
+  catch (_) { showMiniToast(url); }   // trình duyệt chặn chép → hiện link để khách tự chép
+}
+
+// ─── Thẻ thông tin cho Google (JSON-LD, 24/12/2026) ───────
+// Vài dòng ẩn để Google hiểu trang: tiệm hoa ở đâu (trang chủ + Liên hệ), mẫu hoa tên gì, giá bao nhiêu (trang mẫu). Google
+// chạy JS nên đọc được thẻ gắn sau khi tải dữ liệu. Chỉ 1 thẻ mỗi trang (gắn lại thì thay).
+function datThongTinGoogle(obj) {
+  let el = document.getElementById('ttGoogle');
+  if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ttGoogle'; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(obj);   // gán chữ (không qua HTML) → tên mẫu có "</script>" cũng không phá được trang
+}
+// Địa chỉ gốc của trang (link rel=canonical): khách mở bằng link có đuôi lạ (?fbclid=… của Facebook) Google vẫn gộp về 1 trang
+function datLinkGoc(duong) {
+  let el = document.querySelector('link[rel="canonical"]');
+  if (!el) { el = document.createElement('link'); el.rel = 'canonical'; document.head.appendChild(el); }
+  el.href = 'https://lertherblooming.vn/' + duong;
+}
+// Giá cho Google: "500000" → 1 giá; "Từ 350.000" / "Từ 300.000 - 500.000" → khoảng giá (thấp nhất…cao nhất). Không có số tiền → bỏ
+function giaChoGoogle(raw, url) {
+  const so = (String(raw ?? '').match(/(?:^|[^\d.,])([1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{3,})(?![\d.,])/g) || [])
+    .map(x => parseInt(x.replace(/\D/g, ''), 10)).filter(n => n >= 1000);
+  if (!so.length) return undefined;
+  if (so.length === 1 && !/từ/i.test(String(raw)))
+    return { '@type': 'Offer', price: so[0], priceCurrency: 'VND', availability: 'https://schema.org/InStock', url };
+  const kq = { '@type': 'AggregateOffer', lowPrice: Math.min(...so), priceCurrency: 'VND' };
+  if (so.length > 1) kq.highPrice = Math.max(...so);
+  return kq;
+}
+function thongTinGoogleMau(p, imgs, moTa) {
+  const url = `https://lertherblooming.vn/chi-tiet?id=${p.id}`;
+  const tt = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, url,
+               brand: { '@type': 'Brand', name: 'Ler & Ther Blooming' } };
+  if (imgs.length) tt.image = imgs.slice(0, 5);
+  if (moTa) tt.description = moTa;
+  const bo = bstCuaMau(p.id).map(c => c.name).join(', ');
+  if (bo) tt.category = bo;
+  const gia = giaChoGoogle(p.price, url);
+  if (gia) tt.offers = gia;
+  return tt;
+}
+// Tiệm hoa (trang chủ + Liên hệ): lấy từ bảng contact — shop sửa ở admin là thẻ tự đúng theo
+function datThongTinShop() {
+  if (!contactInfo || !(document.getElementById('heroBg') || document.getElementById('contactMap'))) return;
+  const c = contactInfo;
+  const tt = { '@context': 'https://schema.org', '@type': 'Florist', name: 'Ler & Ther Blooming',
+               url: 'https://lertherblooming.vn/', image: c.hero_image || 'https://lertherblooming.vn/images/og-cover.jpg' };
+  if (c.phone) tt.telephone = c.phone;
+  if (c.address) tt.address = { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'VN' };
+  const mxh = ['facebook', 'instagram', 'tiktok', 'threads'].map(k => linkAnToan(c[k])).filter(Boolean);
+  if (mxh.length) tt.sameAs = mxh;
+  datThongTinGoogle(tt);
 }
 
 // Gợi ý mẫu CÙNG bộ sưu tập. Mẫu chưa thuộc bộ nào (hoặc bộ chỉ có mình nó)
@@ -2157,9 +2382,14 @@ function initBackToTop() {
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M5 12l7-7 7 7"/></svg><span>Trang đầu</span>';
   btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   document.body.appendChild(btn);
-  window.addEventListener('scroll', () => {
+  // body.da-cuon (24/12/2026): điện thoại chỉ hiện nút Zalo nổi khi khách đã cuộn — ở màn đầu nó đè lên chữ
+  // ("COD hoặc chuyển khoản" ở trang chủ); màn đầu vẫn liên hệ được qua mục Liên hệ ở thanh tab dưới (CSS phần 2)
+  const capNhat = () => {
     btn.classList.toggle('show', window.scrollY > 600);
-  }, { passive: true });
+    document.body.classList.toggle('da-cuon', window.scrollY > 80);
+  };
+  window.addEventListener('scroll', capNhat, { passive: true });
+  capNhat();   // quay lại trang cũ (nút Back) → trình duyệt trả về đúng chỗ đang cuộn dở
 }
 
 // iOS: bàn phím mở làm vùng nhìn thấy co lại, nhưng lớp phủ position:fixed vẫn neo theo
@@ -2202,7 +2432,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // loadContact chạy TRƯỚC loadProductDetail
   // để trang chi tiết dùng chung lời hỏi contact (_contactReady).
   const contactReady = chayRieng(loadContact);
-  [loadHeroPriceHint, loadBoSuuTap, loadFeatured, loadProducts, loadGallery, veThanhTabKhach,
+  [loadHeroPriceHint, loadBoSuuTap, loadFeatured, loadKhoanhKhacMoi, loadProducts, loadGallery, veThanhTabKhach,
    loadTestimonials, loadProductDetail, initScrollReveal].forEach(chayRieng);
   try { await contactReady; } catch (e) { setTimeout(() => { throw e; }); }
   chayRieng(() => initDoLuong(contactInfo));   // mã đo lường nằm trong contact

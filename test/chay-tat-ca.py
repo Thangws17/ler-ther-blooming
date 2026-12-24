@@ -91,6 +91,40 @@ def kiem_file_md():
     return loi
 
 
+def kiem_cong_cu_chia_se():
+    """cong-cu/tao-trang-chia-se.py (GitHub chạy mỗi sáng) có BẢN PYTHON của hienGia() ở js/dungchung.js — tiêu đề link gửi
+    Zalo / Facebook dùng nó. Bộ ca dưới GIỐNG HỆT ca của test-web-khach (mục "Giá hiển thị…") — sửa luật giá thì sửa cả 2 bộ
+    ca. Kiểm thêm: workflow + _config.yml đúng chỗ. Trả về danh sách lỗi."""
+    import importlib.util
+    goc = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    loi = []
+    try:
+        spec = importlib.util.spec_from_file_location('tao_trang_chia_se', os.path.join(goc, 'cong-cu', 'tao-trang-chia-se.py'))
+        cc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cc)
+    except Exception as e:
+        return [f'không nạp được công cụ: {e}']
+    ca = [('600000', '600.000đ'), ('600,000đ', '600.000đ'), ('600.000 đ', '600.000đ'), ('Từ 50000', 'Từ 50.000đ'),
+          ('Từ 450000đ', 'Từ 450.000đ'), ('Từ 300.000 - 500.000', 'Từ 300.000đ - 500.000đ'),
+          ('Từ 2xx (Theo size order)', 'Từ 2xx (Theo size order)'), ('Từ 3xx', 'Từ 3xx'), ('Liên hệ', 'Liên hệ'),
+          ('Liên hệ 0352512391', 'Liên hệ 0352512391'), ('500', '500'), ('', ''), (None, ''),
+          ('Từ 350.000', 'Từ 350.000đ'), ('Từ 550.000', 'Từ 550.000đ'), ('Từ 330,000', 'Từ 330.000đ'), ('Từ 350.000đ', 'Từ 350.000đ'),
+          ('Từ 350.000 vnđ', 'Từ 350.000đ'), ('Size S 350.000 / Size M 1.200.000', 'Size S 350.000đ / Size M 1.200.000đ'),
+          ('Liên hệ 0352.512.391', 'Liên hệ 0352.512.391'), ('Từ 1.5 triệu', 'Từ 1.5 triệu'), ('Từ 2xx', 'Từ 2xx')]
+    for vao, mong in ca:
+        if cc.hien_gia(vao) != mong:
+            loi.append(f'hien_gia({vao!r}) = {cc.hien_gia(vao)!r}, mong {mong!r}')
+    cap = cc.tach_caption('“Nắng sớm”\nhồng · cúc\nNgọt — dịu.\nPhù hợp tặng mẹ.')
+    if not cap or (cap['biet_danh'], cap['thanh_phan'], cap['chu_khoa']) != ('Nắng sớm', ['hồng', 'cúc'], 'Ngọt — dịu.'):
+        loi.append(f'tach_caption sai: {cap}')
+    if not os.path.isfile(os.path.join(goc, '.github', 'workflows', 'trang-chia-se.yml')):
+        loi.append('thiếu .github/workflows/trang-chia-se.yml (GitHub không tự tạo trang chia sẻ mỗi sáng)')
+    with open(os.path.join(goc, '_config.yml'), encoding='utf-8') as f:
+        if '  - cong-cu\n' not in f.read():
+            loi.append('_config.yml chưa giấu thư mục cong-cu khỏi tên miền')
+    return loi
+
+
 def cong_trong():
     """Xin hệ điều hành 1 cổng đang trống. Cổng cố định (9333) từng làm 2 lượt chạy cùng lúc 'giành' trình duyệt
     của nhau → đọc nhầm kết quả trang này sang trang kia (11/10/2026)."""
@@ -213,6 +247,10 @@ def main():
           ('file .md có ký hiệu "{{" hoặc "{%" → GitHub Pages sẽ HỎNG khi đưa lên: ' + ', '.join(md_loi) if md_loi
            else 'các file .md không có ký hiệu làm hỏng GitHub Pages'))
     ket_qua.append(('kiem-file-md', not md_loi))
+    cc_loi = kiem_cong_cu_chia_se()
+    print(('✕' if cc_loi else '✓') + f' {"kiem-cong-cu-chia-se":<24}       ' +
+          ('; '.join(cc_loi) if cc_loi else 'giá trên link chia sẻ khớp luật hienGia của web, có lịch chạy mỗi sáng'))
+    ket_qua.append(('kiem-cong-cu-chia-se', not cc_loi))
 
     so_hong = sum(1 for _, dat in ket_qua if not dat)
     print()

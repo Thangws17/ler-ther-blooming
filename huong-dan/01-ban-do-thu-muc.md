@@ -6,13 +6,16 @@ Mọi file của dự án và công dụng của từng file. Ký hiệu **⛔**
 ler-ther-blooming/
 │
 ├── index.html ............ Trang chủ                         → lertherblooming.vn/
-├── san-pham.html ......... Danh sách mẫu hoa + lọc theo BST   → /san-pham
+├── san-pham.html ......... Danh sách mẫu hoa + lọc theo BST, theo tầm giá → /san-pham (?gia=400-500)
 ├── chi-tiet.html ......... Chi tiết 1 mẫu hoa + nút đặt       → /chi-tiet?id=12
 ├── khoanh-khac.html ...... Ảnh hoa thật đã giao               → /khoanh-khac
 ├── cau-chuyen.html ....... Câu chuyện của shop                → /cau-chuyen
 ├── lien-he.html .......... Liên hệ, bản đồ, mạng xã hội       → /lien-he
 ├── chinh-sach.html ....... Giao hàng, thanh toán, hỏi đáp     → /chinh-sach
-├── 404.html .............. Trang báo "không tìm thấy" riêng của shop
+├── 404.html .............. Trang báo "không tìm thấy" riêng của shop (link /mau/<số> chưa có trang → tự về mẫu)
+├── mau/ .................. Link gửi khách /mau/12: khung xem trước trên Zalo / Facebook có ảnh + tên + giá
+│   └── anh/ .............. Ảnh xem trước 1200×630 của từng mẫu
+│                           → GitHub TỰ TẠO mỗi sáng 5:00, đừng sửa tay (sáng hôm sau bị ghi đè)
 │
 ├── dang-sau-nhung-bo-hoa.html ⛔ ┐ Tên trang CŨ, giờ chỉ tự chuyển sang trang mới.
 ├── san-pham-chi-tiet.html     ⛔ │ Link cũ đã chia sẻ trên Facebook/Zalo/Google
@@ -59,7 +62,9 @@ ler-ther-blooming/
 ├── serve.ps1 ............. Như trên + in link để mở thử trên điện thoại (cùng wifi)
 ├── CNAME ................. ⛔ Gắn tên miền lertherblooming.vn. Xoá file này là MẤT tên miền.
 ├── _config.yml ........... Danh sách file / thư mục nội bộ KHÔNG đưa lên tên miền (tài liệu, SQL, test…)
-├── sitemap.xml, robots.txt  Chỉ đường cho Google (robots chặn Google vào /admin/)
+├── sitemap.xml, robots.txt  Chỉ đường cho Google (robots chặn Google vào /admin/). sitemap.xml do GitHub tự viết mỗi sáng
+├── cong-cu/tao-trang-chia-se.py  Công cụ tạo thư mục mau/ + sitemap.xml (GitHub chạy, không cần bấm)
+├── .github/workflows/ .... Lịch việc GitHub tự làm: 5:00 sáng mỗi ngày chạy công cụ trên
 ├── .gitignore ............ Liệt kê những thứ KHÔNG đưa lên mạng (vd thư mục demo/)
 └── .vscode/settings.json . Cài đặt VS Code: ẩn rác do Python tự sinh (__pycache__) khỏi khung thư mục
 ```

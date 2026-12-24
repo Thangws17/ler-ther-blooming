@@ -337,6 +337,57 @@ const dt = document.getElementById('dt')
     bang(/viewport-fit=cover/.test(d.querySelector('meta[name="viewport"]').content), true))
   test('Điện thoại: nền body CÙNG màu thanh trên (iOS 26 tô dải tai thỏ bằng màu nền body → trước đây lệch màu)', () =>
     bang(css(d.body).backgroundColor, css(topbar).backgroundColor))
+  // Dải giờ / pin của app iPhone = MỘT màu do iOS 26 chọn — app web KHÔNG vẽ lên đó được (Apple, WebKit bug 317153). Mô phỏng
+  // luật WebKit (đọc 24/12/2026, github.com/rexdotsh/ios-pwa-top-blur): dò phần tử fixed/sticky ở GIỮA mép trên, cách mép 4px;
+  // rộng ≥ 90% màn mới tính; hẹp + cao gần hết màn = thanh bên → bỏ qua; hẹp + thấp → dừng, lấy nền trang; kính mờ
+  // (backdrop-filter) → nền trang; màu mờ (< 0,75) trộn lên nền trang; không có gì → nền trang (body, rồi html).
+  // Dùng để bắt "mép": dải phải cùng màu thứ nằm ngay dưới nó.
+  const mauDaiIos = () => {
+    const doc = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return [255, 255, 255, 0]
+      const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1] }
+    const tron = (a, b) => a.slice(0, 3).map((v, i) => Math.round(v * a[3] + b[i] * (1 - a[3]))).concat(1)
+    const chu = c => `rgb(${c[0]}, ${c[1]}, ${c[2]})`
+    let nen = [255, 255, 255, 1]
+    for (const el of [d.body, d.documentElement]) { const c = doc(css(el).backgroundColor); if (c[3] > 0) { nen = c[3] < 1 ? tron(c, nen) : c; break } }
+    const vw = d.documentElement.clientWidth, vh = w.innerHeight, da = new Set()
+    for (const goc of d.elementsFromPoint(vw / 2, 4)) {
+      let el = goc
+      while (el && el !== d.documentElement && !/^(fixed|sticky)$/.test(css(el).position)) el = el.parentElement
+      if (!el || el === d.documentElement || da.has(el)) continue
+      da.add(el)
+      const cs = css(el), r = el.getBoundingClientRect()
+      if (cs.visibility !== 'visible' || +cs.opacity < 0.1) continue
+      if (r.width < 0.9 * (vw - 8)) { if (r.height >= 0.9 * vh) continue; return chu(nen) }
+      if ((cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none') return chu(nen)
+      const c = doc(cs.backgroundColor)
+      if (c[3] === 0) continue
+      return chu(c[3] < 0.75 ? tron(c, nen) : c)
+    }
+    return chu(nen)
+  }
+  {
+    const lw = d.getElementById('loginWrap'), lwDp = lw.style.display
+    const sb = d.querySelector('.sidebar'), ov = d.getElementById('sidebarOverlay')
+    lw.style.display = 'none'
+    try {
+      test('Màn chính: dải tai thỏ (mô phỏng luật iOS 26) CÙNG màu thanh trên', () => bang(mauDaiIos(), css(topbar).backgroundColor))
+      // Tắt hiệu ứng trượt / hiện dần khi đo: khung test nằm ngoài màn hình, hiệu ứng có thể đứng giữa chừng (lớp phủ mờ 0 → bị bỏ qua)
+      sb.style.transition = 'none'; ov.style.animation = 'none'
+      w.openSidebar(); await doiMs(60)
+      test('Mở menu: dải tai thỏ CÙNG màu menu — không còn "mép" (lỗi thật 24/12: lớp tối làm dải tối, menu kem bắt đầu ngay dưới dải)', () =>
+        // lớp phủ phải nằm ĐÚNG điểm iOS dò (không thì hàm trả màu nền trang = màu menu → đạt nhầm)
+        bang([d.elementsFromPoint(d.documentElement.clientWidth / 2, 4).includes(ov), mauDaiIos()], [true, css(sb).backgroundColor]))
+      test('Mở menu: menu điện thoại cùng màu thanh trên (cách B shop chọn 24/12)', () =>
+        bang(css(sb).backgroundColor, css(topbar).backgroundColor))
+      test('Mở menu: nền phía sau là kính mờ sáng, không phải lớp tối', () => {
+        const c = css(ov).backgroundColor.match(/\d+(\.\d+)?/g).map(Number)
+        bang([/blur/.test(css(ov).backdropFilter || css(ov).webkitBackdropFilter || ''), c[0] > 200 && c[1] > 200 && c[2] > 200], [true, true])
+      })
+    } finally {
+      w.closeSidebar(); sb.style.transition = ''; ov.style.animation = ''
+      lw.style.display = lwDp
+    }
+  }
   {
     const lw = d.getElementById('loginWrap'), the = d.querySelector('.login-card')
     const lwDp = lw.style.display, lwCls = lw.className, appDp = appWrap.style.display
@@ -355,6 +406,8 @@ const dt = document.getElementById('dt')
         const r = lw.getBoundingClientRect(), c = css(lw).backgroundColor
         bang([css(lw).position, Math.round(r.top), r.width >= w.innerWidth * 0.9, c !== 'rgba(0, 0, 0, 0)'], ['fixed', 0, true, true])
       })
+      test('Màn đăng nhập: dải tai thỏ (mô phỏng luật iOS 26) = đúng màu xanh của màn đăng nhập', () =>
+        bang(mauDaiIos(), css(lw).backgroundColor))
       test('Màn đăng nhập đổi màu thanh trạng thái (Android) sang xanh', () => bang(meta.content, '#1B5E20'))
       giaVv(thay); w.measureViewport(); await doiMs(420)   // đệm né bàn phím trượt .3s
       test('Bàn phím mở → đo đúng phần bị che (--phim)', () => bang(root.style.getPropertyValue('--phim'), PHIM + 'px'))

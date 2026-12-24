@@ -533,8 +533,14 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
     test('Giá hiển thị: giữ chữ "Từ", không dồn chữ số, SĐT không thành tiền (lỗi thật 03/10)', () => {
       const vao = ['600000', '600,000đ', '600.000 đ', 'Từ 50000', 'Từ 450000đ', 'Từ 300.000 - 500.000', 'Từ 2xx (Theo size order)',
                    'Từ 3xx', 'Liên hệ', 'Liên hệ 0352512391', '500', '', null]
-      bang(vao.map(w.hienGia), ['600.000đ', '600.000đ', '600.000đ', 'Từ 50.000đ', 'Từ 450.000đ', 'Từ 300.000 - 500.000',
+      bang(vao.map(w.hienGia), ['600.000đ', '600.000đ', '600.000đ', 'Từ 50.000đ', 'Từ 450.000đ', 'Từ 300.000đ - 500.000đ',
                                 'Từ 2xx (Theo size order)', 'Từ 3xx', 'Liên hệ', 'Liên hệ 0352512391', '500', '', ''])
+    })
+    test('Giá gõ SẴN dấu chấm / phẩy vẫn có chữ "đ", không thành "đđ", SĐT có dấu chấm giữ nguyên (lỗi thật 24/12: 3 mẫu)', () => {
+      const vao = ['Từ 350.000', 'Từ 550.000', 'Từ 330,000', 'Từ 350.000đ', 'Từ 350.000 vnđ', 'Size S 350.000 / Size M 1.200.000',
+                   'Liên hệ 0352.512.391', 'Từ 1.5 triệu', 'Từ 2xx']
+      bang(vao.map(w.hienGia), ['Từ 350.000đ', 'Từ 550.000đ', 'Từ 330.000đ', 'Từ 350.000đ', 'Từ 350.000đ', 'Size S 350.000đ / Size M 1.200.000đ',
+                                'Liên hệ 0352.512.391', 'Từ 1.5 triệu', 'Từ 2xx'])
       bang(['Từ 300.000 - 500.000', '600,000đ', 'Từ 2xx', 'Liên hệ 0352512391', 'Từ 50000'].map(w.soGiaDau), [300000, 600000, 2, NaN, 50000])
     })
     test('Ghép mô tả: dòng dán vào được gộp, dấu · trong "cảm giác" không làm hỏng khuôn', () => {
@@ -692,6 +698,218 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
       bang(im.map(x => x.getAttribute('fetchpriority') === 'high' ? 'cao' : x.loading).slice(0, 5), ['cao', 'cao', 'cao', 'cao', 'lazy'])
     })
     S.f.remove()
+  }
+
+  // ── 7. Soát web khách 24/12/2026: lọc tầm giá, nút Zalo nổi, Khoảnh khắc trang chủ, trang mẫu (nút dưới giá, gửi cho bạn,
+  //       cách đặt + hỏi đáp, thẻ thông tin Google), hỏi sớm dữ liệu trong <head>, link chia sẻ /mau/<id>, sơ đồ trang ──
+  nhom('7. Soát web khách 24/12 — tầm giá, trang mẫu, link chia sẻ, hỏi sớm dữ liệu')
+  const lanHoi = (w, re) => w.performance.getEntriesByType('resource').filter(e => re.test(e.name)).length
+  {
+    const S = await moTrang('san-pham', 390)
+    const { w, d } = S
+    const grid = S.id('productsGrid')
+    const hien = () => [...grid.querySelectorAll('.product-card')].filter(x => !x.hidden)
+    const giaThe = el => w.soGiaDau(el.querySelector('.product-price').textContent)
+    const tatCa = w.eval('allProducts'), TAM = w.eval('TAM_GIA'), giaMau = w.eval('giaMau')
+    test('[hỏi sớm] trang Sản phẩm: mẫu + bộ sưu tập chỉ hỏi database 1 lần (main.js dùng lại câu hỏi trong <head>)', () =>
+      bang([lanHoi(w, /\/rest\/v1\/products\?select=\*&order=/), lanHoi(w, /\/rest\/v1\/collections\?/), lanHoi(w, /\/rest\/v1\/collection_products\?/)], [1, 1, 1]))
+    test('[hỏi sớm] ảnh xin tải trước = ĐÚNG ảnh 4 thẻ đầu (link bản nhỏ trong <head> khớp anhNho của dungchung.js)', () =>
+      bang([...d.querySelectorAll('link[rel="preload"][as="image"]')].map(l => l.href),
+           [...grid.querySelectorAll('.product-card img')].slice(0, 4).map(i => i.src)))
+    test('[tầm giá] số trên từng nút = số mẫu thật trong tầm (xét số ĐẦU của giá)', () =>
+      bang([...d.querySelectorAll('.gia-chip[data-gia]')].map(b => +b.querySelector('.gia-dem').textContent),
+           Object.keys(TAM).map(k => tatCa.filter(p => TAM[k].co(giaMau(p))).length)))
+    const chip = [...d.querySelectorAll('.gia-chip[data-gia]')].find(b => !b.disabled)
+    if (chip) {
+      chip.click(); await cho(60)
+      test(`[tầm giá] bấm "${chip.firstChild.textContent.trim()}" → địa chỉ có ?gia=, nút sáng, chỉ còn mẫu trong tầm`, () => {
+        bang([new URL(w.location.href).searchParams.get('gia'), chip.getAttribute('aria-pressed')], [chip.dataset.gia, 'true'])
+        bang(hien().length, +chip.querySelector('.gia-dem').textContent)
+        bang(hien().filter(el => !TAM[chip.dataset.gia].co(giaThe(el))).length, 0)
+      })
+      const o = S.id('productSearch')
+      o.value = 'zzzkhongcohoanay'; o.dispatchEvent(new w.Event('input')); await cho(30)
+      test('[tầm giá] tìm không ra khi đang lọc giá → báo rõ tầm giá + 2 lối thoát (Xoá tìm kiếm, Xem mọi tầm giá)', () => {
+        const tb = grid.querySelector(':scope > .loading')
+        if (!/ở tầm giá/.test(tb.textContent)) throw new Error(tb.textContent.slice(0, 120))
+        bang([...tb.querySelectorAll('button')].map(b => b.textContent.trim()), ['Xoá tìm kiếm', 'Xem mọi tầm giá'])
+      })
+      w.resetProductSearch(); chip.click(); await cho(60)
+      test('[tầm giá] bấm lại nút đang chọn → bỏ lọc giá, đủ mọi mẫu, địa chỉ hết ?gia=', () =>
+        bang([hien().length, new URL(w.location.href).searchParams.has('gia')], [tatCa.length, false]))
+    }
+    const theDau = grid.querySelector('.product-card')
+    S.id('giaSap').click(); await cho(60)
+    test('[giá thấp trước] thẻ xếp giá tăng dần (giá không đọc được nằm cuối), địa chỉ có sap=gia', () => {
+      const g = hien().map(giaThe).map(n => n >= 1000 ? n : Infinity)
+      bang([g.every((x, i) => !i || g[i - 1] <= x), new URL(w.location.href).searchParams.get('sap')], [true, 'gia'])
+    })
+    test('[giá thấp trước] xếp lại THẺ CŨ, không vẽ lại (ảnh khỏi tải lại)', () =>
+      bang([grid.contains(theDau), grid.querySelectorAll('.product-card').length], [true, tatCa.length]))
+    S.id('giaSap').click(); await cho(60)
+    test('[giá thấp trước] tắt → về đúng thứ tự shop xếp', () =>
+      bang(hien().map(el => el.querySelector('a').getAttribute('href')), tatCa.map(p => 'chi-tiet?id=' + p.id)))
+    test('[tầm giá] link ?gia=__proto__ / lạ không làm hỏng trang', () => { bang(w.laTamGia('__proto__'), false); bang(w.laTamGia('400-500'), true) })
+    S.f.remove()
+
+    const L = await moTrang('san-pham?gia=400-500&sap=gia', 390)
+    test('[tầm giá] link dán cho khách san-pham?gia=400-500&sap=gia mở thẳng đúng tầm + xếp giá thấp trước', () => {
+      const ds = [...L.id('productsGrid').querySelectorAll('.product-card')].filter(x => !x.hidden)
+        .map(el => L.w.soGiaDau(el.querySelector('.product-price').textContent))
+      bang([L.d.querySelector('.gia-chip[data-gia="400-500"]').classList.contains('active'), L.id('giaSap').classList.contains('active')], [true, true])
+      bang([ds.length > 0, ds.every(n => n >= 400000 && n <= 500000), ds.every((x, i) => !i || ds[i - 1] <= x)], [true, true, true])
+    })
+    test('[hỏi sớm] link có bộ lọc → KHÔNG xin trước ảnh 4 thẻ mặc định (thứ tự khác)', () =>
+      bang(L.d.querySelectorAll('link[rel="preload"][as="image"]').length, 0))
+    test('[tầm giá] không lỗi JS', () => bang(L.loi, []))
+    L.f.remove()
+  }
+  {
+    const H = await moTrang('', 390)
+    const z = H.d.querySelector('.zalo-float')
+    test('[nút Zalo nổi] điện thoại, màn đầu chưa cuộn: ẩn (trước đè lên chữ "COD hoặc chuyển khoản")', () =>
+      bang([H.w.getComputedStyle(z).visibility, H.d.body.classList.contains('da-cuon')], ['hidden', false]))
+    H.w.scrollTo({ top: 500, behavior: 'instant' }); await cho(120)
+    test('[nút Zalo nổi] cuộn xuống → hiện lại, bấm được', () =>
+      bang([H.w.getComputedStyle(z).visibility, H.w.getComputedStyle(z).opacity], ['visible', '1']))
+    test('[trang chủ] hàng 4 ảnh Khoảnh khắc: đủ ảnh thật, bấm mở trang Khoảnh khắc', () => {
+      const o = [...H.d.querySelectorAll('#kkHang .kk-o')]
+      bang([o.length, o.every(a => a.querySelector('img') && a.getAttribute('href') === 'khoanh-khac')], [4, true])
+    })
+    const ld = JSON.parse((H.d.getElementById('ttGoogle') || {}).textContent || 'null')
+    test('[trang chủ] thẻ thông tin cho Google: tiệm hoa (Florist), có tên + số điện thoại / địa chỉ từ contact', () =>
+      bang([ld && ld['@type'], ld && ld.name, !!(ld && (ld.telephone || ld.address))], ['Florist', 'Ler & Ther Blooming', true]))
+    test('[trang chủ] không lỗi JS', () => bang(H.loi, []))
+    H.f.remove()
+  }
+  if (idMau) {
+    const cs = new DOMParser().parseFromString(await (await fetch('../chinh-sach.html', { cache: 'no-store' })).text(), 'text/html')
+    const chuan = x => String(x || '').replace(/\s+/g, ' ').trim()
+    const hoiDap = goc => Object.fromEntries([...goc.querySelectorAll('details.faq-item')]
+      .map(x => [chuan(x.querySelector('summary').textContent), chuan(x.querySelector('.faq-answer').innerHTML)]))
+    const csHd = hoiDap(cs)
+    for (const [rong, cao] of [[390, 800], [1366, 657]]) {
+      const C = await moTrang('chi-tiet?id=' + idMau, rong, cao)
+      const { w, d } = C
+      // Đếm TRƯỚC khi bài test tự hỏi database lấy mẫu (câu hỏi của bài test cũng là 1 lần hỏi products)
+      const soHoi = [lanHoi(w, /\/rest\/v1\/products\?select=\*&id=eq\./), lanHoi(w, /\/rest\/v1\/collections\?/), lanHoi(w, /\/rest\/v1\/collection_products\?/)]
+      const p = (await w.eval('sb').from('products').select('*').eq('id', idMau).maybeSingle()).data
+      if (rong === 390) {
+        test('[hỏi sớm] trang mẫu: mẫu + bộ sưu tập chỉ hỏi database 1 lần', () => bang(soHoi, [1, 1, 1]))
+        test('[hỏi sớm] trang mẫu: ảnh to xin tải trước = đúng ảnh đầu của mẫu', () => {
+          const xin = [...d.querySelectorAll('link[rel="preload"][as="image"]')].map(l => l.href)
+          const dau = d.querySelector('.detail-img img, .carousel-track img')
+          bang([xin.length, xin[0]], [1, dau && dau.src])
+        })
+        const kids = [...d.querySelector('.detail-info').children].map(x => x.className.split(' ')[0])
+        test('[trang mẫu] khối nút đặt / nhắn shop đứng NGAY SAU hàng giá (trước thành phần + thông tin chung)', () => {
+          const i = kids.indexOf('detail-gia-hang'); bang([i > 0, kids[i + 1], kids[i + 2]], [true, 'detail-actions', 'detail-kenh'])
+        })
+        test('[trang mẫu] cách đặt hoa 3 bước + "Xem thêm câu hỏi" trỏ đúng mục Hỏi đáp trang Chính sách', () => {
+          bang(d.querySelectorAll('.cach-dat ol > li').length, 3)
+          bang([d.querySelector('.cach-dat-them').getAttribute('href'), !!cs.getElementById('hoi-dap')], ['chinh-sach#hoi-dap', true])
+        })
+        const spHd = hoiDap(d.querySelector('.cach-dat-hoi'))
+        test('[trang mẫu] câu "giao trong ngày" + "thanh toán" GIỐNG HỆT Hỏi đáp trang Chính sách (sửa 1 bên phải sửa cả 2)', () => {
+          for (const q of ['Shop có giao hoa trong ngày không?', 'Thanh toán như thế nào?']) {
+            if (!csHd[q]) throw new Error('trang Chính sách không còn câu: ' + q)
+            bang(spHd[q], csHd[q], q)
+          }
+        })
+        const lh = w.eval('contactInfo') || {}
+        test('[trang mẫu] câu "Phí giao hoa" = đúng chữ shop viết ở admin (contact.policy_delivery, xuống dòng giữ nguyên); trống thì không có câu', () => {
+          const cau = [...d.querySelectorAll('.cach-dat-hoi details')].find(x => chuan(x.querySelector('summary').textContent) === 'Phí giao hoa thế nào?')
+          const chuGoc = String(lh.policy_delivery || '').trim()
+          if (!chuGoc) return bang(!!cau, false)
+          // chữ + chỗ xuống dòng (<br>) đúng như shop gõ; so từng nút con vì <br> không có trong textContent
+          bang([...cau.querySelector('.faq-answer').childNodes].map(n => n.nodeName === 'BR' ? '\n' : n.textContent).join(''), chuGoc)
+        })
+        // Gửi cho bạn: bảng chia sẻ của máy → đúng link /mau/<id>; máy không có bảng chia sẻ → chép link
+        let chiaSe = null, chep = null
+        Object.defineProperty(w.navigator, 'share', { configurable: true, value: x => { chiaSe = x; return Promise.resolve() } })
+        await w.chiaSeMau(p.id, p.name)
+        Object.defineProperty(w.navigator, 'share', { configurable: true, value: undefined })
+        Object.defineProperty(w.navigator, 'clipboard', { configurable: true, value: { writeText: async t => { chep = t } } })
+        await w.chiaSeMau(p.id, p.name)
+        test('[gửi cho bạn] có bảng chia sẻ → gửi link /mau/<id> kèm tên mẫu; không có → chép đúng link đó', () =>
+          bang([chiaSe && chiaSe.url, chiaSe && chiaSe.title, chep], [w.location.origin + '/mau/' + p.id, p.name, w.location.origin + '/mau/' + p.id]))
+        const ld = JSON.parse((d.getElementById('ttGoogle') || {}).textContent || 'null')
+        const so = w.soGiaDau(p.price)
+        test('[Google] thẻ thông tin mẫu: Product có tên, ảnh, giá VND (giá "Từ …" = khoảng giá)', () => {
+          bang([ld && ld['@type'], ld && ld.name, !!(ld && ld.image && ld.image.length)], ['Product', p.name, true])
+          if (so >= 1000) bang([ld.offers.priceCurrency, ld.offers.lowPrice ?? ld.offers.price], ['VND', so])
+        })
+        test('[Google] địa chỉ gốc (canonical) + mô tả trang = đúng mẫu đang xem', () => {
+          bang(d.querySelector('link[rel="canonical"]').href, 'https://lertherblooming.vn/chi-tiet?id=' + p.id)
+          bang(d.querySelector('meta[name="description"]').content.startsWith(p.name), true)
+        })
+        test('[Google] giá cho thẻ thông tin: 1 giá / "Từ" / khoảng giá / chữ', () => bang(
+          ['500000', 'Từ 350.000', 'Từ 300.000 - 500.000', 'Liên hệ 0352512391'].map(x => w.giaChoGoogle(x, 'u')),
+          [{ '@type': 'Offer', price: 500000, priceCurrency: 'VND', availability: 'https://schema.org/InStock', url: 'u' },
+           { '@type': 'AggregateOffer', lowPrice: 350000, priceCurrency: 'VND' },
+           { '@type': 'AggregateOffer', lowPrice: 300000, priceCurrency: 'VND', highPrice: 500000 }, undefined]))
+      } else {
+        test('[trang mẫu, laptop 1366×657] nút đặt / nhắn shop nằm trong màn đầu (trước phải cuộn mới thấy)', () => {
+          const nut = [...d.querySelectorAll('.detail-actions, .detail-kenh')].find(x => w.getComputedStyle(x).display !== 'none')
+          const r = nut.getBoundingClientRect(); if (r.top + 50 > cao) throw new Error('đầu khối nút ở ' + Math.round(r.top) + 'px, màn cao ' + cao)
+        })
+        test('[trang mẫu, laptop] cách đặt + hỏi đáp chia 2 cột', () => bang(w.getComputedStyle(d.querySelector('.cach-dat')).gridTemplateColumns.split(' ').length, 2))
+      }
+      test(`[trang mẫu ${rong}px] không lỗi JS, không tràn ngang, nút có tên`, () => {
+        bang(C.loi, []); const thua = d.documentElement.scrollWidth - w.innerWidth; if (thua > 1) throw new Error('tràn ' + thua)
+        bang(nutThieuTen(d.body), [])
+      })
+      C.f.remove()
+    }
+  }
+  {
+    const K = await moTrang('khoanh-khac', 390)
+    test('[hỏi sớm] Khoảnh khắc: ảnh + nhóm ảnh chỉ hỏi database 1 lần', () =>
+      bang([lanHoi(K.w, /\/rest\/v1\/gallery\?/), lanHoi(K.w, /\/rest\/v1\/gallery_categories\?/)], [1, 1]))
+    test('[hỏi sớm] Khoảnh khắc: ảnh xin trước đều là ảnh của trang 1 (≤ 12, đúng link lưới dùng)', () => {
+      const xin = [...K.d.querySelectorAll('link[rel="preload"][as="image"]')].map(l => l.href)
+      const luoi = new Set([...K.d.querySelectorAll('#galleryGrid img')].map(i => i.src))
+      bang([xin.length > 0, xin.length <= 12, xin.filter(u => !luoi.has(u))], [true, true, []])
+    })
+    K.f.remove()
+  }
+  {
+    // Link chia sẻ /mau/<id> (cong-cu/tao-trang-chia-se.py tạo, GitHub chạy mỗi sáng): lấy 1 mẫu CÓ trong sơ đồ trang đang có
+    const sm = await (await fetch('../sitemap.xml', { cache: 'no-store' })).text()
+    const ids = [...sm.matchAll(/chi-tiet\?id=(\d+)/g)].map(m => m[1])
+    test('[sơ đồ trang] 6 trang chính + trang từng mẫu hoa', () => {
+      for (const t of ['', 'san-pham', 'khoanh-khac', 'cau-chuyen', 'lien-he', 'chinh-sach'])
+        if (!sm.includes(`<loc>https://lertherblooming.vn/${t}</loc>`)) throw new Error('thiếu trang ' + (t || 'chủ'))
+      if (ids.length < 5) throw new Error('chỉ có ' + ids.length + ' mẫu')
+    })
+    const id = ids[0]
+    const tt = await (await fetch(`../mau/${id}.html`, { cache: 'no-store' })).text()
+    const the = ten => (tt.match(new RegExp(`property="${ten}" content="([^"]*)"`)) || [])[1]
+    const anh = the('og:image') || ''
+    const coAnh = /\/mau\/anh\/\d+-[0-9a-f]{10}\.jpg$/.test(anh) && (await fetch('../' + anh.split('lertherblooming.vn/')[1], { method: 'HEAD', cache: 'no-store' })).ok
+    test(`[link chia sẻ] mau/${id}.html: tên + ảnh JPEG riêng 1200×630, link gốc /mau/${id}, Google không lấy, tự chuyển sang trang mẫu`, () =>
+      bang([!!the('og:title'), coAnh, the('og:image:width'), the('og:url'), /name="robots" content="noindex"/.test(tt), tt.includes(`location.replace('../chi-tiet?id=${id}'`)],
+           [true, true, '1200', 'https://lertherblooming.vn/mau/' + id, true, true]))
+    const py = await (await fetch('../cong-cu/tao-trang-chia-se.py', { cache: 'no-store' })).text()
+    test('[link chia sẻ] khoá công khai trong cong-cu/tao-trang-chia-se.py khớp main.js', () => bang((py.match(/sb_publishable_[\w-]+/) || [])[0], KHOA_MAIN))
+    // 404.html: chỉ chuyển /mau/<số> sang trang mẫu TRONG web mình — link "//trang-la.com/mau/5" không được chuyển ra ngoài
+    const t404 = await (await fetch('../404.html', { cache: 'no-store' })).text()
+    const ma404 = (t404.match(/<script>\s*(\(function \(\) \{\s*var m = location\.pathname[\s\S]*?\}\)\(\);)\s*<\/script>/) || [])[1]
+    const thu404 = duong => { let den = null; new Function('location', ma404)({ pathname: duong, hash: '', replace: u => { den = u } }); return den }
+    test('[link chia sẻ] 404.html chỉ chuyển /mau/<số> về trang mẫu của shop, không chuyển ra trang lạ', () => {
+      if (!ma404) throw new Error('không thấy đoạn chuyển /mau/ trong 404.html')
+      bang(['/mau/12', '/mau/12.html', '/ler-ther-blooming/mau/7/', '//trang-la.com/mau/5', '/a/b/mau/5', '/mau/5x', '/mau/'].map(thu404),
+           ['/chi-tiet?id=12', '/chi-tiet?id=12', '/ler-ther-blooming/chi-tiet?id=7', null, null, null, null])
+    })
+    // Mở thật: trang chia sẻ → trang mẫu; mẫu MỚI chưa có trang (404.html) → cũng về đúng trang mẫu
+    for (const [duong, mong] of [[`mau/${id}`, id], ['mau/987654', '987654']]) {
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-3000px;width:390px;height:600px'
+      f.src = '../' + duong; document.body.appendChild(f)
+      for (let i = 0; i < 40 && !/chi-tiet/.test(f.contentWindow.location.pathname); i++) await cho(100)
+      test(`[link chia sẻ] mở /${duong} → tự sang chi-tiet?id=${mong}`, () =>
+        bang([f.contentWindow.location.pathname.replace(/\.html$/, ''), f.contentWindow.location.search], ['/chi-tiet', '?id=' + mong]))
+      f.remove()
+    }
   }
 
   const tk = document.getElementById('tongket')

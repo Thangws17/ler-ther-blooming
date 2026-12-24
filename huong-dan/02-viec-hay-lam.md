@@ -62,8 +62,11 @@ Cuối cùng in ra `TỔNG KẾT: 13/13 mục đạt — tất cả đạt` (12 
    ```bash
    git add -A
    git commit -m "Mô tả ngắn bản cập nhật"
+   git pull --rebase origin main
    git push origin main
    ```
+   Dòng `git pull --rebase` lấy về phần GitHub tự làm mỗi sáng (link gửi khách `mau/`, `sitemap.xml`); thiếu dòng này
+   lệnh push có thể báo lỗi "rejected".
 3. Đợi khoảng 1 phút, GitHub Pages tự cập nhật. Mở <https://lertherblooming.vn>, bấm **Ctrl+F5** để xem bản mới.
    Kiểm bằng lệnh (`--ssl-no-revoke` là bắt buộc trên máy này):
    ```bash
@@ -117,6 +120,8 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
 | Sửa số điện thoại, địa chỉ, ảnh trang chủ, thông báo đầu trang, chính sách, tài khoản nhận tiền, mã đo lường; bật / tắt đặt hàng trên web | Mục **Cài đặt web** (nhóm *Trang web* trên menu) |
 | Mở xem web khách | Cài đặt web → nút **Xem website** (góc trên bên phải) |
+| Gửi khách link 1 mẫu (Zalo / Facebook hiện ảnh + tên + giá) | Tab **Sản phẩm** → nút **Chép link** trên dòng mẫu (hoặc trong form sửa mẫu) → dán gửi khách |
+| Gửi khách link "các mẫu tầm 400–500k" | `lertherblooming.vn/san-pham?gia=400-500` (các tầm khác: `duoi-300`, `300-400`, `tren-500`; thêm `&sap=gia` = giá thấp trước) |
 | Đọc / ghi nhật ký cập nhật web, góp ý cho nhau | Cài đặt web → phần **Nhật ký** |
 | Sao lưu dữ liệu, bật / tắt xác thực 2 lớp, đổi mật khẩu, đăng xuất mọi máy, làm nhẹ ảnh cũ | Mục **Công cụ** (cuối menu) |
 | Thêm / gỡ người quản trị (vd tài khoản riêng cho Ler), quên mật khẩu | Supabase + file `supabase/41_nguoi_quan_tri.sql` — xem [07-bao-mat-tai-khoan.md](07-bao-mat-tai-khoan.md) mục 6 |
@@ -133,6 +138,20 @@ App có biểu tượng bông hoa trên nền xanh, mở toàn màn hình không
 (app tách riêng khỏi trình duyệt; đã bật 2 lớp thì nhập thêm mã 6 số). App không có nút tải lại: để app chạy nền **quá 30 phút**
 rồi mở lại là tự tải đơn mới, trừ khi đang mở dở một form (không bao giờ mất chữ đang gõ). Mất mạng lúc mở app thì hiện
 trang "Chưa có mạng", có mạng lại là tự vào.
+
+---
+
+### Link gửi khách `/mau/<số>` (khung xem trước có ảnh)
+
+Gửi link `chi-tiet?id=…` lên Zalo / Facebook chỉ hiện ảnh chung của shop. Link **`lertherblooming.vn/mau/<số>`** (nút
+**Chép link** ở tab Sản phẩm, hoặc khách bấm **Gửi cho bạn** trên trang mẫu) hiện đúng ảnh + tên + giá mẫu đó, bấm vào là
+mở trang mẫu như thường.
+
+- Mỗi sáng **5:00** GitHub tự làm lại link cho mọi mẫu (mẫu mới, đổi giá, đổi ảnh). Mẫu vừa đăng trong ngày: link vẫn mở
+  đúng mẫu, chỉ khung xem trước là ảnh chung tới sáng hôm sau (nút Chép link sẽ báo).
+- Cần ngay không chờ sáng: vào GitHub → repo → tab **Actions** → **Trang chia sẻ mẫu hoa** → **Run workflow**, đợi ~3 phút.
+- Zalo / Facebook nhớ khung xem trước cũ của 1 link một thời gian: đổi ảnh xong mà Facebook vẫn hiện ảnh cũ thì dán link vào
+  <https://developers.facebook.com/tools/debug/> → **Scrape Again**.
 
 ---
 

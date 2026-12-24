@@ -15,7 +15,8 @@ Website bán hoa **và** trang quản lý đơn hàng của shop hoa Ler & Ther 
 | Web khách: 7 trang (`index.html`, `san-pham.html`, …) | HTML / CSS / JS thuần, **không framework, không build** | Toàn bộ cách chạy ở `js/main.js` |
 | Trang quản lý | 1 file `admin/index.html` | Có **mục lục** ở đầu file |
 | Dữ liệu, ảnh, đăng nhập, email tự động | [Supabase](https://supabase.com) (gói miễn phí) + Brevo | File dựng kho: `supabase/` ([mục lục](supabase/README.md)) |
-| Nơi đặt web | GitHub Pages, tên miền ở PA Việt Nam | `git push` lên nhánh `main` → khoảng 1 phút sau web tự cập nhật |
+| Nơi đặt web | GitHub Pages, tên miền ở PA Việt Nam | `git pull --rebase origin main` rồi `git push origin main` → khoảng 1 phút sau web tự cập nhật |
+| Link gửi khách `/mau/<số>` + `sitemap.xml` | Python (`cong-cu/`), **GitHub tự chạy 5:00 sáng mỗi ngày** | Khung xem trước Zalo / Facebook có ảnh + tên + giá từng mẫu |
 
 Phần lớn đơn do **shop tự nhập trong admin** (khách chốt qua Facebook/Zalo). Form đặt hoa trên web là nguồn phụ.
 Vì vậy sửa gì liên quan tới đơn hàng thì **sửa cả 2 bên**.
@@ -26,7 +27,7 @@ Chỉ cần Python, không phải cài gì thêm:
 
 ```bash
 python serve.py                # web: http://localhost:8765/   admin: http://localhost:8765/admin/
-python test/chay-tat-ca.py     # (cửa sổ khác) chạy 13 trang kiểm tra tự động, phải "tất cả đạt" mới đưa lên mạng
+python test/chay-tat-ca.py     # (cửa sổ khác) chạy 15 trang kiểm tra tự động, phải "tất cả đạt" mới đưa lên mạng
 ```
 
 Hoặc mở <http://localhost:8765/test/> rồi bấm **Chạy tất cả**. Các trang kiểm tra dùng **dữ liệu giả**, không đụng đơn thật.

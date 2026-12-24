@@ -9,6 +9,16 @@
        đi nơi khác, không nạp được script lạ. Thêm dịch vụ ngoài mới (ảnh tên miền khác, widget chat…) thì PHẢI thêm tên miền
        vào đây ở CẢ 8 trang (test-web-khach bắt vi phạm). 'unsafe-eval' vì trang test gọi eval() trong khung. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://oijcwborkebjpavzyisl.supabase.co https://img.vietqr.io https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.vn https://*.clarity.ms https://c.bing.com; connect-src 'self' https://oijcwborkebjpavzyisl.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.vn https://*.clarity.ms https://c.bing.com; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <!-- Link chia sẻ mẫu MỚI (24/12/2026): /mau/<số> chưa có trang riêng (GitHub tạo mỗi sáng, cong-cu/tao-trang-chia-se.py)
+       → chuyển thẳng sang trang mẫu thật, khách không thấy chữ 404. Chạy TRƯỚC mọi thứ khác để chuyển cho nhanh.
+       Phần đứng trước /mau/ chỉ được trống hoặc 1 tên thư mục (bản github.io) — đừng nới thành (.*): link
+       "//trang-la.com/mau/5" sẽ bị chuyển ra trang lạ (test-web-khach mục 7 kiểm). -->
+  <script>
+    (function () {
+      var m = location.pathname.match(/^((?:\/[\w-]+)?)\/mau\/(\d+)(?:\.html)?\/?$/);
+      if (m) location.replace(m[1] + '/chi-tiet?id=' + m[2] + location.hash);
+    })();
+  </script>
   <title>Không tìm thấy trang — Ler &amp; Ther Blooming</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">

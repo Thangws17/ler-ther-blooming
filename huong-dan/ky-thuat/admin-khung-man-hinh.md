@@ -100,6 +100,16 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
     `#EAE2D0` → dải lệch màu); `#loginWrap` có `background-color` đặc `#1B5E20` dưới lớp gradient (trước dải kem trên màn xanh).
     `env(safe-area-inset-top)` = 0 ở app toàn màn hình — đừng chừa thêm. `theme-color` vẫn đổi theo màn (`datMauThanhTrangThai`:
     đăng nhập xanh, trong app kem) vì **Android** dùng nó.
+  - **App web KHÔNG vẽ được lên dải** (Apple trả lời ở WebKit bug 317153: "Please remove this key" — `black-translucent` từ
+    iOS 26.1 còn bị phủ mờ / lớp tối ở đỉnh, lúc được lúc không theo bản iOS). Giữ `default`. Luật WebKit chọn màu (đọc 24/12/2026,
+    github.com/rexdotsh/ios-pwa-top-blur): dò ở GIỮA mép trên, cách mép ~4px; phần tử hẹp (< 90%) mà cao gần hết màn = "thanh
+    bên" → bỏ qua, nhìn xuống lớp dưới; hẹp + thấp → dừng, lấy nền trang; lớp phủ cả màn màu mờ (< 0,75) → trộn lên nền trang;
+    `backdrop-filter` → nền trang; `display:none` mới nhả màu cũ (opacity 0 thì KHÔNG). Menu bên điện thoại (220px) vì thế không
+    bao giờ quyết màu dải: trước đây lớp tối sau menu làm dải tối, menu kem bắt đầu ngay dưới = "mép" (ảnh shop 24/12). **Cách B
+    shop chọn**: menu điện thoại cùng màu `#F8F5EE` với thanh trên + lớp sau menu là KÍNH MỜ SÁNG (`rgba(248,245,238,.45)` +
+    `blur(6px)`) → dải giữ kem = màu menu. Hộp thoại khác vẫn nền tối (dải tối theo, liền với thanh đã tối — không mép).
+    test-khung-man-hinh có hàm `mauDaiIos()` mô phỏng luật trên: kiểm màn chính / mở menu / đăng nhập không có mép. Xem thử 3
+    cách trên khung iPhone giả: `demo/so-sanh-tai-tho.html` (chỉ máy làm việc).
   - **Vạch Home**: `--an-day` = `max(0px, env(safe-area-inset-bottom) - 20px)` (iPhone 14px, máy không vạch 0) — cộng vào đáy thanh
     tab, nút ＋, nút lên đầu, toast, `.bulk-bar`, khoảng trống cuối tab. Thanh tab dưới giờ NỔI: vẫn là anh em tĩnh của `.content`
     (luật trên giữ nguyên) nhưng lề trên ÂM đúng bằng chiều cao của nó → nội dung cuộn trôi bên dưới viên; dải nền trong suốt

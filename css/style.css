@@ -353,6 +353,13 @@ html:active-view-transition-type(sang-trai)::view-transition-new(root) { animati
   body.dang-go .zalo-float, body.dang-go .back-top { visibility: hidden; }
   body.co-w-tabs .footer { padding-bottom: 96px; }
   body.co-w-tabs .zalo-float { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+  /* Nút Zalo nổi chỉ hiện khi khách ĐÃ CUỘN (24/12/2026, soát web khách): ở màn đầu nó đè lên chữ ("COD hoặc chuyển khoản" ở
+     trang chủ); màn đầu vẫn liên hệ được qua mục Liên hệ ở thanh tab dưới. main.js initBackToTop gắn body.da-cuon. Hiện bằng
+     mờ → rõ + nhích lên 8px; KHÔNG chuyển động bottom / right (test-web-khach canh). Đang gõ (dang-go) vẫn ẩn như cũ. */
+  body.co-w-tabs .zalo-float { opacity: 0; visibility: hidden; translate: 0 8px;
+    transition: opacity .2s ease, visibility .2s, translate .25s var(--ease-out), transform .2s ease, box-shadow .2s ease, scale .14s var(--ease-out); }
+  body.co-w-tabs.da-cuon:not(.dang-go) .zalo-float { opacity: 1; visibility: visible; translate: none; }
+  @media (prefers-reduced-motion: reduce) { body.co-w-tabs .zalo-float { translate: none; } }
   body.co-w-tabs .back-top { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); right: 14px; }
   /* ☰ chỉ còn mục KHÔNG có ở thanh tab dưới (Câu chuyện, Chính sách) — 07/11/2026. Trang chi tiết không có thanh tab → giữ đủ */
   body.co-w-tabs .nav-links li:has(> a[href="./"]), body.co-w-tabs .nav-links li:has(> a[href="san-pham"]),
@@ -415,6 +422,7 @@ html:active-view-transition-type(sang-trai)::view-transition-new(root) { animati
   .sk-box::after { animation:none; }
 }
 .loading { text-align:center; padding:60px 20px; color:var(--text-light); }
+.loading .l-nut { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px; }   /* "Xoá tìm kiếm" + "Xem mọi tầm giá" */
 .loading .l-icon { font-size:2.8rem; margin-bottom:12px; animation:bounce .9s infinite; }
 @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
 
@@ -515,6 +523,14 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 .hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); margin-bottom: 14px; }
 .hero p { font-size: 1.02rem; margin-bottom: 22px; }
 .trust3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+/* 4 ảnh Khoảnh khắc ở trang chủ (24/12/2026, main.js loadKhoanhKhacMoi): ô 4:5 như thẻ mẫu hoa; ô chờ .sk-box giữ sẵn chỗ
+   (đừng đặt background cho .kk-o — đè mất ánh chạy của ô chờ) */
+.kk-hang { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.kk-o { display: block; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.kk-o img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .kk-o:hover img { transform: scale(1.04); } }
+.kk-them { text-align: center; margin-top: 28px; }
+@media (max-width: 640px) { .kk-hang { grid-template-columns: 1fr 1fr; gap: 10px; } .kk-them { margin-top: 20px; } }
 .trust3 div { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--line);
   border-radius: 16px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .9rem; color: var(--text-mid); line-height: 1.3; }
 .trust3 .ic { width: 22px; height: 22px; color: var(--green); }
@@ -684,6 +700,25 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
 }
 @media (hover: hover) and (pointer: fine) { .filter-tab:hover { border-color:var(--green); color:var(--green); } }
 .filter-tab.active { background: var(--green-pale); border-color: var(--green); color: var(--green); }
+/* Tầm giá + "Giá thấp trước" (24/12/2026, main.js TAM_GIA): NHẸ hơn chip bộ sưu tập (nền trong, chữ nhỏ) — bộ sưu tập vẫn là lối
+   chính. Ô số mẫu có sẵn bề ngang (min-width) → dữ liệu về không xô chữ. Tầm 0 mẫu thì mờ (disabled). */
+.gia-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -12px 0 22px; }
+.gia-loc-t { font-size: .8rem; font-weight: 700; color: var(--text-light); margin-right: 2px; }
+.gia-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 50px; border: 1px solid var(--line);
+  background: transparent; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: .8rem; color: var(--text-mid);
+  cursor: pointer; transition: var(--t); -webkit-user-select: none; user-select: none;
+}
+.gia-dem { min-width: 1.6em; padding: 0 5px; border-radius: 50px; background: rgba(120,100,60,.08); font-size: .72rem;
+  line-height: 1.5; color: var(--text-light); text-align: center; }
+.gia-dem:empty { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) { .gia-chip:hover:not(:disabled) { border-color: var(--green); color: var(--green); } }
+.gia-chip.active { background: var(--green-pale); border-color: var(--green); color: var(--green); }
+.gia-chip.active .gia-dem { background: #fff; color: var(--green); }
+.gia-chip:disabled { opacity: .45; cursor: default; }
+.gia-sap { margin-left: auto; }
+.gia-sap .ic { width: 15px; height: 15px; display: none; }
+.gia-sap.active .ic { display: block; }
 .ps-icon { display:flex; align-items:center; color:var(--text-light, #8a978a); }
 .ps-icon .ic { width:18px; height:18px; }
 /* "Đặt ngay" trên thẻ hoa: viền mảnh thay khối đặc — 20 khối xanh đặc tranh sự chú ý với ảnh hoa */
@@ -715,6 +750,13 @@ html.chao .trust3 > div:nth-child(3) { animation-delay: .46s; }
   .filter-tab { flex-shrink: 0; padding: 7px 14px; font-size: .82rem; }
   .prod-search { max-width: none; }
   .prod-search input { font-size: 16px; }   /* < 16px thì iPhone tự phóng to cả trang khi chạm vào ô (07/11/2026) */
+  /* Tầm giá: 1 hàng trượt ngang như chip bộ sưu tập; dùng chuột thì xuống dòng */
+  .gia-loc { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; margin: -8px -14px 16px; padding: 0 14px 2px;
+    scrollbar-width: none; }
+  .gia-loc::-webkit-scrollbar { display: none; }
+  @media (hover: hover) and (pointer: fine) { .gia-loc { flex-wrap: wrap; overflow: visible; } }
+  .gia-chip, .gia-loc-t { flex-shrink: 0; }
+  .gia-sap { margin-left: 4px; }
 }
 .product-nick {
   font-family: 'Lora', Georgia, serif; font-style: italic; font-size: .85rem; color: var(--text-light);
@@ -768,6 +810,15 @@ html.trung-bay .product-btn .ic { transition: scale .28s var(--ease-out), rotate
   font-size:clamp(1.5rem,3vw,2rem); color:var(--text); line-height:1.25;
 }
 .detail-price { font-family: 'Nunito',sans-serif; font-weight: 700; color: var(--green); font-size: 1.6rem; }
+/* Giá + nút "Gửi cho bạn" cùng 1 hàng (24/12/2026, main.js chiaSeMau) — nút nhẹ (viền mảnh), không tranh với nút đặt / nhắn */
+.detail-gia-hang { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+.detail-chia-se {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--line);
+  background: #fff; color: var(--text-mid); font-family: 'Nunito',sans-serif; font-weight: 700; font-size: .85rem; cursor: pointer;
+  transition: var(--t); -webkit-user-select: none; user-select: none;
+}
+.detail-chia-se .ic { width: 17px; height: 17px; color: var(--green); }
+@media (hover: hover) and (pointer: fine) { .detail-chia-se:hover { border-color: var(--green); color: var(--green); } }
 .detail-desc {
   color:var(--text-mid); font-size:1rem; line-height:1.8;
   border-top:1px solid var(--border); padding-top:16px;
@@ -863,6 +914,26 @@ html.trung-bay #detailSection ~ .zalo-float { display: none; }
   padding: 3px 11px; font-size: .82rem; font-weight: 600;
 }
 .detail-kw { color: var(--text-mid); font-size: .95rem; font-style: italic; }
+/* Cách đặt hoa 3 bước + 3 câu hay hỏi (24/12/2026, main.js khoiCachDat): dưới ảnh + thông tin mẫu; máy tính 2 cột, điện thoại 1 cột.
+   Mỗi bước là 1 thẻ nổi (phần 13) có số tròn; hỏi đáp dùng lại kiểu .faq-item của trang Chính sách (thu nhỏ chút) */
+.cach-dat { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 52px; margin-top: 56px; align-items: start; }
+.cach-dat h2 { font-size: 1.2rem; margin-bottom: 14px; }
+.cach-dat ol { list-style: none; counter-reset: buoc; display: flex; flex-direction: column; gap: 10px; }
+.cach-dat li { counter-increment: buoc; position: relative; padding: 14px 16px 14px 60px; }
+.cach-dat li::before {
+  content: counter(buoc); position: absolute; left: 16px; top: 14px; width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: var(--green-pale); color: var(--green);
+  font-family: 'Nunito',sans-serif; font-weight: 800; font-size: .95rem;
+}
+.cach-dat li b { display: block; font-family: 'Nunito',sans-serif; font-size: .98rem; color: var(--text); }
+.cach-dat li span { display: block; font-size: .88rem; color: var(--text-mid); margin-top: 2px; line-height: 1.55; }
+.cach-dat-hoi .faq-item { margin-bottom: 10px; }
+.cach-dat-hoi .faq-item summary { padding: 14px 18px; font-size: .95rem; }
+.cach-dat-hoi .faq-answer { padding: 0 18px 16px; font-size: .9rem; line-height: 1.75; }
+.cach-dat-them { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--green); font-weight: 700; font-size: .9rem; }
+.cach-dat-them .ic { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .cach-dat-them:hover { text-decoration: underline; } }
+@media (max-width: 900px) { .cach-dat { grid-template-columns: 1fr; gap: 28px; margin-top: 36px; } }
 /* Trang chi tiết: khung chờ cao xấp xỉ nội dung thật → chân trang không bị đẩy khi mẫu hoa tải xong (xô lệch 0,6 trước 11/10) */
 #detailContent > .loading { min-height: 620px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 @media (max-width: 640px) {
@@ -1088,6 +1159,7 @@ html.trung-bay #detailSection ~ .zalo-float { display: none; }
   .policy-wrap { grid-template-columns:1fr; max-width:560px; }
 }
 .faq-wrap { max-width:720px; margin:0 auto; }
+#hoi-dap { scroll-margin-top: 70px; }   /* link "Xem thêm câu hỏi" ở trang mẫu (chinh-sach#hoi-dap): tiêu đề không nấp sau thanh menu */
 .faq-item {
   background:var(--white); border:1px solid var(--border);
   border-radius:var(--radius-sm); margin-bottom:14px; overflow:hidden;
@@ -1434,7 +1506,7 @@ html:not(.trung-bay) .khi-tb, html.trung-bay .khi-ban { display: none !important
 /* Trạng thái trống / đang tải / đặt thành công */
 .loading .l-icon .ic, .gallery-empty .e-icon .ic { width:44px; height:44px; color:var(--green); opacity:.7; }
 /* Thẻ nổi (Vườn kem như admin, 07/11/2026): trắng, bo 18px, viền rất nhạt, bóng nâu nhạt — đúng công thức thẻ admin */
-.product-card, .testimonial-card, .contact-card, .policy-card, .faq-item, .sk-card, .bst-banner, .trust3 > div, .detail-cam {
+.product-card, .testimonial-card, .contact-card, .policy-card, .faq-item, .sk-card, .bst-banner, .trust3 > div, .detail-cam, .cach-dat li {
   background: #fff; border: 1px solid rgba(120,100,60,.08); box-shadow: var(--shadow); border-radius: 18px;
 }
 @media (max-width: 640px) {
@@ -1457,7 +1529,8 @@ html:not(.trung-bay) .khi-tb, html.trung-bay .khi-ban { display: none !important
 .btn:active, .filter-tab:active, .om-chip2:active, .menu-toggle:active, .lightbox-nav:active, .lightbox-close:active,
 .btn-zalo:active, .btn-call:active, .btn-social:active, .product-btn:active, .qty-step button:active,
 .page-btn:active:not(:disabled), .back-top:active, .zalo-float:active, .order-close:active, .banner-close:active,
-.ol-d:active:not(:disabled), .ol-h button:active:not(:disabled), .carousel-arrow:active, .os-ck-tt button:active { scale: .97; }
+.ol-d:active:not(:disabled), .ol-h button:active:not(:disabled), .carousel-arrow:active, .os-ck-tt button:active,
+.gia-chip:active:not(:disabled), .detail-chia-se:active { scale: .97; }
 /* Ảnh thẻ hiện dần khi tải xong — chỉ khi JS đã bật .anh-mo (JS hỏng thì ảnh vẫn hiện). Giữ transform cũ (phóng to khi rê).
    07/11/2026 (shop chọn): hiện từ NHOÈ + phóng 6% → nét. 08/11/2026 BỎ NHOÈ (filter: blur): shop thấy lăn chuột giật — làm nhoè
    là hiệu ứng nặng nhất, lại chạy ở MỌI ảnh vừa cuộn tới. Còn: mờ → rõ + thu từ 103% về đúng cỡ ("scale" riêng, không đụng

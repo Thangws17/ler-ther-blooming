@@ -134,6 +134,37 @@ function nutCoEmoji(goc) {
       test('[Khoảnh khắc] trang vẫn hiện (không dính lỗi body bị ẩn)', () => bang(getComputedStyle(d.body).display !== 'none', true))
     }
 
+    // ── Chữ menu bên (24/12/2026, shop: "các mục chính hơi chìm"): mục cũ #5d6a5c chỉ 4,4:1 trên nền menu máy tính, THUA cả tên
+    //    nhóm (5,0:1) → mắt thấy tên nhóm trước mục. Mục phải đủ rõ (≥ 4,5:1, mức WCAG AA) và rõ hơn tên nhóm, ở cả 2 khổ ──
+    nhom(`2b. Menu bên — chữ các mục rõ hơn tên nhóm — ${ten}`)
+    {
+      const so = c => c.match(/[\d.]+/g).map(Number)
+      const sang = c => {
+        const [r, g, b] = so(c).slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 })
+        return .2126 * r + .7152 * g + .0722 * b
+      }
+      const tp = (a, b) => { const [x, y] = [sang(a), sang(b)].sort((m, n) => n - m); return (x + .05) / (y + .05) }
+      // màu có độ trong (rgba) trộn lên nền bên dưới → màu mắt thấy thật
+      const tron = (tren, duoi) => { const t = so(tren), u = so(duoi), a = t.length > 3 ? t[3] : 1
+        return `rgb(${[0, 1, 2].map(i => Math.round(t[i] * a + u[i] * (1 - a))).join(', ')})` }
+      const nen = w.getComputedStyle(d.querySelector('.sidebar')).backgroundColor
+      const csNhom = w.getComputedStyle(d.querySelector('.nav-nhom'))
+      test(`Chữ mục menu tương phản ≥ 4,5 trên nền menu và RÕ HƠN tên nhóm — ${ten}`, () => {
+        const muc = tp(w.getComputedStyle(d.querySelector('.nav-item:not(.active)')).color, nen)
+        const tenNhom = tp(csNhom.color, nen)
+        bang([muc >= 4.5, muc > tenNhom], [true, true], `mục ${muc.toFixed(1)}:1 · tên nhóm ${tenNhom.toFixed(1)}:1 (nền ${nen})`)
+      })
+      // Khối nhẹ cho tên nhóm (24/12/2026, shop: "chữ nhỏ hơi khó nhìn trên điện thoại, nhưng không muốn tăng cỡ chữ")
+      // shop chọn kiểu khối chạy HẾT chiều ngang menu (không phải viên ôm chữ)
+      test(`Tên nhóm nằm trong khối nền nhạt chạy hết ngang menu, chữ trên khối ≥ 4,5:1, cỡ chữ KHÔNG tăng (≤ 11px) — ${ten}`, () => {
+        const khoi = tron(csNhom.backgroundColor, nen), r = d.querySelector('.nav-nhom').getBoundingClientRect()
+        const chu = tp(csNhom.color, khoi), coChu = parseFloat(csNhom.fontSize)
+        const nav = d.querySelector('.sidebar-nav'), rongNav = nav.clientWidth - parseFloat(w.getComputedStyle(nav).paddingLeft) - parseFloat(w.getComputedStyle(nav).paddingRight)
+        bang([khoi !== nen, chu >= 4.5, coChu <= 11, Math.abs(r.width - rongNav) <= 1],
+          [true, true, true, true], `khối ${khoi} trên nền ${nen} · chữ ${chu.toFixed(1)}:1 · cỡ ${coChu}px · rộng ${Math.round(r.width)}px`)
+      })
+    }
+
     if (rong === 390) {
       // ── Bỏ tab Tổng quan (06/11/2026): mở vào Đơn hàng + dải nhắc việc. Công cụ: cuối Báo cáo → tab riêng (24/12/2026) ──
       nhom('3. Không còn Tổng quan — dải nhắc đầu Đơn hàng, tab Công cụ riêng')

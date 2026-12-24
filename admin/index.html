@@ -324,8 +324,20 @@
         padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); padding-left: env(safe-area-inset-left, 0px);
       }
       /* Bóng chỉ khi mở — menu đóng (trượt ra ngoài) vẫn đổ bóng thành dải xám dọc mép trái màn (soi 06/11/2026) */
-      .sidebar.open { transform: translateX(0); box-shadow: 2px 0 18px rgba(0,0,0,.3); }
-      .sidebar-overlay.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; }
+      .sidebar.open { transform: translateX(0); box-shadow: 1px 0 0 rgba(90,75,45,.1), 12px 0 34px rgba(60,45,20,.22); }
+      /* Nền sau menu = KÍNH MỜ SÁNG màu kem, không tối (24/12/2026, shop chọn cách B: "liền mạch hơn, nhiều app đang dùng").
+         App iPhone không vẽ được lên dải giờ / pin: iOS 26 tô dải bằng MỘT màu lấy từ lớp phủ ngang mép trên. Lớp tối → dải tối,
+         còn menu (hẹp nên không được tính) màu kem bắt đầu ngay dưới dải = cái "mép" trong ảnh shop gửi. Lớp kính mờ → iOS lấy
+         màu nền trang (#F8F5EE) cho dải = đúng màu menu → liền một khối (bóng ấm ở trên giữ menu tách khỏi nội dung). Máy không
+         có kính mờ / bật "Giảm độ trong suốt": lớp kem đặc hơn, dải vẫn kem. Hộp thoại khác vẫn nền tối như cũ. */
+      .sidebar-overlay.show { display: block; position: fixed; inset: 0; z-index: 1000;
+        background: rgba(248,245,238,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+      @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .sidebar-overlay.show { background: rgba(248,245,238,.82); }
+      }
+      @media (prefers-reduced-transparency: reduce) {
+        .sidebar-overlay.show { background: rgba(248,245,238,.92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+      }
       /* Chrome iOS: vì cuộn nằm TRONG khung .content nên thanh công cụ dưới không bao giờ
          tự thu lại. Lấy chiều cao vùng nhìn thấy thật (JS đo qua visualViewport → --vvh)
          để đáy khung cuộn dừng ngay trên thanh công cụ. */
@@ -441,15 +453,25 @@
     .tb-brand { padding: 2px 0; color: inherit; }
     .sidebar-brand:active, .tb-brand:active { opacity: .6; }
     @media (hover: hover) and (pointer: fine) { .sidebar-brand:hover { color: #2E7D32; } }
-    .nav-item { color: #5d6a5c; border-radius: 12px; }
+    /* Chữ mục menu ĐẬM hơn (24/12/2026, shop: "các mục chính hơi chìm"): #5d6a5c cũ chỉ 4,4:1 trên nền kem đậm của máy tính,
+       THUA cả tên nhóm nâu (5,0:1) → mắt thấy BÁN HÀNG / SỔ SÁCH trước các mục. #3f4d40: 6,9:1 (máy tính) · 8,2:1 (điện thoại),
+       rõ hơn tên nhóm; biểu tượng theo màu chữ nên đậm theo. Đăng xuất giữ xám nhạt (.logout-btn) vì là nút phụ.
+       test-admin-giao-dien nhóm 2b đo tương phản ở cả 2 khổ. */
+    .nav-item { color: #3f4d40; border-radius: 12px; }
     @media (hover: hover) and (pointer: fine) { .nav-item:hover { background: rgba(255,255,255,.45); color: #1f2a1f; } }
     .nav-item.active { background: #F8F5EE; color: #1f4d26; box-shadow: 0 1px 2px rgba(70,55,30,.06), 0 6px 18px rgba(70,55,30,.08); }
     .nav-item.active .ic { color: #2E7D32; }
-    /* Menu chia nhóm (24/12/2026, shop chọn): tên nhóm chữ nhỏ in hoa — chỉ để chia mắt, không bấm được. Màu nâu như chữ phụ
-       dưới logo (đủ tương phản trên nền be: 5:1). Công cụ đứng riêng cuối menu, cách bằng 1 vạch mảnh thay cho tên nhóm. */
-    .nav-nhom { padding: 12px 14px 3px; font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
-      color: #6b5d45; user-select: none; -webkit-user-select: none; }
-    .nav-nhom:first-child { padding-top: 0; }
+    /* Menu chia nhóm (24/12/2026, shop chọn): tên nhóm chữ nhỏ in hoa — chỉ để chia mắt, không bấm được. Công cụ đứng riêng
+       cuối menu, cách bằng 1 vạch mảnh thay cho tên nhóm.
+       Tên nhóm nằm trong 1 KHỐI NHẠT CHẠY HẾT CHIỀU NGANG menu (24/12/2026, shop: "chữ nhỏ hơi khó nhìn trên điện thoại, nhưng
+       không muốn tăng cỡ chữ"; xem 2 kiểu viên ôm chữ / dải hết ngang ở demo, shop chọn dải hết ngang): nền nâu 10% + chữ nâu đậm
+       hơn → chữ trên khối 6,5:1 (điện thoại) · 5,5:1 (máy tính), trước 5,9 / 5,0; CỠ CHỮ GIỮ NGUYÊN (test 2b canh). Khối màu be,
+       không trắng → không lẫn với mục đang mở (viên trắng) hay mục rê chuột (trắng mờ). Khoảng trên / dưới là MARGIN (padding
+       làm khối cao lên); đệm trái 14px = đúng lề của biểu tượng các mục → chữ thẳng hàng. */
+    .nav-nhom { margin: 9px 0 2px; padding: 4px 14px; border-radius: 9px;
+      background: rgba(107,93,69,.1); font-size: .66rem; font-weight: 700; line-height: 1.5; letter-spacing: .09em;
+      text-transform: uppercase; color: #5b4e37; user-select: none; -webkit-user-select: none; }
+    .nav-nhom:first-child { margin-top: 0; }
     .nav-chia { height: 1px; margin: 10px 14px 6px; background: rgba(90,75,45,.16); }
     .logout-btn { color: #5f6a5e; background: transparent; }
     @media (hover: hover) and (pointer: fine) { .logout-btn:hover { background: #fff; color: #C62828; } }
@@ -469,7 +491,7 @@
       .sidebar-brand { padding-top: 18px; padding-bottom: 12px; margin-bottom: 6px; }
       .sidebar-nav { gap: 2px; }
       .nav-item { padding-top: 8px; padding-bottom: 8px; }
-      .nav-nhom { padding-top: 7px; padding-bottom: 1px; }
+      .nav-nhom { margin-top: 5px; margin-bottom: 0; }
       .nav-chia { margin: 6px 14px 4px; }
       .logout-btn { padding-top: 7px; padding-bottom: 7px; }
     }
@@ -477,8 +499,12 @@
       /* Dải tai thỏ (24/12/2026, ảnh iPhone của shop): app trên màn hình chính iOS 26 KHÔNG dùng theme-color — dải trên cùng lấy
          màu phần tử fixed/sticky chạm mép trên (rộng ≥ 90%, có màu nền; lớp mờ thì trộn lên màu nền body), không có thì lấy màu
          nền BODY. Trước đây body kem đậm #EAE2D0 (màu menu máy tính) → dải đậm hơn thanh trên, như một vạch lạc. Điện thoại: body
-         cùng màu thanh trên → dải + thanh trên liền một khối; mở menu / hộp thoại thì lớp mờ tự làm dải tối theo. */
+         cùng màu thanh trên → dải + thanh trên liền một khối; mở hộp thoại thì lớp tối làm dải tối theo (liền với thanh đã tối).
+         Menu bên điện thoại cũng đúng màu này (cách B, 24/12/2026) + nền sau menu là kính mờ sáng (.sidebar-overlay, phần 3) →
+         mở menu dải vẫn kem, liền với menu. Mục đang mở thành viên TRẮNG (nền menu đã là kem sáng). Máy tính giữ menu kem đậm. */
       body { background-color: #F8F5EE; }
+      .sidebar { background-color: #F8F5EE; }
+      .nav-item.active { background: #fff; }
       .admin-topbar { background: #F8F5EE; color: #1f4d26; border-bottom: 1px solid #e9e1d0; }
       .admin-topbar .hamburger { color: #1f4d26; }
       .admin-topbar .tb-brand { font-family: 'Nunito', 'Be Vietnam Pro', sans-serif; font-size: 1.2rem; }
@@ -2588,6 +2614,12 @@
     .spc-dong-tt span.trong { color: #9aa79a; font-weight: 500; }
     .spc-mui { color: #9aa79a; }
     .modal-footer .sp-xoa-mau { width: auto; margin: 0 auto 0 0; padding: 10px 8px; }
+    /* "Chép link" gửi khách (24/12/2026) đứng cạnh Xoá, bên trái; Huỷ + Lưu vẫn ở phải */
+    .modal-footer .sp-xoa-mau:has(+ .sp-link-mau:not([style*="none"])) { margin-right: 0; }
+    .sp-link-mau { display: flex; align-items: center; gap: 6px; margin: 0 auto 0 0; padding: 10px 8px; border: 0; border-radius: 10px;
+                   background: none; color: #2E7D32; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+    @media (hover: hover) and (pointer: fine) { .sp-link-mau:hover { background: #E8F5E9; } }
+    .sp-link-mau .ic { width: 16px; height: 16px; }
     /* Bảng trượt chọn bộ sưu tập — phủ trong khung form */
     .spc-sheet-nen { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.35); display: none; align-items: flex-end; }
     .spc-sheet-nen.mo { display: flex; }
@@ -3747,6 +3779,7 @@
       <div class="modal-footer">
         <!-- Xoá ở chân form, tách xa nút Sửa ngoài danh sách (dễ bấm nhầm) -->
         <button type="button" id="fXoaMau" class="sp-xoa-mau" onclick="spXoaTuForm()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xoá</button>
+        <button type="button" id="fLinkMau" class="sp-link-mau" onclick="chepLinkMau(+document.getElementById('productId').value)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Chép link</button>
         <button type="button" class="btn-outline" onclick="closeModal()">Hủy</button>
         <button type="submit" class="btn-green" id="saveBtn">Lưu</button>
       </div>
@@ -7447,6 +7480,7 @@ function renderProducts() {
     <td>${fmtPriceText(p.price)}</td>
     <td>${spSao(p)}</td>
     <td class="actions">
+      ${nutTT('send', 'Chép link gửi khách', `event.stopPropagation();chepLinkMau(${p.id})`)}
       ${nutTT('pen', 'Sửa', `event.stopPropagation();openModal(${p.id})`)}
       ${nutTT('trash', 'Xoá', `event.stopPropagation();deleteProduct(${p.id})`, { xoa: true })}
     </td>
@@ -7718,6 +7752,7 @@ function openModal(id = null) {
     document.getElementById('fOrder').value = Math.min(0, ...products.map(p => p.order_index || 0)) - 1
   }
   document.getElementById('fXoaMau').style.display = id ? '' : 'none'
+  document.getElementById('fLinkMau').style.display = id ? '' : 'none'
   renderProductImagesGrid()
   renderPriceChips()
   spGiaNhanh(false, true)
@@ -9242,6 +9277,20 @@ function renderCollections() {
   </div>
 </div>`
   }).join('')
+}
+
+// Link gửi khách của 1 mẫu (24/12/2026): /mau/<id> = trang chia sẻ có sẵn ảnh + tên + giá → dán vào Zalo / Messenger hiện đúng
+// khung xem trước của mẫu (trang mẫu thật chỉ có ảnh chung). GitHub tạo các trang này mỗi sáng (cong-cu/tao-trang-chia-se.py):
+// mẫu vừa thêm hôm nay chưa có trang → link vẫn mở đúng mẫu (404.html chuyển tiếp), khung xem trước đúng từ sáng mai.
+// Chép TRƯỚC (iPhone chỉ cho chép ngay lúc bấm), hỏi "đã có trang chưa" SAU.
+async function chepLinkMau(id) {
+  if (!id) return
+  const url = new URL('../mau/' + id, location.href).href
+  await chepChu(url, 'Đã chép link mẫu — dán gửi khách nhé')
+  try {
+    if ((await fetch(url + '.html', { method: 'HEAD', cache: 'no-store' })).status === 404)
+      showToast('Đã chép link — mẫu mới nên khung ảnh xem trước trên Zalo có từ sáng mai')
+  } catch (_) {}
 }
 
 // Sao chép link bộ sưu tập để dán gửi khách (Zalo, Facebook…)

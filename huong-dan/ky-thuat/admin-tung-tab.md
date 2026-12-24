@@ -182,6 +182,9 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
 - **Menu admin chia nhóm (24/12/2026)**: `.nav-nhom` (chữ nhóm: Bán hàng · Sổ sách · Trang web) đứng NGAY TRONG
   `<nav class="sidebar-nav">` giữa các nút, `.nav-chia` (vạch) trước Công cụ. Thêm tab mới: đặt nút vào đúng nhóm + sửa bài
   "Menu chia nhóm" trong test-admin-giao-dien (nó ghi cả thứ tự). Menu KHÔNG còn mục "Cập nhật" và link "Xem website".
+  Chữ mục (`.nav-item`, #3f4d40) phải RÕ HƠN chữ nhóm nâu (#6b5d45): màu cũ #5d6a5c thua chữ nhóm → shop thấy "các mục chính
+  hơi chìm" (24/12/2026). Tên nhóm nằm trong khối nền nhạt chạy hết ngang menu (shop chọn, cỡ chữ KHÔNG tăng). Đổi màu chữ /
+  nền menu thì chạy test-admin-giao-dien nhóm 2b (đo tương phản, cỡ chữ, khối hết ngang — ở cả 2 khổ).
 - **Cài đặt web = tab `Contact` cũ (tên trong code giữ nguyên `panelContact` / `loadContact`), chia 6 phần, mỗi lần hiện 1
   phần (12/11/2026 kiểu A; 24/12/2026 đổi tên + gom Nhật ký)** — thanh `#ctTabs`: 0 Thông tin shop · 1 Ảnh & thông báo
   (ảnh trang chủ + thông báo đầu trang) · 2 Đặt hàng & tiền (công tắc đặt hàng `#ctBanO` + chuyển khoản) · 3 Chính sách ·

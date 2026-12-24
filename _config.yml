@@ -13,3 +13,4 @@ exclude:
   - demo
   - serve.py
   - serve.ps1
+  - cong-cu

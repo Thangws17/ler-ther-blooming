@@ -457,17 +457,20 @@ function ghepCaption({ bietDanh = '', thanhPhan = '', chuKhoa = '', phuHop = '',
 // ─── Hiển thị giá (giá lưu dạng CHỮ tự do) — dùng chung web + admin (03/10/2026) ─────
 //   "600000" / "600,000đ" / "600.000 đ"   → "600.000đ"
 //   "Từ 50000"                           → "Từ 50.000đ"  (trước: "50.000đ" — mất chữ "Từ")
-//   "Từ 300.000 - 500.000"               → giữ nguyên    (trước: dồn mọi chữ số thành "300.000.500.000đ")
+//   "Từ 350.000" / "Từ 350,000"          → "Từ 350.000đ" (số shop gõ SẴN dấu chấm cũng có "đ" — 24/12/2026, 3 mẫu thiếu "đ")
+//   "Từ 300.000 - 500.000"               → "Từ 300.000đ - 500.000đ" (trước 03/10: dồn chữ số thành "300.000.500.000đ")
 //   "Từ 2xx", "Liên hệ", "Liên hệ 0352…" → giữ nguyên   (số bắt đầu bằng 0 = SĐT, không phải tiền)
+// Bản Python của hàm này nằm ở cong-cu/tao-trang-chia-se.py (tiêu đề link chia sẻ) — sửa luật thì sửa cả hai.
 function hienGia(raw) {
   const s = String(raw ?? '').trim()
   if (/^[\d.,\s]+(đ|d|vnđ|vnd)?$/i.test(s)) {            // chỉ là MỘT số tiền
     const n = parseInt(s.replace(/\D/g, ''), 10)
     return n >= 1000 ? n.toLocaleString('vi-VN') + 'đ' : s
   }
-  // Có chữ: chỉ chấm hàng nghìn cho số TRẦN ≥ 4 chữ số (không bắt đầu bằng 0), chữ còn lại để nguyên
-  return s.replace(/(^|[^\d.,])([1-9]\d{3,})(?![\d.,a-zA-Z])(\s*(?:vnđ|đ))?/gi,
-    (_, truoc, so) => truoc + Number(so).toLocaleString('vi-VN') + 'đ')
+  // Có chữ: chấm hàng nghìn + thêm "đ" cho số tiền — số TRẦN ≥ 4 chữ số, hoặc số đã chia nhóm 3 bằng dấu chấm / phẩy
+  // ("350.000"); không bắt đầu bằng 0 (SĐT). Chữ "đ" / "vnđ" có sẵn thì thay luôn (không thành "đđ"). Chữ còn lại để nguyên.
+  return s.replace(/(^|[^\d.,])([1-9]\d{0,2}(?:[.,]\d{3})+|[1-9]\d{3,})(?![\d.,a-zA-Z])(\s*(?:vnđ|đ))?/gi,
+    (_, truoc, so) => truoc + Number(so.replace(/[.,]/g, '')).toLocaleString('vi-VN') + 'đ')
 }
 // Số tiền ĐẦU TIÊN trong giá ("Từ 300.000 - 500.000" → 300000; "Từ 2xx" → 2) — để tìm giá thấp nhất
 function soGiaDau(raw) {
