@@ -82,7 +82,7 @@ function nutThieuTen(goc) {
 // Emoji trong nút / menu (trừ emoji là NỘI DUNG do shop đặt: tên bộ sưu tập, album, nhóm ảnh)
 function nutCoEmoji(goc) {
   return [...goc.querySelectorAll('button, .nav-item, .bt-item, .act, .btn-green, .btn-outline, .fx-chip, .chip-thismonth')]
-    .filter(el => el.offsetParent && !el.closest('.kk-alb, .bst-card, .bst-o, .cat-row, #bstPicker, .kk-tieu, #galleryCatList'))
+    .filter(el => el.offsetParent && !el.closest('.kk-alb, .bst-card, .bst-o, .cat-row, #bstPicker, .kk-tieu, #galleryCatList, .chon-chips'))
     .filter(el => EMOJI.test(el.textContent)).map(el => el.textContent.trim().slice(0, 40))
 }
 
@@ -128,7 +128,8 @@ function nutCoEmoji(goc) {
         test(`[${tab}] nút ＋ nổi ${hien ? 'HIỆN' : 'ẩn'}`, () => bang(getComputedStyle(id('fabAdd')).display !== 'none', hien))
       }
       w.applyTab('Gallery'); await cho(250)
-      test('[Khoảnh khắc] ở màn danh sách album → nút ＋ ẩn', () => bang(getComputedStyle(id('fabAdd')).display, 'none'))
+      test('[Khoảnh khắc] ở màn danh sách album → nút ＋ HIỆN (chọn ảnh xong hỏi "vào album nào", 25/12/2026)', () =>
+        bang(getComputedStyle(id('fabAdd')).display !== 'none', true))
       w.kkMoAlbum('Hoa bó'); await cho(50)
       test('[Khoảnh khắc] vào 1 album → nút ＋ hiện (tải ảnh vào album)', () => bang(getComputedStyle(id('fabAdd')).display !== 'none', true))
       test('[Khoảnh khắc] trang vẫn hiện (không dính lỗi body bị ẩn)', () => bang(getComputedStyle(d.body).display !== 'none', true))
@@ -1277,12 +1278,175 @@ function nutCoEmoji(goc) {
         if (!/Sự kiện/.test(id('kkTitle').textContent)) throw new Error(id('kkTitle').textContent)
         bang(id('kkBack').style.display, '')
       })
-      test('Tải ảnh trong album → ảnh vào ĐÚNG album đó', () => bang(id('galleryCategory').value, 'Sự kiện'))
+      {
+        const goc = w.handleGalleryUpload; let goi = null
+        w.handleGalleryUpload = (files, alb) => { goi = [files.length, alb] }
+        w.kkDaChonFile({ files: [new w.File(['x'], 'a.jpg', { type: 'image/jpeg' })], value: 'a.jpg' }); await cho(30)
+        w.handleGalleryUpload = goc
+        test('Tải ảnh trong album → ảnh vào ĐÚNG album đó, không hỏi lại', () => { bang(goi, [1, 'Sự kiện']); bang(id('bangTruot').style.display, 'none') })
+      }
       test('Lưới chỉ còn ảnh của album (2 ảnh)', () => bang(d.querySelectorAll('#galleryGrid .gallery-admin-item').length, 2))
       id('kkBack').click(); await cho(80)
       test('Bấm quay lại → về danh sách album', () => bang(id('kkAlbums').style.display, ''))
       d.querySelectorAll('#kkAlbums .kk-alb')[0].click(); await cho(80)
-      test('Album "Tất cả ảnh" → hiện ô chọn "tải vào album nào"', () => bang(id('kkUpTo').style.display, ''))
+      {
+        try { w.localStorage.removeItem('lt_kkAlbumCuoi') } catch (_) {}
+        const goc = w.handleGalleryUpload; let goi = null
+        w.handleGalleryUpload = (files, alb) => { goi = [files.length, alb] }
+        const hai = ['a.jpg', 'b.jpg'].map(t => new w.File(['x'], t, { type: 'image/jpeg' }))
+        w.kkDaChonFile({ files: hai, value: 'a.jpg' }); await cho(50)
+        test('"Tất cả ảnh" → chọn ảnh xong hỏi "Đưa 2 ảnh vào album nào?" (chưa tải gì)', () => {
+          bang([id('bangTruot').style.display, id('bangTruotTen').textContent, goi], ['flex', 'Đưa 2 ảnh vào album nào?', null])
+          bang(d.querySelectorAll('#bangTruotNd .kk-up-anh img').length, 2)
+        })
+        test('Bảng có đủ album + "Album mới"; chưa dùng lần nào → chọn sẵn album đầu', () => {
+          bang([...d.querySelectorAll('#kkUpAlb .fx-chip')].map(c => c.textContent.trim()), ['🌹 Hoa bó', '🎉 Sự kiện', 'Album mới'])
+          bang(d.querySelector('#kkUpAlb .fx-chip.on')?.textContent.trim(), '🌹 Hoa bó')
+        })
+        test('Nút trong bảng đều có tên', () => bang(nutThieuTen(id('bangTruot')), []))
+        d.querySelectorAll('#kkUpAlb .fx-chip')[1].click(); await cho(20)
+        id('kkUpNut').click(); await cho(50)
+        test('Chọn "Sự kiện" + bấm Tải → tải đúng 2 ảnh vào "Sự kiện", bảng đóng, máy nhớ album vừa dùng', () => {
+          bang(goi, [2, 'Sự kiện']); bang(id('bangTruot').style.display, 'none'); bang(w.localStorage.getItem('lt_kkAlbumCuoi'), 'Sự kiện')
+        })
+        w.kkDaChonFile({ files: hai, value: 'a.jpg' }); await cho(50)
+        test('Lần sau → chọn sẵn album vừa dùng', () => bang(d.querySelector('#kkUpAlb .fx-chip.on')?.textContent.trim(), '🎉 Sự kiện'))
+        d.querySelector('#kkUpAlb .fx-chip:last-child').click(); await cho(20)
+        id('kkAlbMoiTen').value = 'Hoa cưới'
+        const dauAlb = A.nhatKy.length
+        await w.kkTaoAlbumNhanh(); await cho(30)
+        test('"Album mới" → gõ tên → tạo album ngay trong bảng (ghi gallery_categories) và chọn luôn', () => {
+          bang(A.nhatKy.slice(dauAlb).filter(x => x.lenh === 'insert').map(x => [x.ten, x.v.name]), [['gallery_categories', 'Hoa cưới']])
+          bang(w.eval('_kkAlbumChon'), 'Hoa cưới')
+        })
+        w.dongBangTruot(); w.handleGalleryUpload = goc
+        try { w.localStorage.removeItem('lt_kkAlbumCuoi') } catch (_) {}
+      }
+
+      // ── Chế độ "Chọn" + ảnh dùng chung file với mẫu hoa / bìa BST (25/12/2026) ──
+      nhom('9b. Khoảnh khắc — chế độ Chọn, ảnh dùng chung, chi tiết ảnh, mẫu hoa trong ảnh')
+      w.kkMoAlbum('Hoa bó'); await cho(80)
+      test('Bình thường KHÔNG có ô tick trên ảnh; nút "Chọn" hiện', () => {
+        bang(getComputedStyle(d.querySelector('#galleryGrid .gal-tick')).display, 'none'); bang(id('kkChonBtn').style.display, '')
+      })
+      test('Ảnh dùng chung file với mẫu hoa → huy hiệu "Ảnh mẫu" trên ảnh', () =>
+        bang([...d.querySelectorAll('#galleryGrid .kk-anh-mau')].map(x => x.textContent), ['Ảnh mẫu', 'Ảnh mẫu', 'Ảnh mẫu']))
+      test('Không còn chia trang ảnh (cuộn liền, ảnh tự tải dần)', () => {
+        bang(d.querySelectorAll('#galleryGrid .ca-hang').length, 0)
+        bang([...d.querySelectorAll('#galleryGrid img')].every(i => i.getAttribute('loading') === 'lazy'), true)
+      })
+      id('kkChonBtn').click(); await cho(50)
+      const thanh = () => id('kkChonThanh')
+      test('Bấm "Chọn" → ô tick hiện, thanh dưới đáy "Chạm ảnh để chọn", 3 nút đang mờ, nút ＋ nổi cất đi', () => {
+        bang(getComputedStyle(d.querySelector('#galleryGrid .gal-tick')).display !== 'none', true)
+        bang([thanh().classList.contains('mo'), thanh().querySelector('b').textContent], [true, 'Chạm ảnh để chọn'])
+        bang([...thanh().querySelectorAll('button')].map(b => b.disabled), [true, true, true])
+        bang(getComputedStyle(id('fabAdd')).display, 'none')
+        bang(id('kkChonBtn').textContent.trim(), 'Xong')
+      })
+      d.querySelectorAll('#galleryGrid .gallery-drag')[1].click(); await cho(30)
+      test('Đang Chọn: bấm ảnh = chọn (không mở chi tiết)', () => {
+        bang(id('galItemModal').style.display, 'none'); bang(thanh().querySelector('b').textContent, 'Đã chọn 1')
+        bang(d.querySelectorAll('#galleryGrid .gal-sel').length, 1)
+      })
+      test('Thanh nằm gọn trong màn, không đè thanh tab dưới', () => {
+        const r = thanh().getBoundingClientRect(), t = d.querySelector('.bottom-tabs').getBoundingClientRect()
+        if (r.left < 0 || r.right > w.innerWidth) throw new Error('tràn ngang ' + r.left + '…' + r.right)
+        if (r.bottom > t.top + 1) throw new Error('đè thanh tab: ' + r.bottom + ' > ' + t.top)
+      })
+      thanh().querySelectorAll('button')[1].click(); await cho(30)
+      test('"Đổi album" → bảng chỉ có album KHÁC album đang xem', () =>
+        bang([...d.querySelectorAll('#bangTruotNd .fx-chip')].map(c => c.textContent.trim()), ['🎉 Sự kiện', '📷 Hoa cưới']))
+      const dauDoiAlb = A.nhatKy.length
+      d.querySelector('#bangTruotNd .fx-chip').click(); await cho(50)
+      test('Chọn album → ghi 1 lệnh đổi album, thoát chế độ Chọn', () => {
+        bang(A.nhatKy.slice(dauDoiAlb).filter(x => x.lenh === 'update').map(x => [x.ten, x.v]), [['gallery', { category: 'Sự kiện' }]])
+        bang([thanh().classList.contains('mo'), id('bangTruot').style.display], [false, 'none'])
+      })
+      // Xoá ảnh đang là ảnh mẫu hoa: chỉ xoá DÒNG, file giữ nguyên (lỗi soát 25/12: 9 mẫu + 1 bìa BST dùng chung file)
+      const sbW = w.eval('sb'), khoGoc = sbW.storage
+      sbW.storage = { from: () => ({ ...khoGoc.from(), remove: p => { A.nhatKy.push({ ten: 'kho', lenh: 'remove', v: p }); return Promise.resolve({ error: null }) } }) }
+      const askGoc = w.askConfirm
+      let hoi = null
+      w.askConfirm = o => { hoi = o; return Promise.resolve(true) }
+      w.kkMoAlbum('Hoa bó'); await cho(30)
+      id('kkChonBtn').click(); await cho(30)
+      d.querySelectorAll('#galleryGrid .gallery-drag')[0].click(); await cho(20)
+      const dauXoa = A.nhatKy.length
+      thanh().querySelectorAll('button')[2].click(); await cho(150)
+      test('Xoá ảnh đang là ảnh mẫu hoa → hỏi rõ "chỉ gỡ khỏi Khoảnh khắc"', () => { if (!/chỉ gỡ khỏi Khoảnh khắc/.test(hoi?.message)) throw new Error(hoi?.message) })
+      test('…rồi chỉ xoá DÒNG trong bảng gallery, KHÔNG xoá file ảnh (mẫu hoa còn dùng)', () =>
+        bang(A.nhatKy.slice(dauXoa).filter(x => x.lenh === 'delete' || x.lenh === 'remove').map(x => x.ten), ['gallery']))
+      const RIENG = 'https://oijcwborkebjpavzyisl.supabase.co/storage/v1/object/public/images/gallery/1790000000000n_rieng.webp'
+      const conDung = await w.kkFileConDung([A.dl.gallery[0].url, RIENG])
+      test('kkFileConDung: file của mẫu hoa → "còn dùng"; file riêng → không', () => bang([...conDung], [A.dl.gallery[0].url]))
+      A.dl.gallery.push({ id: 199, url: RIENG, caption: '', category: 'Hoa bó', order_index: 0 })
+      const fileGoc = w.kkFileConDung
+      w.kkFileConDung = async () => new Set()
+      const dauRieng = A.nhatKy.length
+      const kqRieng = await w.kkXoaAnh([A.dl.gallery[A.dl.gallery.length - 1]])
+      test('File không còn ai dùng → xoá DÒNG trước, rồi mới xoá file (cả bản nhỏ nho/)', () => {
+        bang(A.nhatKy.slice(dauRieng).filter(x => x.lenh === 'delete' || x.lenh === 'remove').map(x => x.v ? [x.ten, x.v] : x.ten),
+          ['gallery', ['kho', ['gallery/1790000000000n_rieng.webp', 'nho/gallery/1790000000000n_rieng.webp']]])
+        bang(kqRieng, { xoa: 1, giu: 0 })
+      })
+      w.kkFileConDung = async () => null
+      const dauLoi = A.nhatKy.length
+      await w.kkXoaAnh([A.dl.gallery[A.dl.gallery.length - 1]])
+      test('Không hỏi được database (mất mạng) → KHÔNG xoá file nào (thừa file còn hơn ảnh vỡ)', () =>
+        bang(A.nhatKy.slice(dauLoi).filter(x => x.lenh === 'remove').length, 0))
+      w.kkFileConDung = fileGoc
+      A.dl.gallery.pop()
+      sbW.storage = khoGoc; w.askConfirm = askGoc
+
+      // Chi tiết 1 ảnh: album = chip, "đang dùng cho", mẫu hoa trong ảnh (chưa chạy SQL 43 → nhắc file)
+      w.kkMoAlbum('all'); await cho(50)
+      w.openGalItem(101); await cho(80)
+      test('Chi tiết ảnh: album là chip, đúng album đang chọn', () => {
+        bang([...d.querySelectorAll('#giAlbum .fx-chip')].map(c => c.textContent.trim()), ['🌹 Hoa bó', '🎉 Sự kiện'])
+        bang(d.querySelector('#giAlbum .fx-chip.on')?.textContent.trim(), '🌹 Hoa bó')
+      })
+      test('Ảnh dùng chung → báo "Ảnh này cũng đang là ảnh mẫu hoa…", nút xoá thành "Gỡ khỏi Khoảnh khắc"', () => {
+        if (!/cũng đang là[\s\S]*ảnh mẫu hoa “Mẫu 1”/.test(id('giDung').textContent)) throw new Error(id('giDung').textContent)
+        bang(id('giXoa').textContent.trim(), 'Gỡ khỏi Khoảnh khắc')
+      })
+      test('Chưa chạy SQL 43 → ô "Mẫu hoa trong ảnh" nhắc đúng tên file', () => {
+        if (!/43_an_mau_gan_anh\.sql/.test(id('giMau').textContent)) throw new Error(id('giMau').textContent)
+      })
+      test('Mở chi tiết chưa bị coi là nhập dở', () => bang(!!id('galItemModal').dataset.dirty, false))
+      d.querySelectorAll('#giAlbum .fx-chip')[1].click(); await cho(20)
+      test('Bấm chip album khác → đổi chip, tính là đang nhập dở', () =>
+        bang([d.querySelector('#giAlbum .fx-chip.on')?.textContent.trim(), id('galItemModal').dataset.dirty], ['🎉 Sự kiện', '1']))
+      id('galItemModal').dataset.dirty = ''; w.closeGalItem()
+      // Đã chạy SQL 43 (ảnh có cột product_id)
+      A.dl.gallery.forEach(r => { r.product_id = null })
+      await w.loadGallery(); await cho(50)
+      w.openGalItem(101); await cho(80)
+      test('Đã chạy SQL 43 + ảnh trùng file với ảnh mẫu → gợi ý gắn đúng mẫu đó, 1 chạm', () => {
+        if (!/Ảnh này là ảnh của mẫu Mẫu 1/.test(id('giMau').textContent)) throw new Error(id('giMau').textContent)
+      })
+      d.querySelector('#giMau .gi-mau-khac').click(); await cho(50)
+      test('"Mẫu khác…" → bảng tìm mẫu (nằm trên chi tiết ảnh), đủ 4 mẫu', () => {
+        bang([id('bangTruot').style.display, id('bangTruotTen').textContent], ['flex', 'Ảnh này là mẫu hoa nào?'])
+        bang(d.querySelectorAll('#giTimDs .gi-tim-hang').length, 4)
+        bang(id('galItemModal').style.display, 'flex')
+      })
+      id('giTimO').value = 'mau 3'; id('giTimO').dispatchEvent(new w.Event('input', { bubbles: true })); await cho(20)
+      test('Gõ không dấu "mau 3" → còn đúng "Mẫu 3"', () =>
+        bang([...d.querySelectorAll('#giTimDs .gi-tim-hang b')].map(b => b.textContent), ['Mẫu 3']))
+      d.querySelector('#giTimDs .gi-tim-hang').click(); await cho(50)
+      test('Chọn mẫu → bảng đóng, thẻ "Mẫu 3" + nút Bỏ, tính là đang nhập dở', () => {
+        bang(id('bangTruot').style.display, 'none')
+        bang([d.querySelector('#giMau .gi-mau-the b')?.textContent, !!d.querySelector('#giMau .gi-mau-the button'), id('galItemModal').dataset.dirty], ['Mẫu 3', true, '1'])
+      })
+      const dauGan = A.nhatKy.length
+      await w.saveGalItem(true); await cho(50)
+      test('Lưu → ghi đúng product_id vào ảnh (khách phóng to ảnh thấy "Xem mẫu")', () =>
+        bang(A.nhatKy.slice(dauGan).filter(x => x.lenh === 'update').map(x => [x.ten, x.v]), [['gallery', { product_id: 3 }]]))
+      A.dl.gallery.forEach(r => { delete r.product_id })
+      await w.loadGallery(); await cho(30)
+      test('Nút trong chi tiết ảnh đều có tên', () => { w.openGalItem(102); bang(nutThieuTen(id('galItemModal')), []); w.closeGalItem() })
+      w.kkMoAlbum(null); await cho(30)
 
       // ── Form: chip + cảnh báo nhập dở ──
       nhom('10. Form thêm đơn — cảnh báo "đang nhập dở" với chip')
@@ -1307,18 +1471,20 @@ function nutCoEmoji(goc) {
           bang(id('productSearch').placeholder.includes('4 mẫu'), true)
           bang(d.querySelectorAll('#spChips .st-bo').length, 0)
         })
+        test('Chưa lọc → KHÔNG hiện 4 ô trang chủ (25/12/2026: gọn đầu tab, ô chỉ hiện khi bấm chip "Trang chủ")', () =>
+          bang(id('spTrangChu').innerHTML, ''))
         chipSp()[0].click(); await cho(30)   // "Trang chủ"
-        test('Bấm "Trang chủ" → lọc mẫu gắn sao, đầu hàng có nút ✕ có tên, ẩn 4 ô trang chủ', () => {
+        test('Bấm "Trang chủ" → lọc mẫu gắn sao, đầu hàng có nút ✕ có tên, hiện 4 ô trang chủ', () => {
           bang(w.eval('spLoc'), 'nb')
           bang(!!d.querySelector('#spChips .st-bo'), true)
           bang(nutThieuTen(id('spChips')), [])
-          bang(id('spTrangChu').innerHTML, '')
+          bang(!!id('spTrangChu').querySelector('.sp-tc'), true)
         })
         chipSp()[0].click(); await cho(30)
         test('Bấm lại chip đang chọn → bỏ lọc', () => bang(w.eval('spLoc'), 'all'))
         chipSp()[0].click(); await cho(30)
         d.querySelector('#spChips .st-bo').click(); await cho(30)
-        test('Bấm nút ✕ → bỏ lọc, hiện lại 4 ô trang chủ', () => bang([w.eval('spLoc'), !!id('spTrangChu').querySelector('.sp-tc')], ['all', true]))
+        test('Bấm nút ✕ → bỏ lọc, 4 ô trang chủ ẩn lại', () => bang([w.eval('spLoc'), !!id('spTrangChu').querySelector('.sp-tc')], ['all', false]))
       }
 
       nhom('10b. Form Sản phẩm — kiểu C (giống trang web)')
@@ -1535,6 +1701,197 @@ function nutCoEmoji(goc) {
       test('Tab Sản phẩm không tràn ngang sau khi thêm nút "Thông tin chung"', () => {
         const c = d.querySelector('.content'); if (c.scrollWidth - c.clientWidth > 1) throw new Error('tràn ' + (c.scrollWidth - c.clientWidth) + 'px')
       })
+
+      // ── Sản phẩm làm gọn (25/12/2026) ──
+      nhom('10d. Sản phẩm — bán chạy, tầm giá + chép link nhóm, chạm để dời, kiểu giá, ẩn khỏi web, mẫu tương tự, tải ảnh')
+      w.closeAllModals(); w.applyTab('Products'); await cho(400)
+      const chipTen = () => [...d.querySelectorAll('#spChips .fx-chip')].map(c => c.textContent.trim())
+      const hangDT = () => [...d.querySelectorAll('#productsTable .sp-hang .sp-ten')].map(x => x.textContent)
+      const soBan1 = A.dl.orders.filter(o => o.product_id === 1 && o.status !== 'Đã hủy').length   // đơn giả đều tạo hôm qua
+      test('Điện thoại: "Thông tin chung" + "Sắp xếp" gom vào nút ⋯ (đầu tab gọn 1 hàng)', () =>
+        bang(['spTtcBtn', 'spXepBtn', 'spMenuBtn'].map(k => getComputedStyle(id(k)).display), ['none', 'none', 'grid']))
+      id('spMenuBtn').click(); await cho(30)
+      test('Bấm ⋯ → bảng 3 việc: Sắp xếp, Thông tin chung, Chép link trang Sản phẩm', () =>
+        bang([...d.querySelectorAll('#bangTruotNd .chon-hang b')].map(b => b.textContent), ['Sắp xếp thứ tự trên web', 'Thông tin chung dưới mọi mẫu', 'Chép link trang Sản phẩm']))
+      test('Nút trong bảng ⋯ đều có tên', () => bang(nutThieuTen(id('bangTruot')), []))
+      w.dongBangTruot()
+      test('Có đơn 30 ngày qua → chip "Bán chạy"; mẫu thiếu (chưa vào BST) → chip "Cần bổ sung 2"', () => {
+        if (!chipTen().includes('Bán chạy')) throw new Error(chipTen().join(' | '))
+        if (!chipTen().includes('Cần bổ sung 2')) throw new Error(chipTen().join(' | '))
+      })
+      ;[...d.querySelectorAll('#spChips .fx-chip')].find(c => c.textContent.includes('Bán chạy')).click(); await cho(30)
+      test('Bấm "Bán chạy" → chỉ mẫu có đơn (Mẫu 1), kèm "… đơn/30 ngày" (đơn đã huỷ không tính)', () => {
+        bang(hangDT(), ['Mẫu 1'])
+        bang(d.querySelector('#productsTable .sp-hang .sp-ban')?.textContent, `· ${soBan1} đơn/30 ngày`)
+        bang(soBan1 < A.dl.orders.filter(o => o.product_id === 1).length, true)
+      })
+      ;[...d.querySelectorAll('#spChips .fx-chip')].find(c => c.textContent.includes('Cần bổ sung')).click(); await cho(30)
+      test('Bấm "Cần bổ sung" → Mẫu 3, 4 kèm lý do "Chưa vào BST"', () => {
+        bang(hangDT(), ['Mẫu 3', 'Mẫu 4'])
+        bang([...d.querySelectorAll('#productsTable .sp-hang .sp-bst.khong')].map(x => x.textContent), ['Chưa vào BST', 'Chưa vào BST'])
+      })
+      w.spBoLoc(); await cho(20)
+      test('Hàng "Tầm giá" giống nút lọc giá trên web, đếm đúng ("600,000đ" → trên 500k; "Từ 2xx" không thuộc tầm nào)', () =>
+        bang([...d.querySelectorAll('#spGiaHang .fx-chip')].map(c => c.textContent.trim()), ['Dưới 300k 0', '300–400k 0', '400–500k 0', 'Trên 500k 1']))
+      const chepGoc = w.chepChu; let chep = null
+      w.chepChu = (chu, bao) => { chep = chu }
+      d.querySelectorAll('#spGiaHang .fx-chip')[3].click(); await cho(30)
+      test('Bấm "Trên 500k" → lọc đúng + thanh "1 mẫu trên 500k · Chép link"', () => {
+        bang(hangDT(), ['Mẫu 1'])
+        if (!/1 mẫu trên 500k/.test(id('spLinkNhom').textContent)) throw new Error(id('spLinkNhom').textContent)
+      })
+      id('spLinkNhom').querySelector('button').click(); await cho(20)
+      test('Chép link nhóm → san-pham?gia=tren-500 (web mở ra đúng nhóm này)', () => bang(new URL(chep).pathname + new URL(chep).search, '/san-pham?gia=tren-500'))
+      ;[...d.querySelectorAll('#spChips .fx-chip')].find(c => c.textContent.includes('Trông Trăng')).click(); await cho(30)
+      id('spLinkNhom').querySelector('button').click(); await cho(20)
+      test('Thêm bộ sưu tập → link mang cả bst lẫn gia, chữ "1 mẫu Trông Trăng · trên 500k"', () => {
+        bang(new URL(chep).search, '?bst=bst-trong-trang&gia=tren-500')
+        if (!/1 mẫu Trông Trăng · trên 500k/.test(id('spLinkNhom').textContent)) throw new Error(id('spLinkNhom').textContent)
+      })
+      w.chepChu = chepGoc
+      w.spBoLoc(); await cho(20)
+      test('Bỏ lọc → thanh chép link nhóm ẩn', () => bang(id('spLinkNhom').innerHTML, ''))
+      id('productSearch').value = 'tulip'; w.spGoTim(); await cho(20)
+      test('Ô tìm: tìm cả hoa trong mô tả, gõ không dấu ("tulip" → mẫu có Tulip trắng)', () => bang(hangDT(), ['Mẫu 1']))
+      id('productSearch').value = ''; w.spGoTim(); await cho(20)
+
+      // Chạm để dời (thay ▲▼ từng bậc)
+      w.spBatXep(); await cho(50)
+      test('Sắp xếp: mỗi hàng có "Lên đầu" + "Dời", chưa chọn thì không có khe "Đặt vào đây"', () => {
+        bang(d.querySelectorAll('#productsTable .sp-xep-hang').length, 4)
+        bang([...d.querySelectorAll('#productsTable .sp-xep-hang')[1].querySelectorAll('.sp-xep-nut button')].map(b => b.textContent.trim()), ['Lên đầu', 'Dời'])
+        bang(d.querySelectorAll('#productsTable .sp-khe').length, 0)
+      })
+      test('Đang sắp xếp → cất nút ＋ nổi + nút ⋯, còn nút "Xong"', () =>
+        bang([getComputedStyle(id('fabAdd')).display, getComputedStyle(id('spMenuBtn')).display, getComputedStyle(id('spXepBtn')).display !== 'none'], ['none', 'none', true]))
+      d.querySelectorAll('#productsTable .sp-xep-hang')[3].click(); await cho(30)
+      test('Chạm mẫu thứ 4 → tô xanh, khe "Đặt vào đây" ở các chỗ khác + viên "Đang dời Mẫu 4"', () => {
+        bang(d.querySelectorAll('#productsTable .sp-xep-hang.dang-doi').length, 1)
+        bang(d.querySelectorAll('#productsTable .sp-khe').length, 3)
+        if (!/Đang dời Mẫu 4/.test(d.querySelector('.sp-thanh-doi')?.textContent || '')) throw new Error('thiếu viên "Đang dời"')
+      })
+      test('Viên "Đang dời" nằm trên thanh tab dưới, không tràn màn', () => {
+        const r = d.querySelector('.sp-thanh-doi').getBoundingClientRect(), t = d.querySelector('.bottom-tabs').getBoundingClientRect()
+        if (r.left < 0 || r.right > w.innerWidth || r.bottom > t.top + 1) throw new Error(JSON.stringify([r.left, r.right, r.bottom, t.top]))
+      })
+      const dauXep = A.nhatKy.length
+      d.querySelector('#productsTable .sp-khe').click(); await cho(100)
+      test('Chạm khe đầu danh sách → Mẫu 4 lên đầu, chỉ ghi số thứ tự của mẫu vừa dời', () => {
+        bang([...d.querySelectorAll('#productsTable .sp-xep-hang .sp-ten')].map(x => x.textContent), ['Mẫu 4', 'Mẫu 1', 'Mẫu 2', 'Mẫu 3'])
+        bang(A.nhatKy.slice(dauXep).filter(x => x.lenh === 'update').map(x => x.v), [{ order_index: 0 }])
+        bang(d.querySelectorAll('#productsTable .sp-khe').length, 0)
+      })
+      w.spBatXep(); await cho(30)
+
+      // Kiểu giá + lưu không đè số thứ tự / sao
+      w.openModal(2); await cho(60)
+      const kieuGia = () => d.querySelector('#fGiaLoai button.on')?.dataset.k
+      test('Mở mẫu giá "Từ 2xx" → nút "Từ … trở lên" bật, chữ "Từ" đứng trước ô, ô giá "2xx"', () =>
+        bang([kieuGia(), id('fPrice').value, getComputedStyle(d.querySelector('#modal .spc-tu')).display !== 'none'], ['tu', '2xx', true]))
+      test('Ô giá luôn bàn phím số (không còn nút "Gõ chữ")', () => bang([id('fPrice').inputMode, id('fPriceKb')], ['numeric', null]))
+      d.querySelector('#fGiaLoai [data-k="lh"]').click(); await cho(20)
+      test('Bấm "Liên hệ" → ẩn ô giá, thôi bắt buộc, tính là đang nhập dở', () =>
+        bang([getComputedStyle(d.querySelector('#modal .spc-gia-hang')).display, id('fPrice').required, id('modal').dataset.dirty], ['none', false, '1']))
+      test('Chưa chạy SQL 43 → công tắc "Hiện trên web" khoá, ghi tên file', () => {
+        bang(id('fHienWeb').disabled, true)
+        if (!/43_an_mau_gan_anh\.sql/.test(id('fHienTom').textContent)) throw new Error(id('fHienTom').textContent)
+      })
+      test('Điện thoại: chân form ⋯ · Hủy · Lưu (Xoá, Chép link, Tạo mẫu tương tự nằm trong ⋯)', () =>
+        bang(['fXoaMau', 'fLinkMau', 'fTaoTt', 'fMenuMau'].map(k => getComputedStyle(id(k)).display), ['none', 'none', 'none', 'grid']))
+      const dauGia = A.nhatKy.length
+      await w.saveProduct({ preventDefault() {} }); await cho(100)
+      test('Lưu → giá "Liên hệ"; KHÔNG gửi lại số thứ tự + sao (khỏi đè chỗ vừa dời / sao vừa bấm ngoài danh sách)', () => {
+        const v = A.nhatKy.slice(dauGia).find(x => x.ten === 'products' && x.lenh === 'update')?.v || {}
+        bang([v.price, 'order_index' in v, 'featured' in v, 'an_khoi_web' in v], ['Liên hệ', false, false, false])
+      })
+
+      // Đã chạy SQL 43: công tắc "Hiện trên web"
+      A.dl.products.forEach(p => { p.an_khoi_web = false })
+      await w.loadProducts(); await cho(200)
+      w.openModal(1); await cho(60)
+      test('Đã chạy SQL 43 → công tắc mở, bật sẵn, "Khách thấy mẫu này trên web"', () =>
+        bang([id('fHienWeb').disabled, id('fHienWeb').checked, id('fHienTom').textContent], [false, true, 'Khách thấy mẫu này trên web']))
+      id('fHienWeb').click(); await cho(20)
+      test('Tắt "Hiện trên web" → mẫu đang ở trang chủ tự bỏ sao', () =>
+        bang([id('fFeatured').checked, id('fSao').classList.contains('on'), /tạm ẩn/.test(id('fHienTom').textContent)], [false, false, true]))
+      id('fSao').click(); await cho(20)
+      test('Mẫu đang tạm ẩn → bấm sao không gắn được trang chủ', () => bang(id('fFeatured').checked, false))
+      const dauAn = A.nhatKy.length
+      await w.saveProduct({ preventDefault() {} }); await cho(100)
+      test('Lưu → ghi an_khoi_web = true + bỏ sao', () => {
+        const v = A.nhatKy.slice(dauAn).find(x => x.ten === 'products' && x.lenh === 'update')?.v || {}
+        bang([v.an_khoi_web, v.featured], [true, false])
+      })
+      A.dl.products[3].an_khoi_web = true; A.dl.products[0].featured = false
+      await w.loadProducts(); await cho(250)
+      test('Mẫu đang ẩn → ảnh mờ + nhãn "Đang ẩn khỏi web"; không bị tính "Chưa vào BST"', () => {
+        const h = [...d.querySelectorAll('#productsTable .sp-hang')].find(x => x.querySelector('.sp-ten').textContent === 'Mẫu 4')
+        bang([h.classList.contains('sp-mo'), h.querySelector('.sp-bst.an')?.textContent], [true, 'Đang ẩn khỏi web'])
+        if (!chipTen().includes('Cần bổ sung 1')) throw new Error(chipTen().join(' | '))
+      })
+      await w.toggleFeatured(4); await cho(20)
+      test('Bấm sao ngoài danh sách cho mẫu đang ẩn → không gắn được', () => bang(w.eval('products').find(p => p.id === 4).featured, false))
+      ;[...d.querySelectorAll('#spChips .fx-chip')][0].click(); await cho(30)
+      test('Chip "Trang chủ" → gợi ý mẫu bán chạy 30 ngày chưa lên trang chủ (Mẫu 1)', () => {
+        if (!id('spTrangChu').textContent.includes(`Bán chạy 30 ngày mà chưa lên trang chủ: Mẫu 1 (${soBan1} đơn)`)) throw new Error(id('spTrangChu').textContent)
+      })
+      w.spBoLoc(); await cho(20)
+      // Nhóm có mẫu đang ẩn → thanh Chép link đếm mẫu KHÁCH thấy + ghi rõ không tính mẫu ẩn (danh sách 2 mà ghi "1 mẫu"
+      // trông như đếm sai — thấy ở trang duyệt 25/12/2026)
+      const giaCu4 = A.dl.products[3].price
+      A.dl.products[3].price = '700000'
+      await w.loadProducts(); await cho(250)
+      d.querySelectorAll('#spGiaHang .fx-chip')[3].click(); await cho(30)
+      test('Lọc "Trên 500k" có 1 mẫu đang ẩn → danh sách 2 mẫu, thanh ghi "1 mẫu trên 500k — không tính 1 mẫu đang ẩn"', () => {
+        bang(hangDT().sort(), ['Mẫu 1', 'Mẫu 4'])
+        const t = id('spLinkNhom').textContent
+        if (!/1 mẫu trên 500k/.test(t) || !/không tính 1 mẫu đang ẩn/.test(t)) throw new Error(t)
+      })
+      w.spBoLoc(); await cho(20)
+      A.dl.products[3].price = giaCu4
+      await w.loadProducts(); await cho(250)
+
+      // Tạo mẫu tương tự (trong ⋯ của form)
+      w.openModal(3); await cho(60)
+      id('fMenuMau').click(); await cho(30)
+      test('⋯ trong form → Chép link gửi khách · Tạo mẫu tương tự · Xoá mẫu này', () =>
+        bang([...d.querySelectorAll('#bangTruotNd .chon-hang b')].map(b => b.textContent), ['Chép link gửi khách', 'Tạo mẫu tương tự', 'Xoá mẫu này']))
+      d.querySelectorAll('#bangTruotNd .chon-hang')[1].click(); await cho(60)
+      test('Tạo mẫu tương tự → form thành mẫu MỚI: giữ giá + mô tả, bỏ ảnh + sao, tên thêm "(mẫu mới)"', () => {
+        bang([id('productId').value, id('modalTitle').textContent, id('fName').value, w.eval('newImages').length, id('fFeatured').checked],
+          ['', 'Mẫu mới (chép từ mẫu cũ)', 'Mẫu 3 (mẫu mới)', 0, false])
+        bang([kieuGia(), id('fPrice').value, id('fNick').value, id('modal').dataset.dirty], ['tu', '2xx', 'Mây hồng', '1'])
+        bang(getComputedStyle(id('fMenuMau')).display, 'none')
+      })
+      const dauTt = A.nhatKy.length
+      await w.saveProduct({ preventDefault() {} }); await cho(100)
+      test('Lưu → THÊM mẫu mới (không sửa mẫu cũ), lên đầu danh sách, không sao', () => {
+        const ghi = A.nhatKy.slice(dauTt).filter(x => x.ten === 'products')
+        bang(ghi.map(x => x.lenh).filter(l => l !== 'select'), ['insert'])
+        const v = ghi[0].v
+        bang([v.name, v.price, v.featured, typeof v.order_index, v.image], ['Mẫu 3 (mẫu mới)', 'Từ 2xx', false, 'number', ''])
+      })
+
+      // Tải ảnh mẫu: khoá Lưu khi đang tải, báo đúng số ảnh, không lọt sang mẫu khác
+      w.openModal(1); await cho(60)
+      const taiGoc = w.taiAnhLen, toastGoc = w.showToast, toasts = []
+      w.taiAnhLen = (thuMuc, f) => new Promise((ok, loi) => setTimeout(() => f.name === 'loi.jpg' ? loi(new Error('mạng chập')) : ok('https://example.com/' + f.name), 60))
+      w.showToast = (m, k) => { toasts.push([m, k]) }
+      const dangTai = w.handleProductImagesUpload({ files: [new w.File(['x'], 'moi.jpg'), new w.File(['x'], 'loi.jpg')], value: 'x' })
+      await cho(20)
+      test('Đang tải ảnh → nút Lưu khoá + đếm "Đang tải 1/2 ảnh…"', () => bang([id('saveBtn').disabled, id('saveBtn').textContent], [true, 'Đang tải 1/2 ảnh…']))
+      await dangTai
+      test('Tải xong → báo ĐÚNG "Tải được 1/2 ảnh" (trước báo "Upload xong 2 ảnh!"), ảnh tốt vào form, nút Lưu mở lại', () => {
+        if (!/Tải được 1\/2 ảnh/.test((toasts[toasts.length - 1] || [])[0])) throw new Error(JSON.stringify(toasts))
+        bang([w.eval('newImages').includes('https://example.com/moi.jpg'), id('saveBtn').disabled, id('saveBtn').textContent], [true, false, 'Lưu'])
+      })
+      const taiTre = w.handleProductImagesUpload({ files: [new w.File(['x'], 'tre.jpg')], value: 'x' })
+      w.openModal(2); await taiTre; await cho(20)
+      test('Mở mẫu khác lúc ảnh đang tải → ảnh KHÔNG lọt vào mẫu kia, nút Lưu không kẹt', () =>
+        bang([w.eval('newImages').includes('https://example.com/tre.jpg'), id('saveBtn').disabled, id('saveBtn').textContent], [false, false, 'Lưu']))
+      w.taiAnhLen = taiGoc; w.showToast = toastGoc
+      id('modal').dataset.dirty = ''; w.closeModal()
+      test('Nút trong form mẫu đều có tên', () => { w.openModal(1); bang(nutThieuTen(id('modal')), []); id('modal').dataset.dirty = ''; w.closeModal() })
     }
 
     if (rong === 1280) {
@@ -1632,6 +1989,23 @@ function nutCoEmoji(goc) {
         const hang = id('spChips')
         bang([getComputedStyle(hang).flexWrap, hang.scrollWidth <= hang.clientWidth + 1], ['wrap', true])
       })
+      // Lỗi soát 25/12/2026: 1 biệt danh dài (chữ không xuống dòng) kéo cột tên rộng 420px → bảng tràn, cột nút cuối bị khuất
+      A.dl.products[0].description = '“Một buổi chiều mùa thu dịu dàng bên khung cửa sổ đầy nắng vàng”\nHồng · cỏ suối'
+      await w.loadProducts(); await cho(250)
+      test('Bảng mẫu hoa vừa khung dù biệt danh rất dài (không mất cột nút)', () => {
+        const tb = d.querySelector('#productsTable .data-table')
+        if (tb.offsetWidth > tb.parentElement.offsetWidth + 1) throw new Error(tb.offsetWidth + ' > ' + tb.parentElement.offsetWidth)
+      })
+      test('Máy tính: nút "Thông tin chung" + "Sắp xếp" hiện thẳng, không có nút ⋯', () =>
+        bang(['spTtcBtn', 'spXepBtn', 'spMenuBtn'].map(k => getComputedStyle(id(k)).display !== 'none'), [true, true, false]))
+      w.openModal(1); await cho(80)
+      test('Form mẫu: chân form 1 hàng (Xoá · Chép link · Tạo mẫu tương tự … Hủy · Lưu), không có ⋯', () => {
+        const nut = [...d.querySelectorAll('#modal .modal-footer > button')].filter(b => getComputedStyle(b).display !== 'none')
+        bang(nut.map(b => b.textContent.trim()), ['Xoá', 'Chép link', 'Tạo mẫu tương tự', 'Hủy', 'Lưu'])
+        const top = nut.map(b => Math.round(b.getBoundingClientRect().top))
+        if (top.some(t => Math.abs(t - top[0]) > 2)) throw new Error('xuống dòng: ' + top.join(','))
+      })
+      id('modal').dataset.dirty = ''; w.closeModal()
       test('Thanh tab dưới đáy + nút ＋ nổi ẨN trên máy tính', () => {
         bang(getComputedStyle(d.querySelector('.bottom-tabs')).display, 'none')
         bang(getComputedStyle(id('fabAdd')).display, 'none')

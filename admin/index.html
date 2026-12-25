@@ -15,7 +15,7 @@
   PHẦN 3 · CÁCH CHẠY (JavaScript) — cuối trang. Mỗi mục mở đầu bằng 1 dòng mốc: 2 dấu /, 2 gạch ──, rồi tên mục:
       Dùng chung   "Auth" (đăng nhập)  "Xác thực 2 lớp" (mã 6 số, đổi mật khẩu, đăng xuất mọi máy)  "Tabs" (chuyển tab)
                    "App trên màn hình chính" (cài admin như app)
-                   "Chống mất dữ liệu"
+                   "Chống mất dữ liệu"  "Bảng trượt dùng chung" (menu ⋯, chọn album, tìm mẫu hoa)
                    "Toast" (thông báo nhỏ)  "Phân trang dùng chung"  "Nén ảnh trước khi upload"
                    "Bộ chọn ngày DÙNG CHUNG"  "Lịch lọc ngày"  "Ô tiền trong form"
                    "Form kiểu mới: chip"
@@ -32,8 +32,8 @@
       Sản phẩm     "Products"  "Sắp xếp:"  "Product Modal"  "Ô giá sản phẩm"
                    "Thành phần dạng viên"  "Bảng trượt chọn bộ sưu tập"  "Thông tin chung cho mọi mẫu"
       Bộ sưu tập   "Bộ sưu tập (BST)"  "Modal thêm/sửa BST"  "Ô chọn BST trong form Sản phẩm"
-      Khoảnh khắc  "Gallery"  "Album"  "Chi tiết một ảnh"  "Chọn nhiều ảnh"
-                   "Kéo-thả sắp xếp ảnh"  "Gallery Picker"
+      Khoảnh khắc  "Gallery"  "Ảnh đang dùng ở đâu"  "Album"  "Chi tiết một ảnh"  "Mẫu hoa trong ảnh"
+                   "Chọn nhiều ảnh"  "Kéo-thả sắp xếp ảnh"  "Gallery Picker"
       Cài đặt web  "Contact" (tab tên cũ: Liên hệ)  "Hero Image"  "Chữ đầu trang chủ"  "Bảo vệ tài khoản nhận tiền"
                    "Nhật ký cập nhật" (phần Nhật ký trong Cài đặt web)
       Đánh giá     "Testimonials"
@@ -1019,6 +1019,27 @@
     .modal-box.hop-440 { max-width: 440px; }
     .modal-box.hop-420 { max-width: 420px; }
     #cfMsg { white-space: pre-line; }
+    /* Bảng trượt dùng chung #bangTruot (25/12/2026, moBangTruot): menu ⋯, "Đưa ảnh vào album nào?", đổi album, tìm mẫu hoa.
+       Điện thoại = trượt từ đáy như mọi hộp thoại (luật .modal-box ở trên), máy tính = hộp giữa màn. */
+    .bang-truot .modal-body { padding-top: 12px; }
+    .bang-truot-mo-ta { font-size: .84rem; color: #6b786a; line-height: 1.5; margin: 0 0 12px; }
+    .chon-hang { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 6px; border: 0; border-top: 1px solid #f0f3ef;
+                 border-radius: 0; background: none; font: inherit; font-size: .95rem; font-weight: 600; color: #2b3a2c; text-align: left;
+                 cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .12s; }
+    .chon-hang:first-child { border-top: 0; }
+    .chon-hang:active { background: #f4f7f3; }
+    @media (hover: hover) and (pointer: fine) { .chon-hang:hover { background: #f6f9f5; } }
+    .chon-hang > .ic { width: 21px; height: 21px; color: #557355; }
+    .chon-hang > span { min-width: 0; }
+    .chon-hang small { display: block; font-size: .78rem; font-weight: 500; color: #8a968a; margin-top: 2px; line-height: 1.4; }
+    .chon-hang.xoa, .chon-hang.xoa > .ic { color: #C62828; }
+    .chon-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chon-chips .fx-chip { height: 38px; padding: 0 14px; max-width: 100%; }
+    .bang-truot-nut { width: 100%; justify-content: center; margin-top: 16px; }
+    .bang-truot-nut:disabled { opacity: .45; cursor: default; }
+    @media (max-width: 820px) {
+      .bang-truot .modal-body { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+    }
 
 
     /* ══ 8 · Ô nhập & form (kiểu cũ .field-group + kiểu mới .fx), gợi ý, công tắc, tải ảnh ════ */
@@ -2511,13 +2532,6 @@
     }
     .price-wrap.has-num .price-suffix { display: block; }
     .price-wrap.has-num > input { padding-right: 30px; }
-    /* Nút đổi bàn phím số ⇄ chữ: ô giá mở bàn phím SỐ (inputmode numeric) nên trên
-       điện thoại không gõ được "Từ 3xx" — bấm nút này để lấy bàn phím có chữ. */
-    .nut-ban-phim {
-      float: right; border: none; background: none; padding: 0 2px; cursor: pointer;
-      font: inherit; font-size: .78rem; font-weight: 600; color: #2E7D32;
-      text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 2px;
-    }
     .ttc-mo { font-size: .86rem; color: #5d6b5c; line-height: 1.55; margin-bottom: 12px; }
     .ttc-canh { background: #FFF3E0; color: #B26A00; border-radius: 10px; padding: 10px 12px; font-size: .84rem; line-height: 1.5; margin-bottom: 12px; }
     .ttc-ds { border: 1px solid #dfe5de; border-radius: 12px; overflow: hidden; }
@@ -2582,7 +2596,13 @@
     .spc-gia-hang { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
     .spc-gia-hang .price-wrap { flex: 0 1 230px; min-width: 0; }
     .spc .spc-gia { font-size: 1.3rem; font-weight: 700; color: #2E7D32; }
-    .spc-gia-hang .nut-ban-phim { float: none; }
+    /* Kiểu giá (25/12/2026, thay nút "Gõ chữ"): Giá cố định · Từ … trở lên · Liên hệ. Chữ "Từ" đứng trước ô khi chọn kiểu "Từ" */
+    .spc-gia-loai { display: inline-flex; gap: 2px; max-width: 100%; padding: 3px; margin-top: 10px; border-radius: 999px; background: #f1f5f0; }
+    .spc-gia-loai button { border: 0; background: none; padding: 6px 13px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600;
+                           color: #5d6b5c; cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s; }
+    .spc-gia-loai button.on { background: #fff; color: #2E7D32; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .spc-tu { display: none; font-size: 1.3rem; font-weight: 700; color: #2E7D32; }
+    .spc-gia-hang.la-tu .spc-tu { display: inline; }
     #fPriceChipsWrap { margin-top: 8px; }
     #fPriceChipsWrap:not(.mo) { display: none !important; }
     #fPriceChipsWrap .price-chip { padding: 5px 12px; font-size: .78rem; }
@@ -2613,9 +2633,21 @@
     .spc-dong-tt span { display: block; font-size: .8rem; color: #2E7D32; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .spc-dong-tt span.trong { color: #9aa79a; font-weight: 500; }
     .spc-mui { color: #9aa79a; }
+    /* Hiện trên web (25/12/2026, SQL 43): cả hàng là nhãn của công tắc. Chưa chạy SQL → công tắc mờ, chữ cam ghi tên file */
+    .spc-hien { margin-top: 10px; }
+    .spc-hien .spc-dong-tt span { white-space: normal; }
+    .spc-hien.khoa { cursor: default; }
+    .spc-hien.khoa .sw { opacity: .45; }
+    .spc-hien.khoa .spc-dong-tt span { color: #B26A00; font-weight: 500; }
     .modal-footer .sp-xoa-mau { width: auto; margin: 0 auto 0 0; padding: 10px 8px; }
     /* "Chép link" gửi khách (24/12/2026) đứng cạnh Xoá, bên trái; Huỷ + Lưu vẫn ở phải */
     .modal-footer .sp-xoa-mau:has(+ .sp-link-mau:not([style*="none"])) { margin-right: 0; }
+    .modal-footer .sp-link-mau:has(+ .sp-link-mau:not([style*="none"])) { margin-right: 0; }   /* Chép link · Tạo mẫu tương tự liền nhau */
+    /* Nút ⋯ (25/12/2026): điện thoại gom "Thông tin chung" + "Sắp xếp" (đầu tab) và Xoá · Chép link · Tạo mẫu tương tự (chân form) */
+    .nut-ba-cham { display: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #e0e6df; background: #fff;
+                   place-items: center; color: #3d4a3c; cursor: pointer; flex-shrink: 0; padding: 0; }
+    .nut-ba-cham .ic { width: 20px; height: 20px; }
+    .nut-ba-cham:active { background: #f1f5f0; }
     .sp-link-mau { display: flex; align-items: center; gap: 6px; margin: 0 auto 0 0; padding: 10px 8px; border: 0; border-radius: 10px;
                    background: none; color: #2E7D32; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
     @media (hover: hover) and (pointer: fine) { .sp-link-mau:hover { background: #E8F5E9; } }
@@ -2699,10 +2731,28 @@
     .sp-tc-o b { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0,0,0,.55);
                  color: #fff; font-size: .62rem; display: grid; place-items: center; }
     .sp-tc-thua { flex-basis: 100%; font-size: .8rem; color: #E65100; font-weight: 600; line-height: 1.45; }
+    .sp-tc-goi-y { flex-basis: 100%; display: flex; gap: 6px; align-items: flex-start; font-size: .8rem; line-height: 1.45; color: #6b5d2e; }
+    .sp-tc-goi-y .ic { width: 15px; height: 15px; color: #F9A825; flex-shrink: 0; margin-top: 1px; }
+    /* Hàng "Tầm giá" (25/12/2026) — cùng các tầm với nút lọc giá trên web */
+    .sp-chips.sp-gia-hang { align-items: center; margin-top: -4px; }
+    .sp-gia-nhan { flex-shrink: 0; margin-right: 2px; font-size: .78rem; font-weight: 700; color: #8a968a; }
+    /* Đang lọc BST / tầm giá → thanh "Chép link" gửi khách xem đúng nhóm đó trên web */
+    .sp-link-nhom { display: flex; align-items: center; gap: 10px; max-width: 720px; margin: 0 0 12px; padding: 9px 10px 9px 14px;
+                    border-radius: 14px; background: #EEF5EA; color: #2f4a30; font-size: .84rem; line-height: 1.4; }
+    .sp-link-nhom > .ic { width: 18px; height: 18px; flex-shrink: 0; color: #2E7D32; }
+    .sp-link-nhom > span { min-width: 0; }
+    .sp-link-nhom b { display: block; }
+    .sp-link-nhom b span { white-space: nowrap; }
+    .sp-link-nhom small { display: block; font-size: .76rem; color: #5d7a5e; }
+    .sp-link-nhom button { margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px;
+                           background: #2E7D32; color: #fff; font: inherit; font-size: .8rem; font-weight: 700; padding: 8px 13px; cursor: pointer; white-space: nowrap; }
+    .sp-link-nhom button .ic { width: 15px; height: 15px; }
+    .sp-link-nhom button:active { filter: brightness(.92); }
     .sp-bsts { display: flex; flex-wrap: wrap; gap: 4px; }
     .sp-bst { font-size: .72rem; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: #f1f5f0; color: #5d6b5c; white-space: nowrap; 
       max-width: 100%; overflow: hidden; text-overflow: ellipsis; }   /* tên BST dài từng tràn khỏi mép thẻ (16/11/2026) — rê chuột xem đủ */
-    .sp-bst.tat { background: none; color: #b0b9af; text-decoration: line-through; padding: 1px 3px; }
+    .sp-bst.an { background: #ECEFF1; color: #546E7A; }   /* "Đang ẩn khỏi web" (công tắc trong form mẫu) */
+    .sp-mo .thumb img { opacity: .45; filter: grayscale(.6); }
     .sp-bst.cho { background: none; color: #9aa79a; box-shadow: inset 0 0 0 1px #d5ddd4; }
     .sp-bst.khong { background: #FFF3E0; color: #E65100; }
     .sp-sao { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; padding: 0; flex-shrink: 0;
@@ -2716,6 +2766,16 @@
     .sp-ten { font-weight: 700; font-size: .95rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .sp-gia { font-size: .82rem; font-weight: 700; color: #2E7D32; margin: 2px 0 4px; }
     .sp-nick { font-style: italic; font-size: .8rem; color: #557355; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* 1 biệt danh dài (không xuống dòng) từng kéo cột tên rộng 420px → bảng tràn ngang ở máy 1280px, nút cuối bị khuất (25/12/2026) */
+    #productsTable .data-table .sp-nick { max-width: 300px; }
+    .data-table .sp-gia-o { white-space: nowrap; }
+    .data-table .sp-gia-o small { display: block; margin-top: 3px; font-size: .76rem; font-weight: 600; color: #8a968a; }
+    .sp-ban { margin-left: 5px; font-size: .74rem; font-weight: 600; color: #8a968a; white-space: nowrap; }
+    .sp-hang-nut { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .sp-gui { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; padding: 0; display: grid; place-items: center;
+              color: #7d8a7c; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sp-gui:active { background: #f1f5f0; }
+    .sp-gui .ic { width: 19px; height: 19px; }
     .sp-xep-bao .ic { width: 14px; height: 14px; vertical-align: -2px; }
     .sp-xep-bao { max-width: 720px; margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: #FFFDE7; border: 1px solid #FFF59D;
                   font-size: .86rem; line-height: 1.5; color: #5d5a2e; }
@@ -2730,6 +2790,26 @@
                          color: #3d4a3c; display: grid; place-items: center; cursor: pointer; font: inherit; font-size: .74rem; font-weight: 700; }
     .sp-xep-nut button:disabled { opacity: .3; cursor: default; }
     .sp-xep-nut .ic { width: 18px; height: 18px; }
+    /* Chạm để dời (25/12/2026): hàng đang dời tô xanh + các khe "Đặt vào đây" giữa các hàng + viên "Đang dời …" nổi ở đáy */
+    .sp-xep-hang { cursor: pointer; }
+    .sp-xep-hang.dang-doi { background: #E8F5E9; box-shadow: inset 4px 0 0 #2E7D32; }
+    .sp-xep-hang.loe { animation: spLoe 1.2s ease-out; }
+    @keyframes spLoe { from { background: #C8E6C9; } to { background: transparent; } }
+    .sp-xep-nut button.on { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+    .sp-khe { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 36px; border: 0; border-top: 1px solid #f0f3ef;
+              background: #F3F8F1; color: #2E7D32; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    .sp-khe:first-child { border-top: 0; }
+    .sp-khe .ic { width: 15px; height: 15px; }
+    .sp-khe:active { background: #E0EFDC; }
+    @media (hover: hover) and (pointer: fine) { .sp-khe:hover { background: #E8F5E9; } }
+    .sp-thanh-doi { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 960; display: flex; gap: 10px; align-items: center;
+                    max-width: calc(100vw - 24px); padding: 8px 8px 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid #2E7D32;
+                    box-shadow: 0 10px 28px rgba(40,60,30,.2); font-size: .85rem; color: #2b3a2c; animation: spThanhLen .22s var(--ease-out); }
+    @keyframes spThanhLen { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+    .sp-thanh-doi > .ic { width: 16px; height: 16px; color: #2E7D32; flex-shrink: 0; }
+    .sp-thanh-doi span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sp-thanh-doi button { flex-shrink: 0; border: 0; border-radius: 999px; background: #f1f5f0; padding: 7px 14px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    #panelProducts.sp-dang-xep #productsTable { padding-bottom: 72px; }   /* hàng cuối khỏi nằm dưới viên "Đang dời" */
     .sp-xoa-mau { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 18px; padding: 10px;
                   border: 0; border-radius: 10px; background: none; color: #C62828; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
     @media (hover: hover) and (pointer: fine) { .sp-xoa-mau:hover { background: #FFEBEE; } }
@@ -2744,6 +2824,16 @@
       .sp-hang-tt { flex: 1; min-width: 0; }
       .sp-tc { max-width: none; }
       .sp-xep-hang { padding: 8px; gap: 8px; }
+      .sp-hang-nut { margin-right: 2px; }
+      /* Đầu tab gọn 1 hàng: "Thông tin chung" + "Sắp xếp" vào ⋯ (đang sắp xếp thì giữ nút "Xong", cất ⋯) */
+      #panelProducts #spTtcBtn, #panelProducts #spXepBtn:not(.on) { display: none !important; }
+      #spMenuBtn { display: grid; }
+      #panelProducts.sp-dang-xep #spMenuBtn { display: none; }
+      /* Chân form mẫu: ⋯ · Hủy · Lưu (Xoá, Chép link, Tạo mẫu tương tự nằm trong ⋯) */
+      #modal .modal-footer #fXoaMau, #modal .modal-footer #fLinkMau, #modal .modal-footer #fTaoTt { display: none !important; }
+      #modal .modal-footer #fMenuMau { display: grid; flex: 0 0 48px; width: 48px; height: 48px; padding: 0; }
+      .spc-tu { font-size: 1.2rem; }
+      .sp-thanh-doi { bottom: calc(88px + var(--an-day)); }
     }
 
 
@@ -2795,22 +2885,73 @@
       background: #FF7043; color: #fff; font-size: .62rem; font-weight: 700;
       padding: 2px 8px; border-radius: 50px; letter-spacing: .04em; pointer-events: none;
     }
-    .bulk-bar {
-      position: fixed; left: 50%; bottom: 20px; z-index: 960;
-      /* Ẩn = đẩy hẳn xuống dưới mép màn. Trước là 160% chiều cao thanh: điện thoại thanh nằm cao 74px (trên thanh tab)
-         nên ở khổ 600–900px thanh 1 hàng còn lòi lên ~13px, che chữ thanh tab ở MỌI tab (soi 06/11/2026) */
-      transform: translate(-50%, calc(100% + 140px)); transition: transform .25s cubic-bezier(.2,.8,.3,1);
-      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
-      background: #162816; color: #fff; border-radius: 14px; padding: 12px 16px;
-      box-shadow: 0 12px 40px rgba(0,0,0,.3); max-width: calc(100vw - 24px);
-    }
-    .bulk-bar.show { transform: translate(-50%, 0); }
-    .bulk-bar b { font-size: .95rem; white-space: nowrap; }
-    .bulk-select { padding: 8px 10px; border-radius: 8px; border: none; font-family: inherit; font-size: .86rem; }
-    .bulk-bar button { border: none; border-radius: 8px; padding: 9px 14px; font-family: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
-    .bulk-move { background: #4CAF50; color: #fff; }
-    .bulk-del  { background: #E53935; color: #fff; }
-    .bulk-none { background: rgba(255,255,255,.16); color: #fff; }
+    /* Chế độ "Chọn" (25/12/2026): ô tick chỉ hiện khi bật "Chọn" — bình thường bấm ảnh = mở chi tiết, khỏi chọn nhầm */
+    #galleryGrid:not(.dang-chon) .gal-tick { display: none; }
+    #galleryGrid.dang-chon .gallery-drag { cursor: pointer; }
+    #galleryGrid.dang-chon .gallery-admin-item:not(.gal-sel) img { opacity: .85; }
+    #kkChonBtn.on { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+    #kkChonBtn { height: 38px; }
+    /* Huy hiệu "Ảnh mẫu" / "Bìa BST": file này cũng đang dùng ở chỗ khác → xoá ở Khoảnh khắc chỉ gỡ, không xoá file */
+    .kk-anh-mau { position: absolute; left: 6px; bottom: 6px; display: flex; align-items: center; gap: 3px; max-width: calc(100% - 12px);
+                  padding: 2px 8px 2px 5px; border-radius: 999px; background: rgba(255,255,255,.93); color: #2E7D32;
+                  font-size: .66rem; font-weight: 700; white-space: nowrap; overflow: hidden; pointer-events: none; }
+    .kk-anh-mau .ic { width: 12px; height: 12px; }
+    .gal-cap + .kk-anh-mau { bottom: 26px; }
+    /* Thanh "Đã chọn N · Lên đầu · Đổi album · Xoá" (thay thanh đen cũ có ô chọn thả xuống) */
+    .kk-chon-thanh { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 960; display: none; align-items: center; gap: 2px;
+                     max-width: calc(100vw - 16px); padding: 6px; border-radius: 20px; background: rgba(255,255,255,.97);
+                     border: 1px solid #e3e9e1; box-shadow: 0 10px 30px rgba(40,50,30,.2); }
+    .kk-chon-thanh.mo { display: flex; animation: spThanhLen .22s var(--ease-out); }
+    .kk-chon-thanh b { padding: 0 8px 0 10px; font-size: .84rem; white-space: nowrap; color: #2b3a2c; }
+    .kk-chon-thanh button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 6px; border: 0;
+                            border-radius: 14px; background: none; font: inherit; font-size: .72rem; font-weight: 700; color: #3d4a3c;
+                            cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .kk-chon-thanh button .ic { width: 21px; height: 21px; }
+    .kk-chon-thanh button.xoa { color: #C62828; }
+    .kk-chon-thanh button:disabled { opacity: .35; cursor: default; }
+    .kk-chon-thanh button:not(:disabled):active { background: #f1f5f0; }
+    @media (hover: hover) and (pointer: fine) { .kk-chon-thanh button:not(:disabled):hover { background: #f1f5f0; } }
+    #galleryGrid.dang-chon { padding-bottom: 80px; }   /* hàng ảnh cuối khỏi nằm dưới thanh */
+    /* Bảng "Đưa N ảnh vào album nào?" */
+    .kk-up-anh { display: flex; gap: 6px; margin: 0 0 14px; }
+    .kk-up-anh > * { flex: 0 1 56px; min-width: 0; aspect-ratio: 1; border-radius: 10px; object-fit: cover; }
+    .kk-up-anh > span { display: grid; place-items: center; background: #f1f5f0; color: #557355; font-size: .82rem; font-weight: 700; }
+    .kk-alb-moi { display: none; gap: 8px; margin-top: 10px; }
+    .kk-alb-moi.mo { display: flex; }
+    .kk-alb-moi input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1.5px solid #dfe5de; border-radius: 10px; font: inherit; font-size: 16px; }
+    .kk-alb-moi input:focus { border-color: #2E7D32; outline: none; }
+    /* Chi tiết 1 ảnh: "đang dùng cho", mẫu hoa trong ảnh, bảng tìm mẫu */
+    .gi-goi-y { font-weight: 500; color: #8a968a; font-size: .8rem; }
+    .gi-dung { display: flex; gap: 10px; align-items: flex-start; margin: -4px 0 14px; padding: 10px 12px; border-radius: 12px; background: #EEF5EA;
+               color: #2f4a30; font-size: .82rem; line-height: 1.5; }
+    .gi-dung .ic { width: 18px; height: 18px; color: #2E7D32; flex-shrink: 0; margin-top: 1px; }
+    #galItemModal .modal-footer .btn-delete { white-space: nowrap; }
+    .gi-mau-chon, .gi-mau-goi-y, .gi-mau-the { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1.5px dashed #c9d6c6; background: #fff; font: inherit; font-size: .9rem; font-weight: 700; color: #2E7D32; text-align: left; cursor: pointer; }
+    .gi-mau-goi-y { border-style: solid; border-color: #A5D6A7; background: #F3F8F1; color: #2b3a2c; font-weight: 500; }
+    .gi-mau-the { border-style: solid; border-color: #e3e9e1; cursor: default; color: #2b3a2c; }
+    .gi-mau-chon > .ic, .gi-mau-goi-y > .ic { width: 20px; height: 20px; color: #2E7D32; }
+    .gi-mau-chon small, .gi-mau-goi-y small, .gi-mau-the small { display: block; font-size: .76rem; font-weight: 500; color: #7a877a; margin-top: 2px; line-height: 1.4; }
+    .gi-mau-the > img, .gi-mau-the > .gi-mau-trong { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .gi-mau-the > span:not(.gi-mau-trong) { flex: 1; min-width: 0; }
+    .gi-mau-the b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gi-mau-the button { flex-shrink: 0; border: 0; border-radius: 999px; background: #f1f5f0; padding: 6px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .gi-mau-trong { display: grid; place-items: center; background: #f1f5f0; color: #9aa79a; }
+    .gi-mau-khac { display: inline-block; margin-top: 8px; border: 0; background: none; padding: 0; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .gi-mau-khoa { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #FFF8E1;
+                   color: #8a6d3b; font-size: .82rem; line-height: 1.5; }
+    .gi-mau-khoa .ic { width: 16px; height: 16px; color: #F9A825; flex-shrink: 0; margin-top: 2px; }
+    #giTimO { width: 100%; }
+    .gi-tim-ds { display: flex; flex-direction: column; margin-top: 10px; }
+    .gi-tim-hang { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border: 0; border-top: 1px solid #f0f3ef; background: none;
+                   font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .gi-tim-hang:first-child { border-top: 0; }
+    .gi-tim-hang:active { background: #f4f7f3; }
+    @media (hover: hover) and (pointer: fine) { .gi-tim-hang:hover { background: #f6f9f5; } }
+    .gi-tim-hang > img, .gi-tim-hang > .gi-mau-trong { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
+    .gi-tim-hang > span:not(.gi-mau-trong) { min-width: 0; }
+    .gi-tim-hang b { display: block; font-size: .88rem; color: #2b3a2c; }
+    .gi-tim-hang small { font-size: .78rem; color: #2E7D32; font-weight: 700; }
     .gi-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
     .gi-nav img {
       flex: 1; min-width: 0; max-height: 240px; object-fit: contain;
@@ -2824,11 +2965,8 @@
     @media (hover: hover) and (pointer: fine) { .gi-arrow:hover:not(:disabled) { background: #2E7D32; border-color: #2E7D32; color: #fff; } }
     .gi-arrow:disabled { opacity: .3; cursor: default; }
     @media (max-width: 820px) {
-      /* Thanh thao tác hàng loạt: tránh vạch home / thanh công cụ trình duyệt */
-      .bulk-bar {
-        bottom: calc(88px + var(--an-day)); gap: 8px; padding: 10px 12px;   /* trên viên thanh tab, chừa vạch Home */
-      }
-      .bulk-bar button, .bulk-select { flex: 1 1 auto; }
+      .kk-chon-thanh { bottom: calc(88px + var(--an-day)); }   /* trên viên thanh tab, chừa vạch Home */
+      .kk-chon-thanh button { min-width: 60px; }
     }
     /* Khoảnh khắc theo album */
     .kk-tieu { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -2850,8 +2988,6 @@
     .kk-ten small { color: #9aa79a; font-weight: 600; }
     .kk-alb-them { align-items: center; justify-content: center; gap: 8px; border-style: dashed; color: #7a877a; font-weight: 700; min-height: 180px; }
     .kk-alb-them .ic { width: 26px; height: 26px; }
-    .kk-upto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: .86rem; font-weight: 600; color: #5d6b5c; }
-    .kk-upto select { padding: 8px 12px; border: 1px solid #dfe5de; border-radius: 10px; background: #fff; font: inherit; }
     .kk-them-hang { display: flex; gap: 8px; align-items: center; }
     .kk-them-hang .fx-in { margin: 0; }
     .gallery-admin-item { border-radius: 10px; }
@@ -3144,17 +3280,23 @@
           <!-- Dòng chung hiện dưới MỌI mẫu trên web (giao, COD, size…) — sửa 1 lần, cả web đổi theo -->
           <button type="button" id="spTtcBtn" class="fx-chip" onclick="openTtcModal()"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Thông tin chung</button>
           <button type="button" id="spXepBtn" class="fx-chip" onclick="spBatXep()"><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg>Sắp xếp</button>
+          <!-- Điện thoại (25/12/2026): 2 nút trên gom vào ⋯ (spMenu) cho đầu trang gọn 1 hàng -->
+          <button type="button" id="spMenuBtn" class="nut-ba-cham" onclick="spMenu()" aria-label="Thêm thao tác" title="Thêm thao tác"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
           <button class="btn-green an-tren-dt" onclick="openModal()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm sản phẩm</button>
         </div>
       </div>
       <div id="spLocWrap">
         <div class="filter-bar">
-          <input type="search" id="productSearch" class="filter-search" placeholder="Tìm tên mẫu hoa…" oninput="renderProducts()">
+          <input type="search" id="productSearch" class="filter-search" placeholder="Tìm tên, hoa trong mẫu…" oninput="spGoTim()">
         </div>
-        <!-- Lọc nhanh: Trang chủ · từng BST đang bật · Chưa vào BST (spVeLoc vẽ). Không có "Tất cả": bấm lại chip / nút ✕ = bỏ lọc -->
+        <!-- Lọc nhanh (spVeLoc vẽ): Trang chủ · Bán chạy · từng BST đang bật · Cần bổ sung. Không có "Tất cả": bấm lại chip / nút ✕ = bỏ lọc -->
         <div id="spChips" class="sp-chips"></div>
-        <!-- 4 ô trang chủ: web chỉ lấy 4 mẫu nổi bật đầu tiên (loadFeatured, .limit(4)) -->
+        <!-- Tầm giá: GIỐNG nút tầm giá trang Sản phẩm của web (TAM_GIA, js/dungchung.js) -->
+        <div id="spGiaHang" class="sp-chips sp-gia-hang"></div>
+        <!-- 4 ô trang chủ (chỉ hiện khi bấm chip "Trang chủ"): web lấy 4 mẫu gắn sao đầu tiên (loadFeatured trong js/main.js) -->
         <div id="spTrangChu"></div>
+        <!-- Đang lọc theo bộ sưu tập / tầm giá → "Chép link" gửi khách xem đúng nhóm đó trên web -->
+        <div id="spLinkNhom"></div>
       </div>
       <div id="productsTable"><div class="loading-state">Đang tải…</div></div>
     </div>
@@ -3182,21 +3324,19 @@
           <span id="kkDem" class="db-sub"></span>
         </div>
         <div class="kk-nut">
-          <button type="button" id="kkSuaAlbum" class="btn-outline" onclick="kkQuanLyAlbum()"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>Sửa album</button>
-          <button type="button" id="kkUpBtn" class="btn-green an-tren-dt" onclick="kkTaiAnh()" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Tải ảnh lên</button>
+          <!-- "Chọn" (25/12/2026): bật mới hiện ô tick + thanh Lên đầu / Đổi album / Xoá — bình thường bấm ảnh là mở chi tiết -->
+          <button type="button" id="kkChonBtn" class="btn-outline" onclick="kkBatChon()" style="display:none">Chọn</button>
+          <button type="button" id="kkUpBtn" class="btn-green an-tren-dt" onclick="kkTaiAnh()"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Tải ảnh lên</button>
         </div>
+      </div>
+      <!-- Chọn ảnh từ máy: đang trong 1 album → vào thẳng album đó; ở danh sách album / "Tất cả ảnh" → hỏi "vào album nào?" (kkHoiAlbum) -->
+      <input type="file" id="galleryInput" multiple accept="image/*" style="display:none" onchange="kkDaChonFile(this)">
+      <div id="uploadProgress" class="progress-wrap" style="display:none">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="progress-text" id="progressText"></p>
       </div>
       <div id="kkAlbums" class="kk-albums"><div class="loading-state">Đang tải…</div></div>
       <div id="kkTrong" style="display:none">
-        <!-- Chỉ hiện ở album "Tất cả ảnh": ảnh tải lên vào album nào -->
-        <div id="kkUpTo" class="kk-upto" style="display:none">
-          <span>Tải ảnh mới vào album:</span><select id="galleryCategory"></select>
-        </div>
-        <input type="file" id="galleryInput" multiple accept="image/*" style="display:none" onchange="handleGalleryUpload(this.files)">
-        <div id="uploadProgress" class="progress-wrap" style="display:none">
-          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-          <p class="progress-text" id="progressText"></p>
-        </div>
         <div id="galleryFilterChips" style="display:none"></div>
         <div id="galleryGrid" class="gallery-admin-grid"></div>
       </div>
@@ -3238,30 +3378,31 @@
             <img id="giImg" alt="">
             <button type="button" id="giNext" class="gi-arrow" onclick="galItemStep(1)" title="Ảnh sau" aria-label="Ảnh sau"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
           </div>
+          <!-- Ảnh này cũng đang là ảnh mẫu hoa / bìa bộ sưu tập… (kkDungChoAnh) → xoá ở đây chỉ gỡ khỏi Khoảnh khắc -->
+          <div id="giDung"></div>
           <div class="field-group">
-            <label>Chú thích</label>
+            <label for="giCaption">Chú thích <small class="gi-goi-y">— hiện dưới ảnh khi khách phóng to</small></label>
             <input type="text" id="giCaption" placeholder="VD: Bó hồng đỏ mừng sinh nhật" autocomplete="off">
           </div>
           <div class="field-group">
-            <label>Danh mục</label>
-            <select id="giCategory"></select>
+            <label>Album</label>
+            <div id="giAlbum" class="chon-chips"></div>
+          </div>
+          <!-- Mẫu hoa trong ảnh (gallery.product_id, SQL 43): khách phóng to ảnh thấy tên, giá + "Xem mẫu" -->
+          <div class="field-group" id="giMauO">
+            <label>Mẫu hoa trong ảnh</label>
+            <div id="giMau"></div>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn-delete" onclick="deleteGalItemFromDetail()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xoá ảnh</button>
+          <button type="button" class="btn-delete" id="giXoa" onclick="deleteGalItemFromDetail()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xoá ảnh</button>
           <button type="button" class="btn-green" onclick="saveGalItem(true)">Lưu</button>
         </div>
       </div>
     </div>
 
-    <!-- Thanh thao tác hàng loạt — chỉ hiện khi đang chọn ảnh -->
-    <div id="galBulkBar" class="bulk-bar">
-      <b id="galBulkCount">0 ảnh</b>
-      <select id="galBulkCat" class="bulk-select"></select>
-      <button type="button" class="bulk-move" onclick="bulkMoveGallery()">Chuyển</button>
-      <button type="button" class="bulk-del" onclick="bulkDeleteGallery()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xoá đã chọn</button>
-      <button type="button" class="bulk-none" onclick="clearGallerySel()">Bỏ chọn</button>
-    </div>
+    <!-- Thanh "Chọn" ảnh (25/12/2026; thay thanh đen cũ có ô chọn danh mục) — kkVeThanhChon vẽ, chỉ hiện khi đang bật Chọn trong 1 album -->
+    <div id="kkChonThanh" class="kk-chon-thanh" role="toolbar" aria-label="Thao tác với ảnh đã chọn"></div>
 
     <!-- Đơn hàng -->
     <div id="panelOrders" class="panel" style="display:none">
@@ -3779,15 +3920,20 @@
         </div>
         <textarea id="fNick" class="spc-o spc-nick spc-dong1" rows="1" maxlength="60" autocomplete="off" placeholder="Biệt danh, hiện nghiêng dưới tên" aria-label="Biệt danh"></textarea>
 
-        <!-- Gõ số trần, dấu chấm hàng nghìn tự chèn. Vẫn gõ chữ được (vd "Từ 3xx", "Liên hệ") —
-             trên điện thoại bấm "Gõ chữ" để đổi sang bàn phím có chữ. -->
+        <!-- Kiểu giá (25/12/2026; thay nút "Gõ chữ"): Giá cố định · Từ … trở lên · Liên hệ. Ô giá LUÔN bàn phím số — chữ "Từ" /
+             "Liên hệ" do nút ghép lúc lưu (spGiaGhep), khỏi đổi bàn phím trên điện thoại. Dấu chấm hàng nghìn tự chèn. -->
+        <div id="fGiaLoai" class="spc-gia-loai" role="group" aria-label="Kiểu giá">
+          <button type="button" data-k="so" onclick="spDoiLoaiGia('so', true)">Giá cố định</button>
+          <button type="button" data-k="tu" onclick="spDoiLoaiGia('tu', true)">Từ … trở lên</button>
+          <button type="button" data-k="lh" onclick="spDoiLoaiGia('lh', true)">Liên hệ</button>
+        </div>
         <div class="spc-gia-hang">
+          <span class="spc-tu">Từ</span>
           <div class="price-wrap">
             <input type="text" id="fPrice" class="spc-o spc-gia" required placeholder="Giá *" aria-label="Giá"
                    inputmode="numeric" autocomplete="off" oninput="onPriceInput(this)" onfocus="spGiaNhanh(true)" onblur="spGiaNhanh(false)">
             <span class="price-suffix">đ</span>
           </div>
-          <button type="button" class="nut-ban-phim" id="fPriceKb" onmousedown="event.preventDefault()" onclick="doiBanPhimGia()">Gõ chữ</button>
         </div>
         <!-- Giá hay dùng: chỉ hiện khi đang ở ô giá (spGiaNhanh) -->
         <div id="fPriceChipsWrap" style="display:none"><div id="fPriceChips" class="price-chips" onmousedown="event.preventDefault()"></div></div>
@@ -3812,13 +3958,23 @@
           <span class="spc-dong-tt"><b>Bộ sưu tập</b><span id="fBstTom"></span></span>
           <svg class="ic spc-mui" aria-hidden="true"><use href="#i-right"/></svg>
         </button>
-        <!-- Thứ tự không gõ số nữa: đổi bằng nút "Sắp xếp" ở danh sách (spDoiCho) -->
+        <!-- Hiện trên web (25/12/2026, cột an_khoi_web — SQL 43): tắt = tạm giấu mẫu theo mùa, giữ nguyên ảnh / giá / mô tả -->
+        <label class="spc-dong spc-hien" for="fHienWeb">
+          <svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>
+          <span class="spc-dong-tt"><b>Hiện trên web</b><span id="fHienTom"></span></span>
+          <span class="sw"><input type="checkbox" id="fHienWeb" checked onchange="spVeHien(); danhDauDangNhap(this)"><span class="sw-nen"></span></span>
+        </label>
+        <!-- Thứ tự không gõ số nữa: đổi bằng nút "Sắp xếp" ở danh sách -->
         <input type="hidden" id="fOrder" value="0">
       </div>
       <div class="modal-footer">
         <!-- Xoá ở chân form, tách xa nút Sửa ngoài danh sách (dễ bấm nhầm) -->
         <button type="button" id="fXoaMau" class="sp-xoa-mau" onclick="spXoaTuForm()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xoá</button>
         <button type="button" id="fLinkMau" class="sp-link-mau" onclick="chepLinkMau(+document.getElementById('productId').value)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Chép link</button>
+        <!-- Tạo mẫu tương tự (25/12/2026): đổi NGAY form đang mở thành mẫu mới, giữ giá / mô tả / bộ sưu tập -->
+        <button type="button" id="fTaoTt" class="sp-link-mau" onclick="spTaoTuongTu()"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Tạo mẫu tương tự</button>
+        <!-- Điện thoại: 3 nút trên gom vào ⋯ (spMenuMau) — chân form còn ⋯ · Hủy · Lưu -->
+        <button type="button" id="fMenuMau" class="nut-ba-cham" onclick="spMenuMau()" aria-label="Thêm thao tác với mẫu này" title="Thêm thao tác"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
         <button type="button" class="btn-outline" onclick="closeModal()">Hủy</button>
         <button type="submit" class="btn-green" id="saveBtn">Lưu</button>
       </div>
@@ -3833,6 +3989,19 @@
         <button type="button" class="btn-green spc-sheet-xong" onclick="spDongBst()">Xong</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Bảng trượt dùng chung (25/12/2026; moBangTruot): menu ⋯ tab Sản phẩm + form mẫu, "Đưa ảnh vào album nào?", đổi album ảnh,
+     tìm mẫu hoa cho ảnh. Nằm SAU form Sản phẩm + chi tiết ảnh trong trang → mở đè lên 2 hộp đó vẫn ở trên, Esc đóng nó trước.
+     Máy tính: hộp nhỏ giữa màn; điện thoại: trượt từ đáy lên (luật chung .modal-box). -->
+<div id="bangTruot" class="modal-overlay" style="display:none" onclick="if(event.target===this)dongBangTruot()">
+  <div class="modal-box hop-420 bang-truot" role="dialog" aria-labelledby="bangTruotTen">
+    <div class="modal-header">
+      <h2 id="bangTruotTen"></h2>
+      <button class="modal-close" aria-label="Đóng" onclick="dongBangTruot()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="bangTruotNd"></div>
   </div>
 </div>
 
@@ -5166,6 +5335,21 @@ function anModal(x) {
   dongCoMa(el, () => { el.style.display = 'none' })
 }
 
+// ── Bảng trượt dùng chung (25/12/2026): menu ⋯ (Sản phẩm, form mẫu), "Đưa ảnh vào album nào?", đổi album, tìm mẫu hoa ──
+// 1 khung #bangTruot (HTML ngay sau form Sản phẩm → nằm TRÊN form + chi tiết ảnh). Điện thoại = bảng trượt từ đáy như mọi
+// hộp thoại, máy tính = hộp giữa màn. Esc / bấm nền / ✕ đều đóng (luật chung của .modal-overlay).
+function moBangTruot(ten, html) {
+  document.getElementById('bangTruotTen').textContent = ten
+  document.getElementById('bangTruotNd').innerHTML = html
+  document.getElementById('bangTruot').style.display = 'flex'
+}
+function dongBangTruot() { anModal('bangTruot') }
+// 1 hàng lựa chọn trong bảng: biểu tượng + chữ đậm + giải thích nhỏ. onclick là code VIẾT SẴN (không chứa chữ người dùng gõ).
+function hangChon(icon, chu, giaiThich, onclick, cls = '') {
+  return `<button type="button" class="chon-hang${cls ? ' ' + cls : ''}" onclick="dongBangTruot();${onclick}">${ic(icon)}<span><b>${esc(chu)}</b>${
+    giaiThich ? `<small>${esc(giaiThich)}</small>` : ''}</span></button>`
+}
+
 // Đổi giao diện sang tab (không đụng lịch sử) — dùng chung cho click và nút Back
 // { hoan: true } (người bấm tab — switchTab / nút Back): đổi giao diện NGAY, nạp dữ liệu + vẽ danh sách SAU khi màn đã kịp vẽ
 // 1 khung (08/11/2026). Đo trên điện thoại chậm: vẽ danh sách tốn 0,1–0,4 giây — trước đó viên thanh tab đứng im, tưởng
@@ -5175,9 +5359,9 @@ function applyTab(tab, { hoan = false } = {}) {
   tab = tabThat(tab)
   _tabDang = tab
   closeAllModals()   // dọn lớp phủ của tab cũ trước khi hiện tab mới
-  // Thanh chọn ảnh hàng loạt là lớp nổi riêng, không nằm trong closeAllModals
-  gallerySel.clear()
-  document.getElementById('galBulkBar')?.classList.remove('show')
+  // Thanh "Chọn" ảnh là lớp nổi riêng (nằm ngoài tab, không thuộc closeAllModals) → tự cất; thoát luôn chế độ Chọn / dời mẫu
+  gallerySel.clear(); kkChon = false; spDoi = null
+  document.getElementById('kkChonThanh')?.classList.remove('mo')
   document.querySelector('.content')?.scrollTo(0, 0)   // tab mới bắt đầu từ đầu trang
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab))
   const tu = _btTu ?? viTriVien(); _btTu = null
@@ -5212,7 +5396,7 @@ function napTab(tab) {
 const FAB_THEO_TAB = {
   Orders:   { nhan: 'Thêm đơn',     mo: () => openNewOrderModal() },
   Expenses: { nhan: 'Thêm chi phí', mo: () => openExpenseModal() },
-  Gallery:  { nhan: 'Tải ảnh vào album', mo: () => kkTaiAnh() },   // chỉ hiện khi đang trong 1 album (kkVe)
+  Gallery:  { nhan: 'Tải ảnh lên', mo: () => kkTaiAnh() },   // ở danh sách album: chọn ảnh xong hỏi "vào album nào" (kkHoiAlbum)
   Products: { nhan: 'Thêm mẫu hoa', mo: () => openModal() },
   Customers: { nhan: 'Thêm khách', mo: () => openCustomerModal() },
 }
@@ -5436,6 +5620,7 @@ const SQL_DAU_HIEU = [
   // File chỉ có HÀM (không cột / bảng mới) → dấu hiệu "rpc:<tên hàm>": gọi thử, database báo không có hàm = chưa chạy
   ['40_xac_thuc_2_lop', 'Database đòi mã 6 số khi đã bật xác thực 2 lớp', ['rpc:phien_2_lop']],
   ['42_chu_trang_chu', 'Chữ đầu trang chủ (dòng trên ảnh lớn + 3 ô cam kết)', ['contact.hero_mo_ta', 'contact.cam_ket']],
+  ['43_an_mau_gan_anh', 'Ẩn mẫu khỏi web + gắn mẫu hoa cho ảnh Khoảnh khắc', ['products.an_khoi_web', 'gallery.product_id']],
 ]
 // Mã lỗi Supabase nghĩa là "chưa có cột / chưa có bảng / chưa có hàm"
 const SQL_LOI_THIEU = ['42703', '42P01', '42883', 'PGRST202', 'PGRST204', 'PGRST205']
@@ -7387,43 +7572,77 @@ async function exXoaTuForm() {
 
 // ── Products ─────────────────────────────────────
 let products = []
+let spBan = {}            // id mẫu → số đơn 30 ngày qua (spTaiBan). {} = chưa tải xong / lỗi → chip "Bán chạy" ẩn
+let spCoCotAn = false     // database đã có cột products.an_khoi_web (SQL 43) chưa — chưa thì công tắc "Hiện trên web" khoá
 
 async function loadProducts() {
   const pt = document.getElementById('productsTable')
   if (pt && !products.length) pt.innerHTML = skeletonTable(5)
-  // Bộ sưu tập + nhóm ảnh nạp song song để form sản phẩm luôn có sẵn danh sách BST
+  // Bộ sưu tập + nhóm ảnh nạp song song để form sản phẩm luôn có sẵn danh sách BST.
+  // Thứ tự = thứ tự khách thấy: trùng số thứ tự thì mẫu cũ (id nhỏ) trước — GIỐNG web (js/main.js, 25/12/2026; trước đó 23 mẫu
+  // cũ trùng số, web và admin mỗi bên xếp 1 kiểu)
   const [prodRes] = await Promise.all([
-    sb.from('products').select('*').order('order_index'),
+    sb.from('products').select('*').order('order_index').order('id'),
     loadGalleryCats(),
     loadBstNgam(),
   ])
   if (prodRes.error) { if (pt) pt.innerHTML = loadErrorHTML('loadProducts'); return }
   products = prodRes.data || []
+  if (products.length) spCoCotAn = 'an_khoi_web' in products[0]
   resetListLimit('products')
   renderProducts()
+  spTaiBan()
 }
 
-// Tab Sản phẩm kiểu "danh sách gọn" (24/09/2026): bấm cả hàng = sửa, ngôi sao = hiện ở trang chủ,
-// Xoá chuyển vào cuối form sửa. Thứ tự đổi bằng chế độ "Sắp xếp" (▲▼), không gõ số nữa.
-let spLoc = 'all'     // lọc nhanh: 'all' | 'nb' (trang chủ) | 'khong' (chưa vào BST) | id bộ sưu tập
-let spXep = false     // đang ở chế độ Sắp xếp
-const SP_TRANG_CHU = 4   // web chỉ lấy 4 mẫu nổi bật đầu tiên (loadFeatured trong js/main.js, .limit(4))
+// Bán chạy 30 ngày (25/12/2026): đếm ĐƠN (không tính đơn huỷ) có gắn mẫu, tạo trong 30 ngày qua → chip "Bán chạy", chữ nhỏ
+// "… đơn/30 ngày" dưới giá, gợi ý đưa lên trang chủ. Chỉ đọc, tải SAU danh sách (không làm chậm); lỗi mạng thì thôi, không báo.
+async function spTaiBan() {
+  const tu = new Date(Date.now() - 30 * 864e5).toISOString()
+  const { data, error } = await docHetTrang(() => sb.from('orders').select('id, product_id')
+    .not('product_id', 'is', null).neq('status', 'Đã hủy').gte('created_at', tu).order('id', { ascending: true }))
+  if (error) return
+  const dem = {}
+  ;(data || []).forEach(o => { if (o.product_id != null) dem[o.product_id] = (dem[o.product_id] || 0) + 1 })
+  spBan = dem
+  if (document.getElementById('panelProducts')?.style.display !== 'none') renderProducts()
+}
+function spSoBan(p) { return spBan[p.id] || 0 }
 
-// Mẫu nổi bật theo đúng thứ tự trang chủ web lấy (products đã xếp theo order_index)
-function spNoiBat() { return products.filter(p => p.featured) }
+// Tab Sản phẩm kiểu "danh sách gọn" (24/09/2026; làm gọn thêm 25/12/2026): bấm cả hàng = sửa, ngôi sao = hiện ở trang chủ,
+// máy bay giấy = chép link gửi khách. Xoá nằm trong form sửa. Thứ tự đổi bằng chế độ "Sắp xếp" (chạm để dời), không gõ số.
+let spLoc = 'all'     // lọc nhanh: 'all' | 'nb' (trang chủ) | 'ban' (bán chạy) | 'bs' (cần bổ sung) | id bộ sưu tập
+let spGia = ''        // tầm giá đang lọc: khoá TAM_GIA (js/dungchung.js — y như nút tầm giá trên web) | '' = mọi giá
+let spXep = false     // đang ở chế độ Sắp xếp
+let spDoi = null      // Sắp xếp: vị trí mẫu đang chọn để dời (null = chưa chọn)
+const SP_TRANG_CHU = 4   // web chỉ lấy 4 mẫu gắn sao đầu tiên (loadFeatured trong js/main.js)
+
+// Mẫu gắn sao theo đúng thứ tự trang chủ web lấy (products đã xếp theo order_index, id). Mẫu đang ẩn khỏi web không lên trang chủ
+function spNoiBat() { return products.filter(p => p.featured && !mauDangAn(p)) }
 // Có nằm trong BST nào đang BẬT không (BST hẹn ngày vẫn tính) — không thì web chỉ thấy ở mục "Tất cả"
 function spTrongBst(p) { return bstCuaMau(p.id).some(c => c.active) }
 function spTenBst(c, emoji = true) { return (emoji ? (c.emoji || '🌸') + ' ' : '') + String(c.name || '').replace(/^BST\s+/i, '') }
+// Mẫu còn thiếu gì (chip "Cần bổ sung"). Mẫu đang ẩn khỏi web thì không bắt phải vào bộ sưu tập.
+function spThieu(p) {
+  const r = []
+  if (!p.image) r.push('Thiếu ảnh')
+  if (!String(p.description || '').trim()) r.push('Thiếu mô tả')
+  if (!bstChuaCaiDat && !mauDangAn(p) && !spTrongBst(p)) r.push('Chưa vào BST')
+  return r
+}
+// Giá mẫu thuộc tầm k không — y như web khách lọc (TAM_GIA + giaMau ở js/dungchung.js)
+function spTrongTam(p, k) { const n = giaMau(p); return laTamGia(k) && !isNaN(n) && TAM_GIA[k].co(n) }
 
-// Nhãn BST của 1 mẫu: BST đã tắt → mờ + gạch; bật nhưng chưa tới / đã qua ngày hẹn → viền đứt
+// Nhãn dưới tên: "Đang ẩn khỏi web" · lý do thiếu (đang lọc "Cần bổ sung" thì hiện đủ, bình thường chỉ "Chưa vào BST") · các BST
+// ĐANG BẬT (bật mà chưa tới / đã qua ngày hẹn → viền đứt). BST đã tắt thôi không hiện (25/12/2026 — trước gạch ngang, rối mắt).
 function spNhanBst(p) {
-  const ds = bstCuaMau(p.id)
-  const nhan = ds.map(c => {
-    const loai = !c.active ? 'tat' : bstDangHien(c) ? '' : 'cho'
-    return `<span class="sp-bst ${loai}" title="${esc(loai ? bstLyDoAn(c) : spTenBst(c))}">${esc(spTenBst(c))}</span>`
+  const nhan = []
+  if (mauDangAn(p)) nhan.push('<span class="sp-bst an">Đang ẩn khỏi web</span>')
+  spThieu(p).filter(t => spLoc === 'bs' || t === 'Chưa vào BST').forEach(t => nhan.push(`<span class="sp-bst khong">${t}</span>`))
+  bstCuaMau(p.id).filter(c => c.active).forEach(c => {
+    const cho = !bstDangHien(c)
+    nhan.push(`<span class="sp-bst${cho ? ' cho' : ''}" title="${esc(cho ? bstLyDoAn(c) : spTenBst(c))}">${esc(spTenBst(c))}</span>`)
   })
-  if (!bstChuaCaiDat && !spTrongBst(p)) nhan.push('<span class="sp-bst khong">Chưa vào BST</span>')
-  return `<div class="sp-bsts">${nhan.join('')}</div>`
+  return nhan.length ? `<div class="sp-bsts">${nhan.join('')}</div>` : ''
 }
 
 function spSao(p) {
@@ -7433,30 +7652,43 @@ function spSao(p) {
 
 // Không có chip "Tất cả" (22/12/2026, như Đơn hàng / Sổ chi phí): bấm lại chip đang chọn hoặc nút ✕ đầu hàng = bỏ lọc
 function spChonLoc(k) { spLoc = spLoc === k ? 'all' : k; resetListLimit('products'); renderProducts() }
-function spBoLoc() { spChonLoc('all') }
+function spChonGia(k) { spGia = spGia === k ? '' : k; resetListLimit('products'); renderProducts() }
+function spBoLoc() { spLoc = 'all'; spGia = ''; resetListLimit('products'); renderProducts() }
+function spGoTim() { resetListLimit('products'); renderProducts() }
 
 function spVeLoc() {
   const el = document.getElementById('spChips')
   if (!el) return
   const bstBat = bstList.filter(c => c.active)
-  if (!['all', 'nb', 'khong'].includes(spLoc) && !bstBat.some(c => String(c.id) === spLoc)) spLoc = 'all'
+  const bs = products.filter(p => spThieu(p).length).length
+  const coBan = products.some(p => spSoBan(p))
+  if (!['all', 'nb', 'ban', 'bs'].includes(spLoc) && !bstBat.some(c => String(c.id) === spLoc)) spLoc = 'all'
+  if ((spLoc === 'bs' && !bs) || (spLoc === 'ban' && !coBan)) spLoc = 'all'
   const nb = spNoiBat().length
-  const khong = bstChuaCaiDat ? 0 : products.filter(p => !spTrongBst(p)).length
-  if (spLoc === 'khong' && !khong) spLoc = 'all'
   const chip = (k, nhan, dem, cls = '') =>
-    `<button type="button" class="fx-chip ${cls}${spLoc === k ? ' on' : ''}" onclick="spChonLoc('${k}')">${nhan} <small>${dem}</small></button>`
+    `<button type="button" class="fx-chip ${cls}${spLoc === k ? ' on' : ''}" onclick="spChonLoc('${k}')">${nhan}${dem !== '' ? ` <small>${dem}</small>` : ''}</button>`
   // Tổng số mẫu (trước nằm trên chip "Tất cả") → chữ mờ trong ô tìm
-  document.getElementById('productSearch').placeholder = `Tìm trong ${products.length} mẫu hoa…`
+  document.getElementById('productSearch').placeholder = `Tìm tên, hoa trong ${products.length} mẫu…`
   el.innerHTML = [
-    nutBoLoc(spLoc !== 'all', 'spBoLoc', 'Bỏ lọc'),
+    nutBoLoc(spLoc !== 'all' || !!spGia, 'spBoLoc', 'Bỏ lọc'),
     chip('nb', `${ic('star')}Trang chủ`, `${nb}/${SP_TRANG_CHU}`, nb > SP_TRANG_CHU ? 'canh' : ''),
+    coBan ? chip('ban', `${ic('zap')}Bán chạy`, '') : '',
     // Nút lọc KHÔNG kèm emoji BST (emoji là nội dung — chỉ giữ ở thẻ bìa, nhãn)
     ...bstBat.map(c => chip(String(c.id), esc(spTenBst(c, false)), bstSoMau(c.id))),
-    khong ? chip('khong', 'Chưa vào BST', khong, 'canh') : '',
+    bs ? chip('bs', `${ic('alert')}Cần bổ sung`, bs, 'canh') : '',
   ].join('')
+  // Điện thoại: hàng chip cuộn ngang — chip đang chọn nằm khuất bên phải thì cuộn tới cho thấy
+  const on = el.querySelector('.fx-chip.on')
+  if (on && el.scrollWidth > el.clientWidth) el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - 48)
+  const g = document.getElementById('spGiaHang')
+  if (g) g.innerHTML = '<span class="sp-gia-nhan">Tầm giá</span>' + Object.keys(TAM_GIA).map(k => {
+    const ten = TAM_GIA[k].ten
+    return `<button type="button" class="fx-chip${spGia === k ? ' on' : ''}" onclick="spChonGia('${k}')">${ten.charAt(0).toUpperCase() + ten.slice(1)} <small>${products.filter(p => spTrongTam(p, k)).length}</small></button>`
+  }).join('')
 }
 
-// 4 ô trang chủ: đúng những gì khách thấy. Gắn sao quá 4 mẫu → báo rõ mẫu nào bị dư.
+// 4 ô trang chủ (chỉ khi bấm chip "Trang chủ"): đúng những gì khách thấy. Gắn sao quá 4 mẫu → báo rõ mẫu nào bị dư.
+// Kèm gợi ý mẫu bán chạy 30 ngày mà chưa gắn sao (25/12/2026) — bấm tên mở form để gắn.
 function spVeTrangChu(hien) {
   const el = document.getElementById('spTrangChu')
   if (!el) return
@@ -7468,11 +7700,45 @@ function spVeTrangChu(hien) {
     return `<button type="button" onclick="openModal(${p.id})" title="${esc(p.name)}" aria-label="Ô ${i + 1}: ${esc(p.name)}">${p.image ? `<img ${srcNho(p.image, 200)} alt="" loading="lazy">` : ic('flower')}<b>${i + 1}</b></button>`
   }).join('')
   const thua = nb.slice(SP_TRANG_CHU)
+  const goiY = products.filter(p => !p.featured && !mauDangAn(p) && spSoBan(p) >= 2).sort((a, b) => spSoBan(b) - spSoBan(a)).slice(0, 3)
   el.innerHTML = `<div class="sp-tc">
     <div class="sp-tc-h"><span>${ic('star')}Trang chủ</span><small>đang dùng ${Math.min(nb.length, SP_TRANG_CHU)}/${SP_TRANG_CHU} ô</small></div>
     <div class="sp-tc-o">${o}</div>
     ${thua.length ? `<div class="sp-tc-thua">Trang chủ chỉ có ${SP_TRANG_CHU} ô → ${thua.map(p => `“${esc(p.name)}”`).join(', ')} đang gắn sao nhưng khách KHÔNG thấy. Bỏ sao một mẫu khác để đổi.</div>` : ''}
+    ${goiY.length ? `<div class="sp-tc-goi-y">${ic('zap')}<span>Bán chạy 30 ngày mà chưa lên trang chủ: ${goiY.map(p =>
+      `<a href="#" class="link-xanh" onclick="openModal(${p.id});return false">${esc(p.name)}</a> (${spSoBan(p)} đơn)`).join(', ')}</span></div>` : ''}
   </div>`
+}
+
+// Đang lọc theo bộ sưu tập (đang hiện trên web) và / hoặc tầm giá, không gõ tìm → thanh "Chép link" gửi khách xem ĐÚNG nhóm đó
+// trên web (san-pham?bst=…&gia=… — js/main.js đọc 2 tham số này). Số mẫu = số KHÁCH thấy (không tính mẫu đang ẩn khỏi web);
+// có mẫu ẩn trong nhóm thì ghi thêm 1 câu — không thì danh sách 2 mẫu mà thanh ghi "1 mẫu" trông như đếm sai.
+function spVeLinkNhom(list, q) {
+  const el = document.getElementById('spLinkNhom')
+  if (!el) return
+  const c = bstList.find(x => String(x.id) === spLoc)
+  const n = list.filter(p => !mauDangAn(p)).length, an = list.length - n
+  const theoBo = spLoc === 'all' || (c && c.slug && bstDangHien(c))
+  if (q || !n || !theoBo || (!c && !spGia)) { el.innerHTML = ''; return }
+  // Từng phần không ngắt dòng giữa chừng ("300–" / "400k" từng rớt 2 dòng trên điện thoại)
+  const ten = [c ? spTenBst(c, false) : '', spGia ? TAM_GIA[spGia].ten : ''].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join(' · ')
+  el.innerHTML = `<div class="sp-link-nhom">${ic('send')}<span><b>${n} mẫu ${ten}</b><small>Gửi khách 1 link xem cả nhóm này${an ? ` — không tính ${an} mẫu đang ẩn` : ''}</small></span>
+    <button type="button" onclick="spChepLinkNhom()">${ic('copy')}Chép link</button></div>`
+}
+function spChepLinkNhom() {
+  const c = bstList.find(x => String(x.id) === spLoc), q = new URLSearchParams()
+  if (c?.slug) q.set('bst', c.slug)
+  if (spGia) q.set('gia', spGia)
+  chepChu(new URL('../san-pham?' + q, location.href).href, 'Đã chép link — khách mở ra thấy đúng nhóm mẫu này')
+}
+function spChepLinkTrang() { chepChu(new URL('../san-pham', location.href).href, 'Đã chép link trang Sản phẩm') }
+
+// Nút ＋ nổi (điện thoại): cất đi khi đang Sắp xếp — đang dời mẫu, không phải lúc thêm mẫu (nút còn đè lên hàng cuối)
+function spNutNoi() {
+  const fab = document.getElementById('fabAdd')
+  if (!fab || document.getElementById('panelProducts').style.display === 'none') return
+  fab.style.display = spXep ? 'none' : ''
+  document.body.classList.toggle('dang-co-nut-noi', !spXep)
 }
 
 function renderProducts() {
@@ -7483,8 +7749,10 @@ function renderProducts() {
     xepBtn.innerHTML = spXep ? `${ic('check')}Xong` : `${ic('grip')}Sắp xếp`
     xepBtn.style.display = products.length > 1 ? '' : 'none'
   }
+  document.getElementById('panelProducts').classList.toggle('sp-dang-xep', spXep)
   const locWrap = document.getElementById('spLocWrap')
   if (locWrap) locWrap.style.display = spXep || !products.length ? 'none' : ''
+  spNutNoi()
   if (!products.length) {
     spVeTrangChu(false)
     el.innerHTML = '<div class="empty-state">Chưa có sản phẩm. Nhấn "+ Thêm sản phẩm" để bắt đầu.</div>'
@@ -7492,19 +7760,26 @@ function renderProducts() {
   }
   if (spXep) { spVeXep(el); return }
   spVeLoc()
-  const q = (document.getElementById('productSearch')?.value || '').trim().toLowerCase()
-  spVeTrangChu(spLoc === 'all' && !q)
+  const q = (document.getElementById('productSearch')?.value || '').trim()
+  spVeTrangChu(spLoc === 'nb' && !q)
   let list = products
   if (spLoc === 'nb') list = list.filter(p => p.featured)
-  else if (spLoc === 'khong') list = list.filter(p => !spTrongBst(p))
+  else if (spLoc === 'bs') list = list.filter(p => spThieu(p).length)
+  else if (spLoc === 'ban') list = list.filter(p => spSoBan(p)).sort((a, b) => spSoBan(b) - spSoBan(a))
   else if (spLoc !== 'all') list = list.filter(p => bstCuaMau(p.id).some(c => String(c.id) === spLoc))
-  if (q) list = list.filter(p => `${p.name || ''} ${bstCuaMau(p.id).map(c => c.name).join(' ')}`.toLowerCase().includes(q))
+  if (spGia) list = list.filter(p => spTrongTam(p, spGia))
+  // Tìm không dấu, mỗi chữ gõ khớp ĐẦU 1 chữ (khopTim — như Sổ chi phí, 25/12/2026): tên + mô tả (biệt danh, thành phần hoa) + tên
+  // bộ sưu tập. "cuc hoa mi" ra mẫu có cúc hoạ mi; trước chỉ tìm tên, phải gõ đủ dấu.
+  if (q) list = list.filter(p => khopTim(q, `${p.name || ''} ${p.description || ''} ${bstCuaMau(p.id).map(c => c.name).join(' ')}`))
+  spVeLinkNhom(list, q)
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state">${q ? 'Không tìm thấy mẫu khớp.' : 'Không có mẫu nào ở mục này.'} <a href="#" onclick="document.getElementById('productSearch').value='';spChonLoc('all');return false" class="link-xanh">Xem tất cả</a></div>`
+    el.innerHTML = `<div class="empty-state">${q ? 'Không tìm thấy mẫu khớp.' : 'Không có mẫu nào ở mục này.'} <a href="#" onclick="document.getElementById('productSearch').value='';spBoLoc();return false" class="link-xanh">Xem tất cả</a></div>`
     return
   }
   const { shown: prodShown } = limitList('products', list)
   const anh = p => `<div class="thumb">${p.image ? `<img ${srcNho(p.image, 200)} alt="" loading="lazy">` : ic('flower')}</div>`
+  const ban = p => spSoBan(p) ? `${spSoBan(p)} đơn/30 ngày` : ''
+  // Máy tính: giá + "… đơn/30 ngày" chung 1 ô (cột thứ 7 làm bảng tràn ở 1280px); hết nút Xoá ngoài danh sách (nằm trong form)
   el.innerHTML = `
 <div class="table-desktop">
 <table class="data-table">
@@ -7513,30 +7788,29 @@ function renderProducts() {
     <th>Giá</th><th>Trang chủ</th><th></th>
   </tr></thead>
   <tbody>${prodShown.map(p => `
-  <tr class="sp-tr" onclick="openModal(${p.id})">
+  <tr class="sp-tr${mauDangAn(p) ? ' sp-mo' : ''}" onclick="openModal(${p.id})">
     <td>${anh(p)}</td>
     <td><strong>${esc(p.name)}</strong>${spBietDanh(p)}</td>
     <td>${spNhanBst(p)}</td>
-    <td>${fmtPriceText(p.price)}</td>
+    <td class="sp-gia-o">${fmtPriceText(p.price)}${ban(p) ? `<small>${ban(p)}</small>` : ''}</td>
     <td>${spSao(p)}</td>
     <td class="actions">
       ${nutTT('send', 'Chép link gửi khách', `event.stopPropagation();chepLinkMau(${p.id})`)}
       ${nutTT('pen', 'Sửa', `event.stopPropagation();openModal(${p.id})`)}
-      ${nutTT('trash', 'Xoá', `event.stopPropagation();deleteProduct(${p.id})`, { xoa: true })}
     </td>
   </tr>`).join('')}</tbody>
 </table>
 </div>
 <div class="cards-mobile sp-ds">${prodShown.map(p => `
-  <div class="sp-hang" onclick="openModal(${p.id})">
+  <div class="sp-hang${mauDangAn(p) ? ' sp-mo' : ''}" onclick="openModal(${p.id})">
     ${anh(p)}
     <div class="sp-hang-tt">
       <div class="sp-ten">${esc(p.name)}</div>
       ${spBietDanh(p)}
-      <div class="sp-gia">${fmtPriceText(p.price)}</div>
+      <div class="sp-gia">${fmtPriceText(p.price)}${ban(p) ? `<span class="sp-ban">· ${ban(p)}</span>` : ''}</div>
       ${spNhanBst(p)}
     </div>
-    ${spSao(p)}
+    <div class="sp-hang-nut">${spSao(p)}<button type="button" class="sp-gui" onclick="event.stopPropagation();chepLinkMau(${p.id})" aria-label="Chép link gửi khách" title="Chép link gửi khách">${ic('send')}</button></div>
   </div>`).join('')}</div>${thanhTrangList('products', 'renderProducts', 'sản phẩm')}`
 }
 
@@ -7551,6 +7825,7 @@ async function toggleFeatured(id) {
   const p = products.find(x => x.id === id)
   if (!p) return
   const moi = !p.featured
+  if (moi && mauDangAn(p)) { showToast('Mẫu đang ẩn khỏi web — mở mẫu, bật "Hiện trên web" trước rồi mới đưa lên trang chủ', 'error'); return }
   p.featured = moi
   renderProducts()
   const { error } = await sb.from('products').update({ featured: moi }).eq('id', id)
@@ -7564,45 +7839,73 @@ async function toggleFeatured(id) {
   else showToast(`Trang chủ đã đủ ${SP_TRANG_CHU} ô — mẫu này chưa hiện. Bỏ sao một mẫu khác để đổi.`, 'error')
 }
 
+// Menu ⋯ đầu tab (điện thoại — máy tính có sẵn 2 nút Thông tin chung / Sắp xếp trên đầu)
+function spMenu() {
+  moBangTruot('Sản phẩm', [
+    hangChon('grip', 'Sắp xếp thứ tự trên web', 'Chọn mẫu cần dời rồi chọn chỗ đặt — khách thấy đúng thứ tự này', 'spBatXep()'),
+    hangChon('note', 'Thông tin chung dưới mọi mẫu', 'Đặt theo size, ảnh duyệt, COD… — sửa 1 lần, mọi mẫu đổi theo', 'openTtcModal()'),
+    hangChon('send', 'Chép link trang Sản phẩm', 'Gửi khách xem tất cả mẫu', 'spChepLinkTrang()'),
+  ].join(''))
+}
+
 // ── Sắp xếp: thứ tự ở đây = thứ tự khách thấy trên web ──
+// Chạm để dời (25/12/2026; trước là ▲▼ từng bậc — dời 1 mẫu từ cuối lên giữa phải bấm hàng chục lần): bấm "Dời" (hoặc cả hàng)
+// ở mẫu cần dời → các khe "Đặt vào đây" hiện giữa các mẫu → bấm khe ở chỗ mới. Xa bao nhiêu cũng 2 lần bấm, chạy cả iPhone.
 function spBatXep() {
   spXep = !spXep
+  spDoi = null
   document.querySelector('.content')?.scrollTo(0, 0)
   renderProducts()
 }
 
 function spVeXep(el) {
-  const n = products.length
+  const n = products.length, dang = spDoi != null && spDoi < n
+  const khe = k => `<button type="button" class="sp-khe" onclick="spDat(${k})">${ic('down')}Đặt vào đây</button>`
   el.innerHTML = `
-<div class="sp-xep-bao">Bấm ${ic('up')} ${ic('down')} để đổi chỗ, <b>Lên đầu</b> để đưa mẫu lên trên cùng. Thứ tự này = <b>thứ tự khách thấy</b> trên web. Đổi là tự lưu, xong bấm <b>Xong</b>.</div>
-<div class="sp-xep">${products.map((p, i) => `
-  <div class="sp-xep-hang">
+<div class="sp-xep-bao">Bấm <b>Dời</b> ở mẫu cần dời → bấm <b>“Đặt vào đây”</b> ở chỗ mới. <b>Lên đầu</b> đưa mẫu lên trên cùng.
+  Thứ tự này = <b>thứ tự khách thấy</b> trên web. Đổi là tự lưu, xong bấm <b>Xong</b>.</div>
+<div class="sp-xep">${products.map((p, i) => `${dang && i !== spDoi && i !== spDoi + 1 ? khe(i) : ''}
+  <div class="sp-xep-hang${i === spDoi ? ' dang-doi' : ''}" onclick="spChonDoi(${i})">
     <span class="sp-xep-so">${i + 1}</span>
     <div class="thumb">${p.image ? `<img ${srcNho(p.image, 200)} alt="" loading="lazy">` : ic('flower')}</div>
     <div class="sp-ten">${esc(p.name)}</div>
     <div class="sp-xep-nut">
-      <button type="button" onclick="spLenDau(${i})" ${i ? '' : 'disabled'} aria-label="Đưa lên đầu">Lên đầu</button>
-      <button type="button" onclick="spDoiCho(${i},-1)" ${i ? '' : 'disabled'} aria-label="Lên một bậc">${ic('up')}</button>
-      <button type="button" onclick="spDoiCho(${i},1)" ${i < n - 1 ? '' : 'disabled'} aria-label="Xuống một bậc">${ic('down')}</button>
+      <button type="button" onclick="event.stopPropagation();spLenDau(${i})" ${i ? '' : 'disabled'} aria-label="Đưa lên đầu">Lên đầu</button>
+      <button type="button" class="${i === spDoi ? 'on' : ''}" onclick="event.stopPropagation();spChonDoi(${i})" aria-pressed="${i === spDoi}">${i === spDoi ? 'Huỷ' : 'Dời'}</button>
     </div>
-  </div>`).join('')}</div>`
+  </div>`).join('')}${dang && spDoi !== n - 1 ? khe(n) : ''}</div>
+${dang ? `<div class="sp-thanh-doi" role="status">${ic('grip')}<span>Đang dời <b>${esc(products[spDoi].name)}</b></span><button type="button" onclick="spChonDoi(${spDoi})">Huỷ</button></div>` : ''}`
 }
 
-function spDoiCho(i, d) {
-  const j = i + d
-  if (j < 0 || j >= products.length) return
-  ;[products[i], products[j]] = [products[j], products[i]]
+function spChonDoi(i) { spDoi = spDoi === i ? null : i; renderProducts() }
+// Đặt mẫu đang dời vào khe k (k = vị trí trong danh sách TRƯỚC khi rút mẫu ra)
+function spDat(k) {
+  const i = spDoi
+  if (i == null || i >= products.length) return
+  const [m] = products.splice(i, 1)
+  const j = k > i ? k - 1 : k
+  products.splice(j, 0, m)
+  spDoi = null
   spLuuThuTu()
+  // Loé hàng vừa đặt + cuộn tới giữa màn — biết ngay mẫu đã nằm đâu
+  requestAnimationFrame(() => {
+    const r = document.querySelectorAll('#productsTable .sp-xep-hang')[j]
+    if (!r) return
+    r.classList.add('loe')
+    r.scrollIntoView({ block: 'center', behavior: giamChuyenDong() ? 'auto' : 'smooth' })
+    resetPageScroll()   // scrollIntoView có thể kéo cả trang (iPhone) — trả trang về 0, chỉ khung nội dung cuộn
+  })
 }
 function spLenDau(i) {
   if (i <= 0) return
   products.unshift(products.splice(i, 1)[0])
+  spDoi = null
   spLuuThuTu()
   document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 // Đánh số lại 0,1,2… theo vị trí; chỉ ghi những mẫu đổi số. Lần đầu có thể ghi nhiều (thứ tự
-// cũ hay trùng số), các lần sau chỉ 2 mẫu. Xếp hàng lần lượt để lần bấm sau không bị lần trước ghi đè.
+// cũ hay trùng số), các lần sau chỉ vài mẫu. Xếp hàng lần lượt để lần bấm sau không bị lần trước ghi đè.
 let _spLuuXep = Promise.resolve()
 function spLuuThuTu() {
   const doi = []
@@ -7618,7 +7921,8 @@ function spLuuThuTu() {
 
 // Trả về true nếu đã xoá (form sửa dùng để biết có đóng form không)
 async function deleteProduct(id) {
-  if (!(await askConfirm({ title: 'Xóa sản phẩm?', message: 'Sản phẩm sẽ biến mất khỏi website. Đơn hàng cũ không bị ảnh hưởng.', okLabel: 'Xóa sản phẩm' }))) return false
+  if (!(await askConfirm({ title: 'Xóa sản phẩm?', message: 'Sản phẩm sẽ biến mất khỏi website. Đơn hàng cũ không bị ảnh hưởng.' +
+    (spCoCotAn ? '\nChỉ muốn giấu theo mùa thì tắt "Hiện trên web" trong form mẫu — khỏi xoá.' : ''), okLabel: 'Xóa sản phẩm' }))) return false
   const { error } = await sb.from('products').delete().eq('id', id)
   if (error) { showToast('Lỗi: ' + error.message, 'error'); return false }
   showToast('Đã xóa sản phẩm')
@@ -7716,16 +8020,48 @@ function priceToSave(v) {
 // "Liên hệ" và chữ khác thì không.
 const GIA_XX = /^(Từ\s+)?\d+x+$/i
 
-// Bàn phím của ô giá: số (mặc định) hoặc chữ. iOS chỉ đổi bàn phím khi ô nhận focus lại.
-function datBanPhimGia(chu) {
-  const el = document.getElementById('fPrice'), nut = document.getElementById('fPriceKb')
-  el.inputMode = chu ? 'text' : 'numeric'
-  if (nut) nut.textContent = chu ? 'Gõ số' : 'Gõ chữ'
+// Kiểu giá (25/12/2026; thay nút "Gõ chữ" đổi bàn phím — iPhone phải bấm qua lại mới gõ được "Từ 550.000"):
+// 3 nút Giá cố định · Từ … trở lên · Liên hệ. Ô giá luôn bàn phím số; chữ "Từ" / "Liên hệ" do nút ghép lúc lưu (spGiaGhep).
+// Giá cũ dạng lạ không khớp kiểu nào (vd "Từ 300.000 - 500.000") → kiểu "Giá cố định", ô giữ y nguyên chữ → lưu y nguyên.
+function spGiaTach(gia) {
+  const s = String(gia ?? '').trim().replace(/\s+/g, ' ')
+  if (/^liên hệ$/i.test(s)) return { k: 'lh', so: '' }
+  const m = s.match(/^từ\s+(.+)$/i)
+  if (m && /^[\d.,\sx]+(đ|d|vnđ|vnd)?$/i.test(m[1])) return { k: 'tu', so: priceToInput(m[1].replace(/\s*(đ|d|vnđ|vnd)$/i, '')) }
+  return { k: 'so', so: priceToInput(s) }
 }
-function doiBanPhimGia() {
-  const el = document.getElementById('fPrice')
-  datBanPhimGia(el.inputMode !== 'text')
-  el.blur(); el.focus()
+// Kiểu + chữ trong ô → giá lưu xuống CSDL ("Từ " + số trần; hienGia trên web tự chấm hàng nghìn + "đ")
+function spGiaGhep(k, o) {
+  if (k === 'lh') return 'Liên hệ'
+  const s = String(o ?? '').trim()
+  if (k !== 'tu') return priceToSave(s)
+  const so = s.replace(/^từ\s+/i, '')            // lỡ gõ / dán cả chữ "Từ" vào ô
+  return so ? 'Từ ' + priceToSave(so) : ''
+}
+function spLoaiGia() {
+  const on = document.getElementById('fGiaLoai')?.querySelector('button.on')
+  return on ? on.dataset.k : 'so'
+}
+// Mở form: tách giá đang lưu thành kiểu + số
+function spDatGia(gia) {
+  const t = spGiaTach(gia)
+  document.getElementById('fPrice').value = t.so
+  spDoiLoaiGia(t.k)
+}
+// bam = người bấm nút (đánh dấu đang nhập dở + đưa con trỏ vào ô giá)
+function spDoiLoaiGia(k, bam) {
+  const hop = document.getElementById('fGiaLoai'), o = document.getElementById('fPrice')
+  if (!hop || !o) return
+  hop.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.k === k
+    b.classList.toggle('on', on)
+    b.setAttribute('aria-pressed', on ? 'true' : 'false')
+  })
+  const hang = o.closest('.spc-gia-hang')
+  if (hang) { hang.classList.toggle('la-tu', k === 'tu'); hang.style.display = k === 'lh' ? 'none' : '' }
+  o.required = k !== 'lh'          // ô ẩn mà còn "bắt buộc" thì trình duyệt chặn Lưu, không báo được ở đâu
+  onPriceInput(o)
+  if (bam) { danhDauDangNhap(hop); if (k !== 'lh') o.focus() }
 }
 
 // Gợi ý các mức giá shop hay dùng — bấm 1 phát khỏi gõ
@@ -7760,25 +8096,30 @@ function renderPriceChips() {
 
 function setPriceQuick(digits) {
   const el = document.getElementById('fPrice')
-  el.value = GIA_XX.test(digits) ? digits : Number(digits).toLocaleString('vi-VN')
+  if (!GIA_XX.test(digits)) el.value = Number(digits).toLocaleString('vi-VN')   // số: giữ kiểu đang chọn ("Từ" + số)
+  else if (document.getElementById('fGiaLoai')) spDatGia(digits)                 // "Từ 3xx" → nút "Từ" + ô "3xx"
+  else el.value = digits
   onPriceInput(el)
   const ov = el.closest('.modal-overlay')     // bấm chip cũng là "đang nhập dở"
   if (ov) ov.dataset.dirty = '1'
   el.focus()
 }
 
+let _spSaoLucMo = false   // sao "trang chủ" lúc mở form — Lưu chỉ gửi cột featured khi shop đổi sao TRONG form
+let _spPhienAnh = 0       // tăng mỗi lần mở form / tạo mẫu tương tự → ảnh đang tải dở của form trước không lọt vào form sau
 function openModal(id = null) {
+  const p = id ? products.find(x => x.id === id) : null
+  if (id && !p) return
+  _spPhienAnh++
   newImages = []
   document.getElementById('productForm').reset()
   document.getElementById('productId').value = ''
 
-  if (id) {
-    const p = products.find(x => x.id === id)
-    if (!p) return
+  if (p) {
     document.getElementById('modalTitle').textContent = 'Sửa sản phẩm'
     document.getElementById('productId').value   = p.id
     document.getElementById('fName').value        = p.name
-    document.getElementById('fPrice').value       = priceToInput(p.price)
+    spDatGia(p.price)
     renderProductBstChips(bstCuaMau(p.id).map(c => c.id))
     spMoTaDien(p.description)
     document.getElementById('fOrder').value       = p.order_index || 0
@@ -7786,18 +8127,23 @@ function openModal(id = null) {
     newImages = p.images?.length ? [...p.images] : (p.image ? [p.image] : [])
   } else {
     document.getElementById('modalTitle').textContent = 'Thêm sản phẩm'
+    spDatGia('')
     renderProductBstChips([])
     spMoTaDien('')
     // Mẫu mới lên ĐẦU danh sách (cả web lẫn admin) — muốn dời thì dùng nút "Sắp xếp"
     document.getElementById('fOrder').value = Math.min(0, ...products.map(p => p.order_index || 0)) - 1
   }
-  document.getElementById('fXoaMau').style.display = id ? '' : 'none'
-  document.getElementById('fLinkMau').style.display = id ? '' : 'none'
+  _spSaoLucMo = document.getElementById('fFeatured').checked
+  const hien = document.getElementById('fHienWeb')
+  hien.checked = !mauDangAn(p)
+  hien.disabled = !spCoCotAn
+  spVeHien()
+  spChanForm(!!p)
+  const nut = document.getElementById('saveBtn')
+  nut.disabled = false; nut.textContent = 'Lưu'   // lần trước đóng form lúc đang tải ảnh / đang lưu
   renderProductImagesGrid()
   renderPriceChips()
   spGiaNhanh(false, true)
-  onPriceInput(document.getElementById('fPrice'))   // bật/tắt chữ "đ" theo giá đang có
-  datBanPhimGia(_priceIsText(document.getElementById('fPrice').value))   // giá "Từ 3xx" → mở sẵn bàn phím chữ
   spVeSao()
   spVeBstTom()
   spDongBst()
@@ -7822,6 +8168,9 @@ function motDong(s) { return String(s ?? '').replace(/\s+/g, ' ').trim() }
 // Ngôi sao cạnh tên = "Hiện ở trang chủ" (ô tick fFeatured ẩn giữ giá trị thật)
 function spDoiSao() {
   const o = document.getElementById('fFeatured')
+  if (!o.checked && !document.getElementById('fHienWeb').checked) {
+    showToast('Mẫu đang tạm ẩn — bật "Hiện trên web" trước rồi mới đưa lên trang chủ', 'error'); return
+  }
   o.checked = !o.checked
   spVeSao()
   danhDauDangNhap(o)
@@ -7837,6 +8186,58 @@ function spVeSao() {
   nut.classList.toggle('on', on)
   nut.setAttribute('aria-pressed', on ? 'true' : 'false')
   nut.title = on ? 'Đang hiện ở trang chủ — bấm để bỏ' : 'Hiện ở trang chủ (trang chủ có 4 ô)'
+}
+
+// Công tắc "Hiện trên web" (25/12/2026, cột an_khoi_web — SQL 43): tắt = tạm giấu theo mùa, khỏi xoá rồi nhập lại.
+// Mẫu ẩn: biến khỏi trang Sản phẩm, trang chủ, bộ sưu tập, mẫu tương tự; link cũ vẫn mở được (có dòng "shop đang tạm ngừng").
+// Chưa chạy SQL 43 → công tắc khoá, ghi rõ file cần chạy.
+function spVeHien() {
+  const o = document.getElementById('fHienWeb'), tom = document.getElementById('fHienTom')
+  o.closest('.spc-hien')?.classList.toggle('khoa', !spCoCotAn)
+  tom.textContent = !spCoCotAn ? 'Cần chạy file supabase/43_an_mau_gan_anh.sql trước'
+    : o.checked ? 'Khách thấy mẫu này trên web' : 'Đang tạm ẩn — giữ nguyên ảnh, giá, mô tả cho lần sau'
+  tom.classList.toggle('trong', spCoCotAn && !o.checked)
+  const sao = document.getElementById('fFeatured')
+  if (!o.checked && sao.checked) { sao.checked = false; spVeSao() }   // mẫu ẩn thì không nằm trang chủ
+}
+
+// Chân form: mẫu đã có thì hiện Xoá · Chép link · Tạo mẫu tương tự (điện thoại gom vào ⋯); mẫu mới thì không
+function spChanForm(co) {
+  ['fXoaMau', 'fLinkMau', 'fTaoTt', 'fMenuMau'].forEach(k => { document.getElementById(k).style.display = co ? '' : 'none' })
+}
+function spMenuMau() {
+  const id = +document.getElementById('productId').value
+  if (!id) return
+  moBangTruot('Mẫu này', [
+    hangChon('send', 'Chép link gửi khách', 'Dán vào Zalo / Messenger hiện sẵn ảnh + giá', `chepLinkMau(${id})`),
+    hangChon('copy', 'Tạo mẫu tương tự', 'Giữ giá, mô tả, bộ sưu tập — chỉ cần thêm ảnh, sửa tên', 'spTaoTuongTu()'),
+    hangChon('trash', 'Xoá mẫu này', spCoCotAn ? 'Muốn giấu theo mùa thì tắt “Hiện trên web”, khỏi xoá' : 'Đơn hàng cũ không bị ảnh hưởng', 'spXoaTuForm()', 'xoa'),
+  ].join(''))
+}
+
+// Tạo mẫu tương tự (25/12/2026): mẫu mới hay chỉ khác ảnh + tên → đổi NGAY form đang mở thành form thêm mẫu, giữ giá, mô tả,
+// bộ sưu tập. Bỏ ảnh (mẫu mới cần ảnh riêng), bỏ sao trang chủ, mẫu mới lên đầu danh sách. Chưa ghi gì tới khi bấm Lưu.
+function spTaoTuongTu() {
+  if (!document.getElementById('productId').value) return
+  _spPhienAnh++
+  document.getElementById('productId').value = ''
+  document.getElementById('modalTitle').textContent = 'Mẫu mới (chép từ mẫu cũ)'
+  newImages = []
+  renderProductImagesGrid()
+  const ten = document.getElementById('fName')
+  ten.value = motDong(ten.value) + ' (mẫu mới)'
+  spTuCao(ten)
+  document.getElementById('fFeatured').checked = false
+  spVeSao()
+  document.getElementById('fHienWeb').checked = true
+  spVeHien()
+  document.getElementById('fOrder').value = Math.min(0, ...products.map(p => p.order_index || 0)) - 1
+  spChanForm(false)
+  const nut = document.getElementById('saveBtn')
+  nut.disabled = false; nut.textContent = 'Lưu'
+  danhDauDangNhap(ten)
+  document.querySelector('#modal .modal-body')?.scrollTo({ top: 0, behavior: giamChuyenDong() ? 'auto' : 'smooth' })
+  showToast('Đã chép sang mẫu mới — thêm ảnh, sửa tên rồi bấm Lưu')
 }
 
 // Giá hay dùng chỉ hiện khi đang ở ô giá. Rời ô thì chờ một nhịp: bấm chip trên điện thoại
@@ -8003,17 +8404,32 @@ async function luuTtc() {
 function closeModal() { anModal('modal') }
 function closeModalOutside(e) { if (e.target.id === 'modal') closeModal() }
 
+// Tải ảnh mẫu (25/12/2026): nút Lưu khoá + đếm "Đang tải 2/5 ảnh…" (trước bấm Lưu giữa chừng = mẫu thiếu ảnh mà không biết),
+// ảnh nào xong hiện ngay, báo ĐÚNG số ảnh tải được (trước lỗi 2/5 vẫn báo "Upload xong 5 ảnh!"). Đóng form / mở mẫu khác giữa
+// chừng → dừng, ảnh không lọt sang mẫu kia (_spPhienAnh).
 async function handleProductImagesUpload(input) {
   const files = Array.from(input.files)
+  input.value = ''                  // chọn lại đúng ảnh đó lần sau vẫn chạy
   if (!files.length) return
-  showToast('Đang upload…')
-  for (const raw of files) {
-    try { newImages.push(await taiAnhLen('products', raw)) }
-    catch (error) { showToast('Lỗi: ' + error.message, 'error') }
+  const phien = _spPhienAnh, nut = document.getElementById('saveBtn'), loi = []
+  let ok = 0
+  nut.disabled = true
+  danhDauDangNhap(document.getElementById('productImagesGrid'))
+  for (const [i, raw] of files.entries()) {
+    nut.textContent = `Đang tải ${i + 1}/${files.length} ảnh…`
+    try {
+      const url = await taiAnhLen('products', raw)
+      if (phien !== _spPhienAnh) return       // form đã đóng / mở mẫu khác — openModal đã trả nút Lưu như cũ
+      newImages.push(url); ok++
+      renderProductImagesGrid()
+    } catch (error) {
+      if (phien !== _spPhienAnh) return
+      loi.push(error.message)
+    }
   }
-  input.value = ''
-  renderProductImagesGrid()
-  showToast(`Upload xong ${files.length} ảnh!`)
+  nut.disabled = false; nut.textContent = 'Lưu'
+  if (!loi.length) showToast(files.length > 1 ? `Đã tải lên ${ok} ảnh` : 'Đã tải ảnh lên')
+  else showToast(`Tải được ${ok}/${files.length} ảnh — ${loi.length} ảnh lỗi: ${loi[0]}`, 'error')
 }
 
 async function saveProduct(e) {
@@ -8025,16 +8441,21 @@ async function saveProduct(e) {
   // Cột category cũ không còn hiển thị trên web nữa, nhưng vẫn ghi tên BST đầu tiên
   // vào đó để file sao lưu Excel và dữ liệu thô còn đọc được bằng mắt.
   const bstIds = layProductBstChon()
+  const hien = document.getElementById('fHienWeb').checked
+  const sao = document.getElementById('fFeatured').checked && hien
   const data = {
     name:        motDong(document.getElementById('fName').value),
-    price:       priceToSave(document.getElementById('fPrice').value),
+    price:       spGiaGhep(spLoaiGia(), document.getElementById('fPrice').value),
     category:    bstList.find(c => c.id === bstIds[0])?.name || '',
     description: spMoTaGhep(),
     image:       newImages[0] || '',
     images:      newImages,
-    order_index: parseInt(document.getElementById('fOrder').value) || 0,
-    featured:    document.getElementById('fFeatured').checked,
   }
+  // Mẫu mới: ghi số thứ tự (lên đầu) + sao. Sửa mẫu (25/12/2026): KHÔNG gửi lại số thứ tự giữ từ lúc mở form (dời mẫu bằng
+  // "Sắp xếp" khi form đang mở / ở máy kia bị ghi đè về chỗ cũ), sao chỉ gửi khi đổi TRONG form (bấm sao ngoài danh sách không mất)
+  if (!id) { data.order_index = parseInt(document.getElementById('fOrder').value) || 0; data.featured = sao }
+  else if (sao !== _spSaoLucMo) data.featured = sao
+  if (spCoCotAn) data.an_khoi_web = !hien
 
   const { data: row, error } = id
     ? await sb.from('products').update(data).eq('id', id).select().single()
@@ -8058,13 +8479,6 @@ let galleryItems = []
 async function loadGalleryCats() {
   const { data } = await sb.from('gallery_categories').select('*').order('order_index')
   galleryCats = data || []
-  // Đổ vào dropdown "Danh mục ảnh sẽ upload"
-  const sel = document.getElementById('galleryCategory')
-  if (sel) {
-    const cur = sel.value
-    sel.innerHTML = galleryCats.map(c => `<option value="${esc(c.name)}">${esc(c.emoji || '📷')} ${esc(c.name)}</option>`).join('')
-    if (galleryCats.some(c => c.name === cur)) sel.value = cur
-  }
 }
 
 function galleryCatCount(name) {
@@ -8169,14 +8583,89 @@ async function deleteGalleryCat(id) {
   await loadGalleryCats(); await loadGallery()
 }
 
+let kkCoCotMau = false   // database đã có cột gallery.product_id (SQL 43) chưa — chưa thì ô "Mẫu hoa trong ảnh" chỉ nhắc file
+
 async function loadGallery() {
-  await loadGalleryCats()
-  const { data, error } = await sb.from('gallery').select('*').order('order_index')
-  if (error) { document.getElementById('galleryGrid').innerHTML = loadErrorHTML('loadGallery'); return }
-  galleryItems = data || []
-  resetListLimit('gallery')
+  const [res] = await Promise.all([
+    sb.from('gallery').select('*').order('order_index'),
+    loadGalleryCats(),
+    kkTaiDung(),
+  ])
+  if (res.error) { document.getElementById('galleryGrid').innerHTML = loadErrorHTML('loadGallery'); return }
+  galleryItems = res.data || []
+  if (galleryItems.length) kkCoCotMau = 'product_id' in galleryItems[0]
   renderGalleryCatManager()
   renderGalleryGrid()
+}
+
+// ── Ảnh đang dùng ở đâu (25/12/2026) ──
+// 1 FILE ảnh có thể vừa là ảnh Khoảnh khắc vừa là ảnh mẫu hoa / bìa bộ sưu tập / ảnh trong Cài đặt web / ảnh đại diện đơn
+// (form Sản phẩm "chọn ảnh từ Khoảnh khắc" = dùng CHUNG file, không chép). Trước đây xoá ảnh Khoảnh khắc là xoá luôn file
+// → lúc soát 25/12 có 9 mẫu hoa + 1 bìa BST dùng chung file như vậy, xoá là thành ảnh vỡ trên web.
+// _kkDung chỉ để VẼ (huy hiệu "Ảnh mẫu" / "Bìa BST", dòng "Ảnh này cũng đang là…", gợi ý gắn mẫu, ô tìm mẫu);
+// lúc XOÁ thì hỏi lại database ngay lúc đó (kkFileConDung) — không tin bản nạp sẵn.
+let _kkDung = { mau: [], bst: [], web: null }
+async function kkTaiDung() {
+  const [sp, bst, ct] = await Promise.all([
+    sb.from('products').select('*').order('order_index').order('id'),
+    sb.from('collections').select('id, name, cover_url'),
+    sb.from('contact').select('*').eq('id', 1).maybeSingle(),
+  ])
+  _kkDung = { mau: sp.data || [], bst: bst.data || [], web: ct.data || null }
+}
+// Ảnh url đang được dùng ở đâu (ngoài Khoảnh khắc): [{ loai: 'mau' | 'bst' | 'web', ten, id }]
+function kkDungCho(url) {
+  if (!url) return []
+  const r = []
+  _kkDung.mau.forEach(p => { if (p.image === url || (p.images || []).includes(url)) r.push({ loai: 'mau', ten: p.name, id: p.id }) })
+  _kkDung.bst.forEach(c => { if (c.cover_url === url) r.push({ loai: 'bst', ten: c.name, id: c.id }) })
+  if (_kkDung.web && Object.values(_kkDung.web).includes(url)) r.push({ loai: 'web', ten: 'Cài đặt web' })
+  return r
+}
+// → 'ảnh mẫu hoa “Bó Hồng”, ảnh bìa bộ sưu tập “Em Xinh”'. html = true: tên đã esc (dán vào HTML); false: chữ thường (textContent)
+function kkTaDung(ds, html = true) {
+  const e = html ? esc : (x => String(x ?? ''))
+  const ten = x => x.loai === 'mau' ? `ảnh mẫu hoa “${e(x.ten)}”` : x.loai === 'bst' ? `ảnh bìa bộ sưu tập “${e(x.ten)}”` : 'ảnh trong Cài đặt web'
+  return ds.slice(0, 3).map(ten).join(', ') + (ds.length > 3 ? ` và ${ds.length - 3} chỗ khác` : '')
+}
+
+// Hỏi database NGAY lúc xoá: trong các url này, file nào còn được dùng ở chỗ khác (mẫu hoa, bìa BST, Cài đặt web, ảnh đại
+// diện đơn, ảnh Khoảnh khắc khác cùng file). Trả Set url còn dùng; hỏi lỗi → null = KHÔNG xoá file nào (thừa file trong kho
+// không ai thấy, còn hơn ảnh vỡ trên web).
+async function kkFileConDung(urls) {
+  const ds = [...new Set(urls.filter(Boolean))]
+  if (!ds.length) return new Set()
+  const hoi = [
+    sb.from('products').select('image, images'),
+    sb.from('contact').select('*').eq('id', 1).maybeSingle(),
+    sb.from('gallery').select('id, url').in('url', ds),
+  ]
+  if (!bstChuaCaiDat) hoi.push(sb.from('collections').select('cover_url'))
+  for (let i = 0; i < ds.length; i += 20) hoi.push(sb.from('orders').select('id, image').in('image', ds.slice(i, i + 20)))
+  const kq = await Promise.all(hoi)
+  if (kq.some(r => r.error)) return null
+  const dung = new Set(), them = u => { if (ds.includes(u)) dung.add(u) }
+  const [sp, ct, anh, ...con] = kq
+  ;(sp.data || []).forEach(p => { them(p.image); (p.images || []).forEach(them) })
+  if (ct.data) Object.values(ct.data).forEach(them)
+  ;(anh.data || []).forEach(r => them(r.url))
+  con.forEach(r => (r.data || []).forEach(x => { them(x.cover_url); them(x.image) }))
+  return dung
+}
+
+// Xoá ảnh Khoảnh khắc: xoá DÒNG trước (ghiDb kiểm có xoá thật không), rồi mới dọn file nào không còn ai dùng.
+// Trước 25/12/2026 làm ngược lại: xoá file trước, không kiểm gì → file của mẫu hoa / bìa BST dùng chung bị xoá mất,
+// hoặc xoá dòng lỗi (hết phiên đăng nhập) mà file đã mất → ảnh vỡ. Trả { xoa: số ảnh đã xoá, giu: số file giữ lại } | null
+async function kkXoaAnh(ds) {
+  const xong = await ghiDb(sb.from('gallery').delete().in('id', ds.map(ph => ph.id)).select('id'), 'xoá ảnh')
+  if (!xong) return null
+  const daXoa = new Set(xong.map(r => r.id))
+  const urls = [...new Set(ds.filter(ph => daXoa.has(ph.id)).map(ph => ph.url).filter(Boolean))]
+  const conDung = await kkFileConDung(urls)
+  const kho = SUPABASE_URL + '/storage/v1/object/public/images/'
+  const xoaFile = conDung ? urls.filter(u => !conDung.has(u) && u.startsWith(kho)) : []
+  if (xoaFile.length) await sb.storage.from('images').remove(xoaFile.flatMap(fileTrongKho))   // lỗi dọn file: chỉ thừa file trong kho
+  return { xoa: daXoa.size, giu: conDung ? urls.filter(u => conDung.has(u)).length : 0 }
 }
 
 // ── Album (Khoảnh khắc theo album) ──
@@ -8190,23 +8679,25 @@ function kkDanhSachAlbum() {
 }
 function kkVe() {
   const trongAlbum = kkAlbum !== null
+  if (!trongAlbum && kkChon) { kkChon = false; gallerySel.clear() }
   document.getElementById('kkAlbums').style.display = trongAlbum ? 'none' : ''
   document.getElementById('kkTrong').style.display = trongAlbum ? '' : 'none'
   document.getElementById('kkBack').style.display = trongAlbum ? '' : 'none'
-  document.getElementById('kkUpBtn').style.display = trongAlbum ? '' : 'none'
-  document.getElementById('kkSuaAlbum').style.display = trongAlbum ? 'none' : ''
-  document.getElementById('kkUpTo').style.display = kkAlbum === 'all' ? '' : 'none'
   const c = galleryCats.find(x => x.name === kkAlbum)
   document.getElementById('kkTitle').textContent = !trongAlbum ? 'Khoảnh khắc'
     : kkAlbum === 'all' ? 'Tất cả ảnh' : `${c?.emoji || '📷'} ${kkAlbum}`
   const n = !trongAlbum ? galleryItems.length : galleryFilteredList().length
   document.getElementById('kkDem').textContent = `${n} ảnh`
-  // Nút ＋ nổi (điện thoại): chỉ khi đang ở trong 1 album
+  // "Chọn" chỉ có trong 1 album có ảnh; đang chọn thì cất nút Tải ảnh (máy tính) + nút ＋ nổi (điện thoại)
+  const chon = document.getElementById('kkChonBtn')
+  chon.style.display = trongAlbum && n ? '' : 'none'
+  chon.classList.toggle('on', kkChon)
+  chon.innerHTML = kkChon ? `${ic('check')}Xong` : 'Chọn'
+  document.getElementById('kkUpBtn').style.display = kkChon ? 'none' : ''
   const fab = document.getElementById('fabAdd')
-  const dangTab = document.getElementById('panelGallery').style.display !== 'none'
-  if (fab && dangTab) {
-    fab.style.display = trongAlbum ? '' : 'none'
-    document.body.classList.toggle('dang-co-nut-noi', trongAlbum)
+  if (fab && document.getElementById('panelGallery').style.display !== 'none') {
+    fab.style.display = kkChon ? 'none' : ''
+    document.body.classList.toggle('dang-co-nut-noi', !kkChon)
   }
   if (!trongAlbum) veAlbums()
 }
@@ -8233,20 +8724,80 @@ function veAlbums() {
 function kkMoAlbum(ten) {
   kkAlbum = ten
   galleryFilterCat = ten || 'all'
-  // Tải ảnh trong 1 album → ảnh tự vào album đó
-  const sel = document.getElementById('galleryCategory')
-  if (ten && ten !== 'all' && sel) {
-    if (![...sel.options].some(o => o.value === ten)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(ten)}">${esc(ten)}</option>`)
-    sel.value = ten
-  }
+  kkChon = false
   clearGallerySel()           // đổi album thì bỏ chọn (tránh xoá nhầm ảnh không nhìn thấy)
   document.querySelector('.content')?.scrollTo(0, 0)
 }
-function kkTaiAnh() {
-  if (kkAlbum === 'all' && !document.getElementById('galleryCategory').value) {
-    showToast('Chưa có album nào — tạo album trước nhé', 'error'); kkQuanLyAlbum(); return
+
+// Tải ảnh (25/12/2026): nút luôn có (trước chỉ hiện khi đã vào 1 album). Trong 1 album → ảnh vào thẳng album đó;
+// ở danh sách album / "Tất cả ảnh" → chọn ảnh xong hỏi "Đưa N ảnh vào album nào?" (nhớ album vừa dùng, tạo album mới ngay tại chỗ).
+let _kkFileCho = [], _kkAlbumChon = '', _kkXemTruoc = []
+function kkTaiAnh() { document.getElementById('galleryInput').click() }
+function kkDaChonFile(input) {
+  const files = Array.from(input.files || [])
+  input.value = ''                       // chọn lại đúng ảnh đó lần sau vẫn chạy
+  if (!files.length) return
+  if (kkAlbum && kkAlbum !== 'all') { handleGalleryUpload(files, kkAlbum); return }
+  kkHoiAlbum(files)
+}
+function kkHoiAlbum(files) {
+  _kkFileCho = files
+  let cuoi = ''
+  try { cuoi = localStorage.getItem('lt_kkAlbumCuoi') || '' } catch (_) {}
+  const ds = kkDanhSachAlbum()
+  _kkAlbumChon = ds.includes(cuoi) ? cuoi : ds[0] || ''
+  _kkXemTruoc.forEach(u => URL.revokeObjectURL(u))
+  _kkXemTruoc = files.slice(0, 5).map(f => URL.createObjectURL(f))
+  moBangTruot(`Đưa ${files.length} ảnh vào album nào?`, `
+    <p class="bang-truot-mo-ta">Lần sau tự chọn sẵn album vừa dùng.</p>
+    <div class="kk-up-anh">${_kkXemTruoc.map(u => `<img src="${u}" alt="">`).join('')}${files.length > 5 ? `<span>+${files.length - 5}</span>` : ''}</div>
+    <div class="chon-chips" id="kkUpAlb"></div>
+    <div class="kk-alb-moi" id="kkAlbMoi">
+      <input type="text" id="kkAlbMoiTen" maxlength="40" placeholder="Tên album mới, VD: Hoa cưới" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();kkTaoAlbumNhanh()}">
+      <button type="button" class="btn-outline" onclick="kkTaoAlbumNhanh()">Tạo</button>
+    </div>
+    <button type="button" class="btn-green bang-truot-nut" id="kkUpNut" onclick="kkUpXacNhan()">${ic('upload')}Tải ${files.length} ảnh lên</button>`)
+  kkVeUpAlb()
+  if (!ds.length) kkUpAlbumMoi()        // chưa có album nào → mở sẵn ô tạo album
+}
+function kkVeUpAlb() {
+  const el = document.getElementById('kkUpAlb')
+  if (!el) return
+  el.innerHTML = kkDanhSachAlbum().map((ten, i) => {
+    const c = galleryCats.find(x => x.name === ten), on = ten === _kkAlbumChon
+    return `<button type="button" class="fx-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="kkUpChon(${i})">${esc(c?.emoji || '📷')} ${esc(ten)}</button>`
+  }).join('') + `<button type="button" class="fx-chip" onclick="kkUpAlbumMoi()">${ic('plus')}Album mới</button>`
+  document.getElementById('kkUpNut').disabled = !_kkAlbumChon
+}
+function kkUpChon(i) { _kkAlbumChon = kkDanhSachAlbum()[i] || ''; kkVeUpAlb() }
+function kkUpAlbumMoi() {
+  const o = document.getElementById('kkAlbMoi')
+  o.classList.add('mo')
+  o.querySelector('input').focus()
+}
+async function kkTaoAlbumNhanh() {
+  const o = document.getElementById('kkAlbMoiTen'), ten = o.value.trim()
+  if (!ten) { baoLoiO(o, 'Nhập tên album'); return }
+  const trung = galleryCats.find(c => c.name.toLowerCase() === ten.toLowerCase())
+  if (!trung) {
+    const maxOrder = galleryCats.reduce((m, c) => Math.max(m, c.order_index || 0), 0)
+    const moi = await ghiDb(sb.from('gallery_categories').insert({ name: ten, emoji: '📷', order_index: maxOrder + 1 }).select('id'), 'tạo album')
+    if (!moi) return
+    await loadGalleryCats()
+    if (!galleryCats.some(c => c.name === ten)) galleryCats.push({ id: moi[0]?.id, name: ten, emoji: '📷', order_index: maxOrder + 1 })
   }
-  document.getElementById('galleryInput').click()
+  _kkAlbumChon = trung ? trung.name : ten
+  o.value = ''
+  document.getElementById('kkAlbMoi').classList.remove('mo')
+  kkVeUpAlb()
+}
+function kkUpXacNhan() {
+  const ten = _kkAlbumChon, files = _kkFileCho
+  if (!ten || !files.length) return
+  try { localStorage.setItem('lt_kkAlbumCuoi', ten) } catch (_) {}
+  _kkFileCho = []
+  dongBangTruot()
+  handleGalleryUpload(files, ten)
 }
 function kkQuanLyAlbum() {
   renderGalleryCatManager()
@@ -8288,31 +8839,36 @@ function renderGalleryGrid() {
   renderGalleryFilterChips()
   kkVe()
   const grid = document.getElementById('galleryGrid')
-  if (!galleryItems.length) {
-    grid.innerHTML = '<div class="empty-state">Chưa có ảnh nào. Bấm "Tải ảnh lên" để thêm.</div>'
-    return
-  }
+  grid.classList.toggle('dang-chon', kkChon)
   const filtered = galleryFilteredList()
   if (!filtered.length) {
-    grid.innerHTML = '<div class="empty-state">Album này chưa có ảnh. Bấm "Tải ảnh lên" để thêm.</div>'
+    grid.innerHTML = `<div class="empty-state">${galleryItems.length ? 'Album này chưa có ảnh.' : 'Chưa có ảnh nào.'} Bấm "Tải ảnh lên" để thêm.</div>`
+    kkVeThanhChon()
     return
   }
-  const { shown } = limitList('gallery', filtered)
-  // Thẻ giờ CHỈ CÒN ẢNH. Chú thích + danh mục + xóa chuyển hết vào màn chi tiết —
-  // để ngoài lưới thì mỗi thẻ cao gấp đôi mà vẫn khó đọc.
-  grid.innerHTML = shown.map(ph => `
-<div class="gallery-admin-item${gallerySel.has(ph.id) ? ' gal-sel' : ''}${_justUploaded.has(ph.id) ? ' gal-fresh' : ''}" data-id="${ph.id}"
-     ondragover="galleryDragOver(event)" ondragleave="galleryDragLeave(event)" ondrop="galleryDrop(event, ${ph.id})">
-  <div class="gallery-drag" draggable="true" title="Bấm để mở · kéo để sắp xếp"
-       onclick="openGalItem(${ph.id})"
-       ondragstart="galleryDragStart(event, ${ph.id})" ondragend="galleryDragEnd(event)">
-    <img ${srcNho(ph.url, 400)} alt="${esc(ph.caption || '')}" draggable="false">
-    <button type="button" class="gal-tick" aria-label="Chọn ảnh"
+  // Cuộn liền 1 mạch, KHÔNG chia trang nữa (25/12/2026): ảnh nhỏ tự tải dần khi cuộn tới (loading=lazy). Chia trang thì
+  // "Lên đầu" / kéo-thả không với được ảnh ở trang 2, 3. Đang Chọn: bấm ảnh = chọn, tắt kéo-thả (máy tính).
+  // Thẻ CHỈ CÓ ẢNH — chú thích, album, mẫu hoa, xoá nằm trong màn chi tiết.
+  const keo = id => kkChon ? '' : ` draggable="true" ondragstart="galleryDragStart(event, ${id})" ondragend="galleryDragEnd(event)"`
+  const tha = id => kkChon ? '' : ` ondragover="galleryDragOver(event)" ondragleave="galleryDragLeave(event)" ondrop="galleryDrop(event, ${id})"`
+  grid.innerHTML = filtered.map(ph => {
+    const dung = kkDungCho(ph.url), sel = gallerySel.has(ph.id)
+    // Huy hiệu: file này cũng là ảnh mẫu hoa / bìa bộ sưu tập / ảnh trong Cài đặt web (xoá ở đây chỉ gỡ khỏi Khoảnh khắc)
+    const huy = dung.some(x => x.loai === 'mau') ? `${ic('flower')}Ảnh mẫu` : dung.some(x => x.loai === 'bst') ? `${ic('layers')}Bìa BST` : dung.length ? `${ic('img')}Ảnh web` : ''
+    return `
+<div class="gallery-admin-item${sel ? ' gal-sel' : ''}${_justUploaded.has(ph.id) ? ' gal-fresh' : ''}" data-id="${ph.id}"${tha(ph.id)}>
+  <div class="gallery-drag"${keo(ph.id)} title="${kkChon ? 'Bấm để chọn' : 'Bấm để mở · kéo để sắp xếp'}"
+       onclick="${kkChon ? `toggleGallerySel(${ph.id})` : `openGalItem(${ph.id})`}">
+    <img ${srcNho(ph.url, 400)} alt="${esc(ph.caption || '')}" draggable="false" loading="lazy">
+    <button type="button" class="gal-tick" aria-label="Chọn ảnh" aria-pressed="${sel}"
             onclick="event.stopPropagation(); toggleGallerySel(${ph.id})">${ic('check')}</button>
-    ${kkAlbum === 'all' ? `<span class="gal-cat-badge">${esc(ph.category || 'Chưa phân loại')}</span>` : ''}
+    ${kkAlbum === 'all' ? `<span class="gal-cat-badge">${esc(ph.category || 'Chưa có album')}</span>` : ''}
     ${ph.caption ? `<span class="gal-cap">${esc(ph.caption)}</span>` : ''}
+    ${huy ? `<span class="kk-anh-mau">${huy}</span>` : ''}
   </div>
-</div>`).join('') + ((h => h ? `<div class="ca-hang">${h}</div>` : '')(thanhTrangList('gallery', 'renderGalleryGrid', 'ảnh')))
+</div>`
+  }).join('')
+  kkVeThanhChon()
 }
 
 // Danh sách ảnh đang hiện theo bộ lọc — dùng chung cho lưới và cho nút ← → ở chi tiết
@@ -8323,7 +8879,11 @@ function galleryFilteredList() {
 }
 
 // ── Chi tiết một ảnh ──────────────────────────────────────────
+// Chú thích (hiện dưới ảnh khi khách phóng to) · Album (chip, thay ô chọn thả xuống) · Mẫu hoa trong ảnh. Lưu 1 lần bằng nút Lưu
+// (hoặc tự lưu khi bấm ← → sang ảnh khác). "Đang dùng cho" báo file này cũng là ảnh mẫu hoa / bìa → nút Xoá thành "Gỡ khỏi Khoảnh khắc".
 let _giId = null
+let _giAlbum = '', _giAlbumDs = []   // album đang chọn (chưa lưu) + danh sách chip đang vẽ
+let _giMau = null                    // id mẫu hoa gắn với ảnh (gallery.product_id) đang chọn — chưa lưu
 
 function openGalItem(id) {
   const ph = galleryItems.find(x => x.id === id)
@@ -8334,13 +8894,14 @@ function openGalItem(id) {
   document.getElementById('giTitle').textContent = `Ảnh ${i + 1}/${list.length}`
   document.getElementById('giImg').src = ph.url
   document.getElementById('giCaption').value = ph.caption || ''
-
-  // Ảnh mang danh mục cũ đã bị xóa khỏi danh sách → vẫn cho hiện, đừng nuốt mất
-  const names = galleryCats.map(c => c.name)
-  const opts = ph.category && !names.includes(ph.category) ? [ph.category, ...names] : names
-  document.getElementById('giCategory').innerHTML = opts.map(c =>
-    `<option value="${esc(c)}" ${ph.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')
-
+  _giAlbum = ph.category || ''
+  giVeAlbum()
+  _giMau = ph.product_id ?? null
+  giVeMau()
+  const dung = kkDungCho(ph.url)
+  document.getElementById('giDung').innerHTML = dung.length ? `<div class="gi-dung">${ic('info')}<span>Ảnh này cũng đang là
+    <b>${kkTaDung(dung)}</b>. Xoá ở đây chỉ gỡ khỏi Khoảnh khắc — ở đó vẫn giữ nguyên.</span></div>` : ''
+  document.getElementById('giXoa').innerHTML = `${ic('trash')}${dung.length ? 'Gỡ khỏi Khoảnh khắc' : 'Xoá ảnh'}`
   document.getElementById('giPrev').disabled = i <= 0
   document.getElementById('giNext').disabled = i >= list.length - 1
   const ov = document.getElementById('galItemModal')
@@ -8354,19 +8915,78 @@ function closeGalItem() {
   _giId = null
 }
 
-// Lưu chú thích + danh mục. close=true thì đóng luôn, false là đang sang ảnh khác.
-async function saveGalItem(close) {
-  if (_giId == null) return
-  const caption = document.getElementById('giCaption').value.trim()
-  const category = document.getElementById('giCategory').value
-  const ph = galleryItems.find(x => x.id === _giId)
-  const changed = ph && (ph.caption !== caption || ph.category !== category)
+// Album dạng chip. Ảnh mang album cũ đã xoá khỏi danh sách → vẫn có chip (kkDanhSachAlbum gom cả album "lạc"), đừng nuốt mất
+function giVeAlbum() {
+  _giAlbumDs = kkDanhSachAlbum()
+  document.getElementById('giAlbum').innerHTML = _giAlbumDs.map((ten, i) => {
+    const c = galleryCats.find(x => x.name === ten), on = ten === _giAlbum
+    return `<button type="button" class="fx-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="giChonAlbum(${i})">${esc(c?.emoji || '📷')} ${esc(ten)}</button>`
+  }).join('') || '<span class="gi-goi-y">Chưa có album nào — tạo ở “Thêm / sửa album”.</span>'
+}
+function giChonAlbum(i) {
+  _giAlbum = _giAlbumDs[i] || ''
+  giVeAlbum()
+  danhDauDangNhap(document.getElementById('giAlbum'))
+}
 
+// ── Mẫu hoa trong ảnh (25/12/2026, gallery.product_id — SQL 43) ──
+// Khách phóng to ảnh trên trang Khoảnh khắc thấy thẻ nhỏ: ảnh + tên + giá mẫu + "Xem mẫu" (js/main.js, openGalleryLightbox);
+// nút "Đặt mẫu này" trong khung phóng to đặt ĐÚNG mẫu đó. Ảnh trùng file với ảnh 1 mẫu → gợi ý gắn mẫu đó, 1 chạm.
+function giVeMau() {
+  const o = document.getElementById('giMau')
+  if (!kkCoCotMau) {
+    o.innerHTML = `<div class="gi-mau-khoa">${ic('info')}<span>Cần chạy file <b>supabase/43_an_mau_gan_anh.sql</b> trước — xong là gắn được
+      mẫu hoa cho ảnh, khách phóng to ảnh sẽ thấy giá + nút “Xem mẫu”.</span></div>`
+    return
+  }
+  const anh = p => p && p.image ? `<img ${srcNho(p.image, 100)} alt="">` : `<span class="gi-mau-trong">${ic('flower')}</span>`
+  if (_giMau != null) {
+    const mau = _kkDung.mau.find(p => p.id === _giMau)
+    o.innerHTML = `<div class="gi-mau-the">${anh(mau)}<span><b>${mau ? esc(mau.name) : 'Mẫu #' + esc(_giMau)}</b><small>${mau ? fmtPriceText(mau.price) + ' · ' : ''}${
+      mau && mauDangAn(mau) ? 'mẫu đang tạm ẩn — khách chưa thấy nút' : 'khách phóng to ảnh sẽ thấy nút “Xem mẫu”'}</small></span>
+      <button type="button" onclick="giBoMau()">Bỏ</button></div>`
+    return
+  }
+  const ph = galleryItems.find(x => x.id === _giId)
+  const goiY = ph ? kkDungCho(ph.url).find(x => x.loai === 'mau') : null
+  o.innerHTML = goiY
+    ? `<button type="button" class="gi-mau-goi-y" onclick="giGanMau(${goiY.id})">${ic('flower')}<span>Ảnh này là ảnh của mẫu <b>${esc(goiY.ten)}</b> — bấm để gắn
+        <small>Khách phóng to ảnh trên web sẽ thấy giá + nút “Xem mẫu”</small></span></button>
+       <button type="button" class="link-xanh gi-mau-khac" onclick="giTimMau()">Mẫu khác…</button>`
+    : `<button type="button" class="gi-mau-chon" onclick="giTimMau()">${ic('plus')}<span>Gắn mẫu hoa<small>Khách phóng to ảnh sẽ thấy giá + nút “Xem mẫu”</small></span></button>`
+}
+function giGanMau(id) { _giMau = id; giVeMau(); danhDauDangNhap(document.getElementById('giMau')) }
+function giBoMau() { _giMau = null; giVeMau(); danhDauDangNhap(document.getElementById('giMau')) }
+// Bảng tìm mẫu (nằm trên khung chi tiết ảnh) — tìm không dấu như ô tìm tab Sản phẩm
+function giTimMau() {
+  moBangTruot('Ảnh này là mẫu hoa nào?', `<p class="bang-truot-mo-ta">Khách phóng to ảnh trên web sẽ thấy tên, giá mẫu và nút “Xem mẫu”.</p>
+    <input type="search" id="giTimO" class="filter-search" placeholder="Tìm mẫu — gõ không dấu cũng ra" autocomplete="off" oninput="giVeTimMau()">
+    <div id="giTimDs" class="gi-tim-ds"></div>`)
+  giVeTimMau()
+}
+function giVeTimMau() {
+  const q = (document.getElementById('giTimO')?.value || '').trim()
+  const ds = _kkDung.mau.filter(p => !q || khopTim(q, `${p.name || ''} ${p.description || ''}`)).slice(0, 40)
+  document.getElementById('giTimDs').innerHTML = ds.length ? ds.map(p => `<button type="button" class="gi-tim-hang" onclick="dongBangTruot();giGanMau(${p.id})">${
+    p.image ? `<img ${srcNho(p.image, 100)} alt="" loading="lazy">` : `<span class="gi-mau-trong">${ic('flower')}</span>`}<span><b>${esc(p.name)}</b><small>${
+    fmtPriceText(p.price)}${mauDangAn(p) ? ' · đang tạm ẩn' : ''}</small></span></button>`).join('')
+    : '<div class="empty-state">Không thấy mẫu khớp.</div>'
+}
+
+// Lưu chú thích + album + mẫu hoa. close=true thì đóng luôn, false là đang sang ảnh khác. Trả false nếu lưu lỗi.
+async function saveGalItem(close) {
+  if (_giId == null) return true
+  const ph = galleryItems.find(x => x.id === _giId)
+  if (!ph) return true
+  const doi = {}
+  const caption = document.getElementById('giCaption').value.trim()
+  if ((ph.caption || '') !== caption) doi.caption = caption
+  if (_giAlbum && (ph.category || '') !== _giAlbum) doi.category = _giAlbum
+  if (kkCoCotMau && (ph.product_id ?? null) !== _giMau) doi.product_id = _giMau
+  const changed = Object.keys(doi).length > 0
   if (changed) {
-    const { error } = await sb.from('gallery').update({ caption, category }).eq('id', _giId)
-    if (error) { showToast('Lỗi: ' + error.message, 'error'); return }
-    ph.caption = caption
-    ph.category = category
+    if (!(await ghiDb(sb.from('gallery').update(doi).eq('id', _giId).select('id'), 'lưu ảnh'))) return false
+    Object.assign(ph, doi)
   }
   document.getElementById('galItemModal').dataset.dirty = ''
   if (close) {
@@ -8375,85 +8995,118 @@ async function saveGalItem(close) {
   }
   renderGalleryGrid()
   renderGalleryCatManager()
+  return true
 }
 
 // Sang ảnh trước/sau — LƯU TRƯỚC rồi mới chuyển, nếu không thì đặt chú thích
-// cho cả loạt ảnh sẽ mất trắng mỗi lần bấm mũi tên.
+// cho cả loạt ảnh sẽ mất trắng mỗi lần bấm mũi tên. Lưu lỗi → đứng lại ảnh này.
 async function galItemStep(dir) {
   const list = galleryFilteredList()
   const i = list.findIndex(x => x.id === _giId)
   const next = list[i + dir]
   if (!next) return
-  await saveGalItem(false)
+  if (!(await saveGalItem(false))) return
   openGalItem(next.id)
 }
 
+// Đóng chi tiết SAU khi xoá xong (trước 25/12: đóng trước rồi mới hỏi — bấm "Huỷ" là mất luôn chú thích đang gõ dở)
 async function deleteGalItemFromDetail() {
   const id = _giId
   if (id == null) return
-  closeGalItem()
-  await deleteGalleryItem(id)
+  if (await deleteGalleryItem(id)) { document.getElementById('galItemModal').dataset.dirty = ''; closeGalItem() }
 }
 
-// ── Chọn nhiều ảnh → xóa / đổi danh mục một lượt ──────────────
-// Dọn 10 ảnh trước đây là 10 lần bấm ✕ kèm 10 lần xác nhận.
+// ── Chọn nhiều ảnh → lên đầu / đổi album / xoá một lượt ──────────────
+// Chế độ "Chọn" (25/12/2026; trước ô tick luôn nằm trên mọi ảnh, chạm lệch là chọn nhầm + thanh đen có ô chọn thả xuống):
+// bấm "Chọn" → ô tick hiện, bấm ảnh = chọn, thanh dưới đáy: Lên đầu · Đổi album · Xoá. "Xong" / đổi album / đổi tab = thoát.
 const gallerySel = new Set()
 const _justUploaded = new Set()   // để gắn nhãn "MỚI" cho ảnh vừa upload
+let kkChon = false
 
-function toggleGallerySel(id) {
-  gallerySel.has(id) ? gallerySel.delete(id) : gallerySel.add(id)
+function kkBatChon() {
+  kkChon = !kkChon
+  gallerySel.clear()
   renderGalleryGrid()
-  syncGalleryBulkBar()
+}
+
+// Chọn / bỏ 1 ảnh: đổi đúng thẻ đó (không vẽ lại cả lưới — 80 ảnh vẽ lại mỗi lần chạm là giật)
+function toggleGallerySel(id) {
+  const on = !gallerySel.has(id)
+  on ? gallerySel.add(id) : gallerySel.delete(id)
+  const the = document.querySelector(`#galleryGrid .gallery-admin-item[data-id="${id}"]`)
+  if (the) { the.classList.toggle('gal-sel', on); the.querySelector('.gal-tick')?.setAttribute('aria-pressed', on) }
+  else renderGalleryGrid()
+  kkVeThanhChon()
 }
 
 function clearGallerySel() {
   gallerySel.clear()
   renderGalleryGrid()
-  syncGalleryBulkBar()
 }
 
-function syncGalleryBulkBar() {
-  const bar = document.getElementById('galBulkBar')
-  if (!bar) return
-  bar.classList.toggle('show', gallerySel.size > 0)
-  document.getElementById('galBulkCount').textContent = `${gallerySel.size} ảnh`
-  const sel = document.getElementById('galBulkCat')
-  if (sel) sel.innerHTML = '<option value="">Chuyển sang…</option>' +
-    galleryCats.map(c => `<option value="${esc(c.name)}">${esc(c.emoji || '📷')} ${esc(c.name)}</option>`).join('')
+function kkVeThanhChon() {
+  const t = document.getElementById('kkChonThanh')
+  if (!t) return
+  const mo = kkChon && kkAlbum !== null && document.getElementById('panelGallery').style.display !== 'none'
+  t.classList.toggle('mo', mo)
+  if (!mo) { t.innerHTML = ''; return }
+  const n = gallerySel.size, tat = n ? '' : ' disabled'
+  t.innerHTML = `<b aria-live="polite">${n ? `Đã chọn ${n}` : 'Chạm ảnh để chọn'}</b>
+    <button type="button" onclick="kkLenDauAnh()"${tat}>${ic('up')}Lên đầu</button>
+    <button type="button" onclick="kkDoiAlbumChon()"${tat}>${ic('tag')}Đổi album</button>
+    <button type="button" class="xoa" onclick="kkXoaChon()"${tat}>${ic('trash')}Xoá</button>`
 }
 
-async function bulkMoveGallery() {
-  const cat = document.getElementById('galBulkCat').value
-  if (!cat) { showToast('Chọn danh mục muốn chuyển sang', 'error'); return }
+// Đưa ảnh đã chọn lên đầu (giữ thứ tự giữa chúng) — khách thấy đầu tiên, cả ở album lẫn mục "Tất cả"
+async function kkLenDauAnh() {
+  const chon = galleryItems.filter(ph => gallerySel.has(ph.id))
+  if (!chon.length) return
+  galleryItems.splice(0, galleryItems.length, ...chon, ...galleryItems.filter(ph => !gallerySel.has(ph.id)))
+  gallerySel.clear(); kkChon = false
+  renderGalleryGrid()
+  document.querySelector('.content')?.scrollTo({ top: 0, behavior: giamChuyenDong() ? 'auto' : 'smooth' })
+  await persistGalleryOrder(`Đã đưa ${chon.length} ảnh lên đầu — khách thấy đầu tiên`)
+}
+
+function kkDoiAlbumChon() {
+  const n = gallerySel.size
+  if (!n) return
+  const ds = kkDanhSachAlbum()
+  const chip = ds.map((ten, i) => {
+    if (ten === kkAlbum) return ''
+    const c = galleryCats.find(x => x.name === ten)
+    return `<button type="button" class="fx-chip" onclick="dongBangTruot();bulkMoveGallery(kkDanhSachAlbum()[${i}])">${esc(c?.emoji || '📷')} ${esc(ten)}</button>`
+  }).join('')
+  moBangTruot(`Chuyển ${n} ảnh sang album`, `<p class="bang-truot-mo-ta">${kkAlbum === 'all' ? 'Ảnh đã chọn chuyển hết sang album bạn chọn.' : 'Ảnh rời album này, sang album bạn chọn.'}</p>
+    <div class="chon-chips">${chip || '<span class="gi-goi-y">Chưa có album khác — tạo thêm ở “Thêm / sửa album”.</span>'}</div>`)
+}
+
+async function bulkMoveGallery(cat) {
   const ids = [...gallerySel]
-  const { error } = await sb.from('gallery').update({ category: cat }).in('id', ids)
-  if (error) { showToast('Lỗi: ' + error.message, 'error'); return }
+  if (!cat || !ids.length) return
+  if (!(await ghiDb(sb.from('gallery').update({ category: cat }).in('id', ids).select('id'), 'chuyển album'))) return
   galleryItems.forEach(ph => { if (gallerySel.has(ph.id)) ph.category = cat })
-  clearGallerySel()
-  showToast(`Đã chuyển ${ids.length} ảnh sang "${cat}"`)
+  gallerySel.clear(); kkChon = false
   renderGalleryGrid()
   renderGalleryCatManager()
+  showToast(`Đã chuyển ${ids.length} ảnh sang “${cat}”`)
 }
 
-async function bulkDeleteGallery() {
-  const ids = [...gallerySel]
+async function kkXoaChon() {
+  const chon = galleryItems.filter(ph => gallerySel.has(ph.id))
+  if (!chon.length) return
+  const dung = chon.filter(ph => kkDungCho(ph.url).length).length
   if (!(await askConfirm({
-    title: `Xóa ${ids.length} ảnh?`,
-    message: 'Các ảnh này sẽ bị xóa khỏi Khoảnh khắc và kho lưu trữ. Không lấy lại được.',
-    okLabel: `Xóa ${ids.length} ảnh`,
+    title: `Xoá ${chon.length} ảnh khỏi Khoảnh khắc?`,
+    message: !dung ? 'Ảnh bị xoá hẳn khỏi kho lưu trữ, không lấy lại được.'
+      : `${dung} ảnh đang dùng ở chỗ khác (ảnh mẫu hoa / ảnh bìa…) → chỉ gỡ khỏi Khoảnh khắc, ở chỗ kia vẫn giữ nguyên.` +
+        (chon.length > dung ? ` ${chon.length - dung} ảnh còn lại bị xoá hẳn khỏi kho, không lấy lại được.` : ''),
+    okLabel: `Xoá ${chon.length} ảnh`,
   }))) return
-
-  // Xóa file trong kho trước, rồi mới xóa bản ghi — ngược lại sẽ mất đường dẫn file
-  const paths = galleryItems
-    .filter(ph => gallerySel.has(ph.id) && ph.url)
-    .flatMap(ph => fileTrongKho(ph.url))
-  if (paths.length) await sb.storage.from('images').remove(paths)
-
-  const { error } = await sb.from('gallery').delete().in('id', ids)
-  if (error) { showToast('Lỗi: ' + error.message, 'error'); return }
-  gallerySel.clear()
-  syncGalleryBulkBar()
-  showToast(`Đã xóa ${ids.length} ảnh`)
+  const kq = await kkXoaAnh(chon)
+  if (!kq) return
+  gallerySel.clear(); kkChon = false
+  showToast(kq.giu ? `Đã xoá ${kq.xoa} ảnh — ${kq.giu} ảnh vẫn giữ ở mẫu hoa / bìa` : `Đã xoá ${kq.xoa} ảnh`)
   loadGallery()
 }
 
@@ -8499,66 +9152,77 @@ async function galleryDrop(e, targetId) {
   await persistGalleryOrder()
 }
 
-async function persistGalleryOrder() {
+async function persistGalleryOrder(bao) {
   const updates = []
   galleryItems.forEach((ph, i) => {
     if (ph.order_index !== i) { ph.order_index = i; updates.push({ id: ph.id, order_index: i }) }
   })
-  if (!updates.length) return
+  if (!updates.length) { if (bao) showToast(bao); return }
   const results = await Promise.all(
     updates.map(u => sb.from('gallery').update({ order_index: u.order_index }).eq('id', u.id))
   )
   const failed = results.find(r => r.error)
   if (failed) { showToast('Lỗi lưu thứ tự: ' + failed.error.message, 'error'); return }
-  showToast('Đã lưu thứ tự ảnh!')
+  showToast(bao || 'Đã lưu thứ tự ảnh!')
 }
 
-async function handleGalleryUpload(files) {
-  if (!files.length) return
-  const category = document.getElementById('galleryCategory').value
+// Tải ảnh vào 1 album. Ảnh mới lên ĐẦU (trước đẩy xuống cuối → ảnh vừa up nằm tận cuối, không thấy để đặt chú thích).
+// 25/12/2026: kiểm ghi dòng (trước lỗi ghi dòng vẫn đếm là xong, file nằm thừa trong kho), lỗi thì dọn file vừa tải,
+// báo ĐÚNG số ảnh tải được. Tải từ danh sách album → xong mở luôn album đó cho thấy ảnh mới.
+async function handleGalleryUpload(files, category) {
+  files = Array.from(files || [])
+  if (!files.length || !category) return
   const progress = document.getElementById('uploadProgress')
   const fill     = document.getElementById('progressFill')
   const text     = document.getElementById('progressText')
   progress.style.display = 'block'
+  fill.style.width = '0%'
+  kkChon = false; gallerySel.clear()
 
-  // Ảnh mới lên ĐẦU. Trước đây đẩy xuống cuối → với 60 ảnh chia trang 20, ảnh vừa
-  // up nằm tận trang 3, không thấy để đặt chú thích. Trừ đi cả lô rồi tăng dần
-  // để thứ tự trong lô vẫn đúng như lúc chọn file.
+  // Trừ đi cả lô rồi tăng dần để thứ tự trong lô vẫn đúng như lúc chọn file
   const minOrder = galleryItems.reduce((m, ph) => Math.min(m, ph.order_index ?? 0), 0)
   let nextOrder = minOrder - files.length
   _justUploaded.clear()
-  let done = 0
-  for (const raw of Array.from(files)) {
-    const publicUrl = await taiAnhLen('gallery', raw).catch(() => null)
-    if (publicUrl) {
-      const { data: added } = await sb.from('gallery')
-        .insert({ url: publicUrl, caption: '', category, order_index: nextOrder++ })
-        .select('id').single()
-      if (added) _justUploaded.add(added.id)
-    }
+  let done = 0, ok = 0
+  const loi = []
+  for (const raw of files) {
+    text.textContent = `Đang tải ${done + 1}/${files.length} ảnh vào “${category}”…`
+    try {
+      const url = await taiAnhLen('gallery', raw)
+      const { data: added, error } = await sb.from('gallery')
+        .insert({ url, caption: '', category, order_index: nextOrder++ }).select('id').single()
+      if (error || !added) {
+        loi.push(error ? error.message : 'chưa ghi được')
+        sb.storage.from('images').remove(fileTrongKho(url))   // file vừa tải mà không ghi được dòng → dọn, khỏi nằm thừa
+      } else { _justUploaded.add(added.id); ok++ }
+    } catch (e) { loi.push(e.message) }
     done++
     fill.style.width = `${(done / files.length) * 100}%`
-    text.textContent = `Đã upload ${done}/${files.length} ảnh…`
   }
 
   progress.style.display = 'none'
-  document.getElementById('galleryInput').value = ''
-  showToast(`Upload xong ${done} ảnh!`)
+  if (!loi.length) showToast(`Đã tải ${ok} ảnh vào “${category}”`)
+  else showToast(`Tải được ${ok}/${files.length} ảnh — ${loi.length} ảnh lỗi: ${loi[0]}`, 'error')
+  if (ok && kkAlbum === null) { kkAlbum = category; galleryFilterCat = category }
   loadGallery()
 }
 
 // (Đã bỏ updateCaption / updateCategory — chú thích và danh mục giờ sửa
 //  trong màn chi tiết ảnh qua saveGalItem, không còn ô nhập ngoài lưới.)
 
+// Trả true nếu đã xoá (chi tiết ảnh dùng để biết có đóng không)
 async function deleteGalleryItem(id) {
-  if (!(await askConfirm({ title: 'Xóa ảnh này?', message: 'Ảnh sẽ bị xóa khỏi Khoảnh khắc và kho lưu trữ.', okLabel: 'Xóa ảnh' }))) return
   const ph = galleryItems.find(x => x.id === id)
-  if (ph?.url) {
-    await sb.storage.from('images').remove(fileTrongKho(ph.url))
-  }
-  if (!(await ghiDb(sb.from('gallery').delete().eq('id', id).select('id'), 'xoá ảnh'))) return
-  showToast('Đã xóa ảnh')
+  if (!ph) return false
+  const dung = kkDungCho(ph.url)
+  if (!(await askConfirm(dung.length
+    ? { title: 'Gỡ ảnh khỏi Khoảnh khắc?', message: `Ảnh này đang là ${kkTaDung(dung, false)} — chỉ gỡ khỏi Khoảnh khắc, ở đó vẫn giữ nguyên.`, okLabel: 'Gỡ khỏi Khoảnh khắc' }
+    : { title: 'Xoá ảnh này?', message: 'Ảnh bị xoá khỏi Khoảnh khắc và kho lưu trữ, không lấy lại được.', okLabel: 'Xoá ảnh' }))) return false
+  const kq = await kkXoaAnh([ph])
+  if (!kq) return false
+  showToast(kq.giu ? 'Đã gỡ khỏi Khoảnh khắc — ảnh ở chỗ kia vẫn giữ nguyên' : 'Đã xoá ảnh')
   loadGallery()
+  return true
 }
 
 // ── Contact ──────────────────────────────────────

@@ -478,6 +478,25 @@ function soGiaDau(raw) {
   return m ? parseInt(m[1].replace(/\D/g, ''), 10) : NaN
 }
 
+// ─── Tầm giá (24/12/2026; chuyển từ main.js sang đây 25/12/2026) ─────────────
+// Web khách: nút lọc tầm giá trang Sản phẩm + link san-pham?gia=400-500. Admin tab Sản phẩm: hàng "Tầm giá" + nút "Chép link"
+// gửi khách → DÙNG CHUNG đúng các tầm này thì link admin chép mở ra đúng nhóm mẫu shop đang xem. Xét SỐ ĐẦU của giá
+// (soGiaDau): "Từ 500.000" → 500.000 → tầm 400–500k. Giá không phải số tiền ("Liên hệ", "Từ 2xx") không thuộc tầm nào.
+// Nút của web nằm sẵn trong san-pham.html (data-gia = khoá dưới đây) — đổi tầm giá thì sửa cả ở đó.
+const TAM_GIA = {
+  'duoi-300': { ten: 'dưới 300k', co: n => n < 300000 },
+  '300-400':  { ten: '300–400k',  co: n => n >= 300000 && n < 400000 },
+  '400-500':  { ten: '400–500k',  co: n => n >= 400000 && n <= 500000 },
+  'tren-500': { ten: 'trên 500k', co: n => n > 500000 },
+}
+function laTamGia(k) { return Object.prototype.hasOwnProperty.call(TAM_GIA, k) }   // link gõ ?gia=__proto__ không làm hỏng trang
+function giaMau(p) { const n = soGiaDau(p && p.price); return n >= 1000 ? n : NaN }
+
+// Mẫu shop tắt "Hiện trên web" ở admin (cột products.an_khoi_web, SQL 43 — 25/12/2026): web khách KHÔNG hiện ở danh sách,
+// trang chủ, mẫu liên quan, số mẫu của bộ sưu tập, giá "chỉ từ…"; trang chi tiết vẫn mở được (link cũ khách còn giữ). Chưa chạy
+// SQL 43 thì chưa có cột → coi như mẫu nào cũng hiện. Admin dùng chung hàm này cho nhãn "Đang ẩn khỏi web".
+function mauDangAn(p) { return !!p && p.an_khoi_web === true }
+
 // ─── Thông tin chung cho MỌI mẫu hoa (02/10/2026) ─────────────
 // Các dòng hiện dưới mọi mẫu ở trang chi tiết (duyệt ảnh, COD…). Shop sửa ở admin → tab Sản phẩm →
 // nút "Thông tin chung"; lưu ở cột contact.thong_tin_chung (mỗi dòng 1 ý, SQL 28).

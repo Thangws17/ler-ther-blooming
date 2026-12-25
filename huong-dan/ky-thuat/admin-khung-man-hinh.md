@@ -89,6 +89,12 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
   lớn / số lẻ). Gõ đơn giá là số tiền đầu form tự điền (SL × giá); sửa dòng cũ không có SL thì hiện 1.
 - **Nút thao tác trong danh sách admin dùng `nutTT(ten, nhan, onclick, {xoa, tat})`**: máy tính chỉ hiện biểu
   tượng (rê chuột ra tên), thẻ điện thoại `.mc-actions` hiện cả chữ. Đừng viết lại nút "✏️ Sửa / 🗑 Xóa" kiểu cũ.
+- **Bảng trượt dùng chung (25/12/2026, mục JS "Bảng trượt dùng chung")**: `moBangTruot(tên, html)` / `dongBangTruot()` /
+  `hangChon(icon, chữ, giải thích, onclick, cls)` — 1 khung `#bangTruot` (`.modal-box.bang-truot`, điện thoại = tấm trượt từ
+  đáy như mọi modal). Đặt SAU `#modal` trong trang → mở được NGAY TRÊN form mẫu / chi tiết ảnh, Esc đóng nó trước. Đang dùng
+  cho: nút ⋯ tab Sản phẩm + form mẫu, hỏi album khi tải ảnh, đổi album ảnh đã chọn, tìm mẫu hoa cho ảnh. Thêm danh sách chọn
+  mới thì DÙNG LẠI bảng này, đừng tạo modal riêng. Chữ shop gõ (tên album…) đi vào onclick bằng CHỈ SỐ (`kkUpChon(i)`), không
+  nhét chuỗi (test-bao-mat có bước mở từng bảng với dữ liệu độc + kiểm bảng thật sự đã vẽ — `chuaVe`).
 - **Ô tìm `.filter-search`: luật `:focus` chỉ được đổi `background-color`, KHÔNG viết tắt `background:` (22/12/2026)** — kính
   lúp là `background-image` của ô; `.filter-search:focus { background: #fff }` xoá luôn ảnh → bấm vào ô là kính lúp biến mất, ở MỌI
   tab (lỗi có từ lâu, shop chụp màn hình báo). Nút × của ô `type="search"` tự vẽ cùng tông (`::-webkit-search-cancel-button`,

@@ -90,6 +90,7 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | "Thông tin chung" dưới mọi mẫu (COD, ảnh duyệt, theo size, tặng túi + thiệp) sửa ở admin, không ghi cứng | 02/10/2026 |
 | Shop **KHÔNG còn giao miễn phí**: web không ghi "miễn phí" giao hàng ở đâu cả (trang chủ ghi "giao tận nơi"). Phí ngoại thành để "liên hệ báo phí", **không ghi số cụ thể** | 24/12/2026 |
 | **Hoa cưới chỉ nhận người quen** → không quảng cáo hoa cưới (hay hoa để bàn) trên web | 24/12/2026 |
+| Admin **Sản phẩm + Khoảnh khắc làm gọn** (giữ bố cục danh sách, shop duyệt bản so sánh, "làm luôn cả 2 đợt"): mẫu theo mùa **tắt "Hiện trên web"** thay vì xoá; ảnh Khoảnh khắc **gắn được mẫu hoa** (khách bấm "Xem mẫu"); xoá ảnh Khoảnh khắc **không xoá file** đang dùng ở mẫu hoa / bìa BST | 25/12/2026 |
 
 ## Cách làm việc với Claude
 

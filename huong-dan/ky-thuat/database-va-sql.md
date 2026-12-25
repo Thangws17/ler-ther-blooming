@@ -73,3 +73,9 @@ Bảng, hàm SQL, luật bảo mật, cách viết/chạy file SQL, sao lưu. Đ
   (15/35), chốt trưng bày (38) đều hỏi hàm này → khoá theo hết. File 40 thêm `phien_2_lop()` (chỉ `authenticated` gọi được,
   chỉ trả tình trạng của chính người hỏi) để admin biết file đã chạy. **Mất điện thoại**: câu `delete from auth.mfa_factors …`
   trong khung đầu file 40 → ai vào được Supabase là gỡ được 2 lớp, nên tài khoản Supabase phải bật 2 lớp (huong-dan/07).
+- **SQL 43 (25/12/2026): `products.an_khoi_web` + `gallery.product_id` — 2 cột "có thể chưa có".** Admin dò cột bằng dòng
+  đầu tiên đã tải (`spCoCotAn = 'an_khoi_web' in products[0]`, `kkCoCotMau = 'product_id' in galleryItems[0]`): chưa có thì KHOÁ
+  công tắc / ô kèm tên file và Lưu KHÔNG gửi cột đó (gửi cột chưa có = database báo lỗi, mất cả lần lưu). Web: chỗ nào hỏi
+  `select` có tên cột này phải có đường lùi khi chưa chạy (`docMauNhe` hỏi lại không có `an_khoi_web`); chỗ khác dùng `select('*')`
+  rồi `mauDangAn(p)` (`p.an_khoi_web === true` — không có cột = mẫu đang hiện). Xoá mẫu thì ảnh gắn mẫu tự bỏ gắn
+  (`on delete set null`). Thêm chỗ lọc mẫu mới ở web → nhớ bỏ mẫu ẩn (xem web-khach.md "Mẫu tạm ẩn").

@@ -989,6 +989,103 @@ const soCot = el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(B
     try { localStorage.removeItem('lt_chuTC') } catch (_) {}
   }
 
+  // ── 9. Mẫu tạm ẩn + mẫu hoa trong ảnh (SQL 43, 25/12/2026) — database GIẢ (test/gia-lap-sb.js), không đọc dữ liệu thật ──
+  nhom('9. Mẫu tạm ẩn khỏi web + ảnh Khoảnh khắc gắn mẫu hoa (SQL 43)')
+  {
+    // Mẫu 2: gắn sao trang chủ, nằm trong BST Trông Trăng, giá rẻ nhất (300k) — nhưng shop đã tắt "Hiện trên web"
+    const duLieu = () => {
+      const { bang: dl } = duLieuMau()
+      dl.products.forEach(p => { p.an_khoi_web = p.id === 2 })
+      dl.products[1].price = '300,000đ'
+      dl.gallery.forEach(g => { g.product_id = g.id === 101 ? 1 : g.id === 102 ? 2 : null })
+      return dl
+    }
+    // Trang đã vẽ bằng dữ liệu thật → thay database giả, xoá bộ nhớ tạm của main.js rồi vẽ lại
+    const giaLap = (T, dl) => { giaLapSb(T.w, dl); T.w.eval('_bstReady = null; _mauNhe = null; _mauCuaAnh = {}') }
+    const hrefThe = el => [...el.querySelectorAll('.product-card a[href^="chi-tiet"]')].map(a => a.getAttribute('href')).filter((x, i, a) => a.indexOf(x) === i)
+
+    const S = await moTrang('san-pham', 390)
+    giaLap(S, duLieu())
+    await S.w.loadProducts(); await cho(150)
+    test('[mẫu ẩn] trang Sản phẩm: mẫu đang tắt "Hiện trên web" không có thẻ', () =>
+      bang(hrefThe(S.id('productsGrid')), ['chi-tiet?id=1', 'chi-tiet?id=3', 'chi-tiet?id=4']))
+    test('[mẫu ẩn] bộ sưu tập không đếm mẫu ẩn; nút tầm giá không đếm mẫu ẩn (mẫu 2 giá 300k)', () => {
+      bang(S.w.bstMauIds(6), [1])
+      bang(+S.d.querySelector('.gia-chip[data-gia="300-400"] .gia-dem')?.textContent, 0)
+    })
+    S.f.remove()
+
+    const H = await moTrang('', 390)
+    giaLap(H, duLieu())
+    await Promise.all([H.w.loadFeatured(), H.w.loadHeroPriceHint()]); await cho(150)
+    test('[mẫu ẩn] trang chủ: mẫu ẩn có sao vẫn KHÔNG lên mục nổi bật', () => bang(hrefThe(H.id('featuredGrid')), ['chi-tiet?id=1']))
+    test('[mẫu ẩn] "Hoa tươi chỉ từ …" không lấy giá của mẫu ẩn', () => {
+      if (!/chỉ từ 600\.000đ/.test(H.id('heroPriceHint').textContent)) throw new Error(H.id('heroPriceHint').textContent)
+    })
+    H.f.remove()
+
+    const C = await moTrang('chi-tiet?id=2', 390)
+    giaLap(C, duLieu())
+    await C.w.loadProductDetail(); await cho(300)
+    test('[mẫu ẩn] link cũ khách còn giữ vẫn mở được trang mẫu, có dòng "shop đang tạm ngừng" + link xem mẫu đang có', () => {
+      const tb = C.d.querySelector('.detail-tam-an')
+      if (!tb || !/tạm ngừng/.test(tb.textContent)) throw new Error(tb ? tb.textContent : 'không có dòng tạm ngừng')
+      bang(tb.querySelector('a')?.getAttribute('href'), 'san-pham')
+    })
+    test('[mẫu ẩn] Google: mẫu ẩn báo "hết hàng" (OutOfStock), không báo còn hàng', () =>
+      bang(JSON.parse(C.id('ttGoogle').textContent).offers?.availability, 'https://schema.org/OutOfStock'))
+    C.f.remove()
+
+    const C1 = await moTrang('chi-tiet?id=1', 390)
+    giaLap(C1, duLieu())
+    await C1.w.loadProductDetail(); await cho(400)
+    test('[mẫu ẩn] mẫu đang hiện: không có dòng tạm ngừng; "Mẫu tương tự" bỏ mẫu ẩn (mẫu 2 cùng bộ mà vẫn không hiện)', () => {
+      bang(!!C1.d.querySelector('.detail-tam-an'), false)
+      const ds = hrefThe(C1.id('relatedGrid'))
+      if (!ds.length || ds.includes('chi-tiet?id=2') || ds.includes('chi-tiet?id=1')) throw new Error(JSON.stringify(ds))
+    })
+    test('[mẫu ẩn] Google: mẫu đang hiện vẫn "còn hàng"', () =>
+      bang(JSON.parse(C1.id('ttGoogle').textContent).offers?.availability, 'https://schema.org/InStock'))
+    C1.f.remove()
+
+    for (const rong of [390, 1280]) {
+      const K = await moTrang('khoanh-khac', rong)
+      const dl = duLieu()
+      giaLap(K, dl)
+      await K.w.loadGallery(); await cho(250)
+      K.d.querySelector('#galleryGrid .gallery-item')?.click(); await cho(150)
+      const lb = () => K.d.querySelector('.lightbox')
+      test(`[ảnh gắn mẫu ${rong}px] phóng to ảnh có gắn mẫu → thẻ nhỏ: tên + giá + "Xem mẫu" dẫn đúng trang mẫu`, () => {
+        const the = lb()?.querySelector('.lightbox-mau')
+        if (!the || getComputedStyle(the).display === 'none') throw new Error('không có thẻ mẫu')
+        bang([the.querySelector('b').textContent, the.querySelector('i').textContent, the.querySelector('em').textContent, the.getAttribute('href')],
+          ['Mẫu 1', K.w.fmtPrice('600,000đ'), 'Xem mẫu', 'chi-tiet?id=1'])
+        bang(lb().classList.contains('co-mau'), true)
+      })
+      test(`[ảnh gắn mẫu ${rong}px] thẻ mẫu + nút đặt nằm trọn trong màn, không đè lên nhau`, () => {
+        const a = lb().querySelector('.lightbox-mau').getBoundingClientRect(), b = lb().querySelector('.lightbox-bar').getBoundingClientRect()
+        bang([a.left >= 0, a.right <= K.w.innerWidth, a.top >= 0, b.bottom <= K.w.innerHeight + 1, a.bottom <= b.top + 1 || a.top >= b.bottom - 1], [true, true, true, true, true])
+      })
+      if (rong === 390) {
+        test('[ảnh gắn mẫu] thẻ mẫu có tên đọc được (trình đọc màn hình)', () => bang(lb().querySelector('.lightbox-mau').getAttribute('aria-label'), 'Xem mẫu Mẫu 1'))
+        lb().querySelector('.lightbox-next').click(); await cho(80)
+        test('[ảnh gắn mẫu] sang ảnh gắn mẫu đang ẩn → KHÔNG có thẻ mẫu', () =>
+          bang([lb().classList.contains('co-mau'), getComputedStyle(lb().querySelector('.lightbox-mau')).display], [false, 'none']))
+        lb().querySelector('.lightbox-next').click(); await cho(80)
+        test('[ảnh gắn mẫu] ảnh chưa gắn mẫu → không có thẻ (như trước)', () => bang(lb().classList.contains('co-mau'), false))
+        lb().querySelector('.lightbox-prev').click(); await cho(40); lb().querySelector('.lightbox-prev').click(); await cho(80)
+        K.w.dangTrungBay = () => false   // kiểm FORM — kể cả khi shop đang bật chế độ trưng bày trên web thật
+        lb().querySelector('.lightbox-order').click(); await cho(500)
+        test('[ảnh gắn mẫu] "Đặt mẫu này" → form đặt hoa mang ĐÚNG mẫu đã gắn (đơn có mã mẫu → database tự điền giá niêm yết)', () => {
+          bang([K.w.eval('_orderProduct.id'), K.w.eval('_orderProduct.name')], [1, 'Mẫu 1'])
+          bang(K.d.querySelector('#orderModalBody .om-price')?.textContent, K.w.fmtPrice('600,000đ'))
+        })
+        K.w.closeOrderModal()
+      }
+      K.f.remove()
+    }
+  }
+
   const tk = document.getElementById('tongket')
   tk.className = soFail ? 'fail-box' : 'ok-box'
   tk.textContent = soFail ? '✕ ' + soFail + ' ca FAIL / ' + (soOk + soFail) + ' ca' : '✓ Tất cả ' + soOk + ' ca đều PASS'

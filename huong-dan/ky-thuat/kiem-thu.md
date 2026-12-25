@@ -49,9 +49,18 @@ mấy trang test chạy trong trình duyệt (vẫn server 8765 đó):
   hàng Khoảnh khắc trang chủ, trang mẫu (nút dưới giá, laptop 1366×657 thấy nút ở màn đầu, "Gửi cho bạn" ra link `/mau/<id>`,
   2 câu hỏi đáp giống hệt trang Chính sách, câu Phí giao = `contact.policy_delivery`, JSON-LD + canonical), hỏi sớm dữ liệu
   chỉ 1 lần / trang (đếm bằng `performance.getEntriesByType('resource')` — bài test tự hỏi database thì đếm TRƯỚC), link chia
-  sẻ `mau/<id>.html` + `sitemap.xml` + `/mau/<id>` chưa có trang (404.html) vẫn về đúng mẫu
+  sẻ `mau/<id>.html` + `sitemap.xml` + `/mau/<id>` chưa có trang (404.html) vẫn về đúng mẫu.
+  Mục 9 (25/12/2026, SQL 43, DATABASE GIẢ trên trang đã mở thật — thay `sb` rồi xoá bộ nhớ tạm `_bstReady`, `_mauNhe`,
+  `_mauCuaAnh` của main.js rồi gọi lại loader): mẫu tạm ẩn biến khỏi trang Sản phẩm / trang chủ / "Mẫu tương tự" / số mẫu
+  BST / giá "chỉ từ", trang mẫu ẩn còn mở được (dòng tạm ngừng + OutOfStock), ảnh Khoảnh khắc gắn mẫu → thẻ "Xem mẫu" (nằm
+  trọn màn 390 + 1280, không đè nút đặt), ảnh gắn mẫu ẩn không có thẻ, "Đặt mẫu này" đặt đúng mẫu
 - `/test/test-admin-giao-dien.html` — admin × 2 khổ (390/1280) với DATABASE GIẢ (`test/gia-lap-sb.js`): từng tab không
-  lỗi / không tràn, số đỏ, nút ＋ nổi, dải nhắc đầu Đơn hàng, Lịch giao, chi phí, bộ sưu tập, album, nguyên liệu, cảnh báo nhập dở
+  lỗi / không tràn, số đỏ, nút ＋ nổi, dải nhắc đầu Đơn hàng, Lịch giao, chi phí, bộ sưu tập, album, nguyên liệu, cảnh báo nhập dở.
+  25/12/2026: nhóm 9 + 9b (Khoảnh khắc: tải ảnh hỏi album, chế độ Chọn, xoá ảnh dùng chung file KHÔNG xoá file, chi tiết ảnh +
+  gắn mẫu hoa), nhóm 10d (Sản phẩm: Bán chạy, Tầm giá + chép link nhóm, chạm để dời, kiểu giá, Hiện trên web, mẫu tương tự,
+  tải ảnh). Database giả KHÔNG xoá dòng thật (delete chỉ ghi nhật ký) → nhánh "file không ai dùng" thử bằng cách thay
+  `kkFileConDung`; database giả không có cột `an_khoi_web` / `product_id` = "chưa chạy SQL 43", thêm cột vào dòng giả rồi
+  `loadProducts()` = "đã chạy"
 - `/test/test-cu-phap.html` — biên dịch thử toàn bộ JS (web + admin) + kiểm MỤC LỤC đầu admin không lỗi thời. Chạy sau mọi lần sửa file lớn
 - `/test/test-bao-mat.html` — nhồi MÃ ĐỘC vào mọi ô dữ liệu (database giả) rồi mở mọi tab/form admin + mọi trang web:
   không mã nào chạy, không thẻ lạ / link `javascript:` / onclick bị phá chuỗi; chữ siêu dài / ô trống không làm tràn;
@@ -75,7 +84,9 @@ Ngoài 15 trang test, `chay-tat-ca.py` còn kiểm **file `.md`** (xem bẫy Jek
 CÙNG bộ ca giá với test-web-khach (sửa 1 bộ ca thì sửa cả 2), có file workflow, `_config.yml` giấu `cong-cu`.
 
 Công cụ xem thử (không phải test, không tự chấm điểm):
-- `/test/xem-admin.html?v=…` — admin với dữ liệu giả (danh sách `?v=` ở đầu file).
+- `/test/xem-admin.html?v=…` — admin với dữ liệu giả (danh sách `?v=` ở đầu file). Mặc định = ĐÃ chạy SQL 43 (1 mẫu ẩn, 2 ảnh
+  gắn mẫu); thêm `&c43=0` để xem lúc chưa chạy. Màn Sản phẩm / Khoảnh khắc làm gọn: `sploc`, `spban`, `sptc`, `spmenu`, `spdoi`,
+  `spmm`, `span`, `kkct`, `kkgy`, `kkc`, `kkup`.
 - `/test/xem-web.html?trang=…` — web khách mở sẵn form đặt hoa / màn "Đã nhận đơn" (không gửi đơn thật).
 
 ## Bẫy khi viết test

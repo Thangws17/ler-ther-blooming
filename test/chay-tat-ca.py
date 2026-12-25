@@ -117,6 +117,9 @@ def kiem_cong_cu_chia_se():
     cap = cc.tach_caption('“Nắng sớm”\nhồng · cúc\nNgọt — dịu.\nPhù hợp tặng mẹ.')
     if not cap or (cap['biet_danh'], cap['thanh_phan'], cap['chu_khoa']) != ('Nắng sớm', ['hồng', 'cúc'], 'Ngọt — dịu.'):
         loi.append(f'tach_caption sai: {cap}')
+    # Mẫu ẩn khỏi web (an_khoi_web, SQL 43) không vào sitemap; chưa có cột (chưa chạy SQL 43) = mẫu nào cũng vào
+    if cc.ids_so_do([{'id': 3}, {'id': 9, 'an_khoi_web': True}, {'id': 5, 'an_khoi_web': False}, {'id': '7'}]) != [7, 5, 3]:
+        loi.append('ids_so_do chưa bỏ đúng mẫu đang ẩn khỏi web')
     if not os.path.isfile(os.path.join(goc, '.github', 'workflows', 'trang-chia-se.yml')):
         loi.append('thiếu .github/workflows/trang-chia-se.yml (GitHub không tự tạo trang chia sẻ mỗi sáng)')
     with open(os.path.join(goc, '_config.yml'), encoding='utf-8') as f:

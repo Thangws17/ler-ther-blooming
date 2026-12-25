@@ -270,3 +270,15 @@ Trang khách xem: đọc dữ liệu, bảo mật CSP, đo lường, bộ sưu t
 - **Hàng 4 ảnh Khoảnh khắc trên trang chủ (`loadKhoanhKhacMoi`, `#kkSection`, 24/12/2026)**: 4 ảnh đầu theo `order_index` (đúng thứ tự
   shop xếp ở admin → Khoảnh khắc), bấm mở trang Khoảnh khắc; chưa có ảnh thì gỡ cả mục. `.kk-o` KHÔNG được đặt `background`
   (đè mất hiệu ứng khung chờ `.sk-box`).
+- **Mẫu tạm ẩn (`mauDangAn(p)` ở js/dungchung.js, cột `products.an_khoi_web` — SQL 43, 25/12/2026)**: shop tắt "Hiện trên
+  web" trong form mẫu. MỌI chỗ liệt kê mẫu phải bỏ mẫu ẩn: trang Sản phẩm (`allProducts`), trang chủ nổi bật (`loadFeatured`
+  lọc RỒI mới cắt 4), "Mẫu tương tự" (`loadRelated` hỏi dư 12 rồi lọc), số mẫu + ảnh bìa mượn của BST (`datMauAn` →
+  `_mauAnIds` → `bstMauIds`; trang nào có danh sách mẫu phải gọi `datMauAn` TRƯỚC khi vẽ BST), giá "chỉ từ…" (`docMauNhe`),
+  preload ảnh trong `<head>` san-pham.html, trang chia sẻ `/mau/` + `sitemap.xml` (`cong-cu/tao-trang-chia-se.py`, `ids_so_do`).
+  Trang chi tiết mẫu ẩn VẪN MỞ được (link cũ khách còn giữ): dòng `.detail-tam-an` "shop đang tạm ngừng" + JSON-LD
+  `OutOfStock`. Thêm chỗ mới liệt kê mẫu → nhớ lọc.
+- **Ảnh Khoảnh khắc gắn mẫu hoa (`gallery.product_id`, SQL 43, 25/12/2026)**: `loadGallery` vẽ lưới xong mới `taiMauCuaAnh()`
+  (hỏi riêng các mẫu được gắn — không đổi câu hỏi gallery mà `<head>` hỏi sớm). Phóng to ảnh có gắn mẫu (mẫu không ẩn) → thẻ
+  `.lightbox-mau` (ảnh nhỏ + tên + giá + "Xem mẫu" → `chi-tiet?id=`), lớp `.co-mau` trên `.lightbox`; dựng bằng `textContent`
+  như phần còn lại của trình xem ảnh. "Đặt mẫu này" (`orderFromGalleryPhoto`) đặt ĐÚNG mẫu đã gắn (đơn mang mã mẫu → database
+  tự điền giá niêm yết); ảnh chưa gắn thì như cũ (ghi chú "Mẫu ảnh Khoảnh khắc: …").

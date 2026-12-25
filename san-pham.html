@@ -57,11 +57,14 @@
       document.head.appendChild(l);
     }
     // Trang Sản phẩm: danh sách mẫu + bộ sưu tập (lọc); ảnh 4 thẻ đầu — chỉ khi xem mặc định (link ?bst / ?gia / ?sap đổi thứ tự)
-    var ds = doc('products?select=*&order=order_index.asc');
+    // Mẫu trùng số thứ tự → id nhỏ trước (order_index.asc,id.asc — GIỐNG câu main.js + admin, 25/12/2026); mẫu shop tắt "Hiện trên
+    // web" (an_khoi_web, SQL 43) không có thẻ → không xin ảnh
+    var ds = doc('products?select=*&order=order_index.asc,id.asc');
     doc('collections?select=*&order=order_index.asc');
     doc('collection_products?select=collection_id%2Cproduct_id');
     if (!/[?&](bst|gia|sap)=/.test(location.search)) ds.then(function (kq) {
-      if (kq && Array.isArray(kq.data)) kq.data.slice(0, 4).forEach(function (p) { taiTruocAnh(anhNhoSom(p.image)); });
+      if (kq && Array.isArray(kq.data)) kq.data.filter(function (p) { return p.an_khoi_web !== true; }).slice(0, 4)
+        .forEach(function (p) { taiTruocAnh(anhNhoSom(p.image)); });
     });
   })();
   </script>

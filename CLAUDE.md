@@ -12,7 +12,7 @@ Tài liệu (11/10/2026 sắp xếp lại):
   shop đã chốt ở `06-quyet-dinh-da-chot.md` (đọc trước khi đề xuất đổi hướng).
 - [huong-dan/ky-thuat/](huong-dan/ky-thuat/) — chi tiết kỹ thuật + **mọi bẫy đã gặp** (tách từ file này). Danh sách
   tiêu đề ở mục "Bẫy đã biết" bên dưới: sửa phần nào thì ĐỌC file chủ đề đó trước.
-- [supabase/README.md](supabase/README.md) — 42 file SQL: làm gì, loại nào, đã chạy chưa.
+- [supabase/README.md](supabase/README.md) — 43 file SQL: làm gì, loại nào, đã chạy chưa.
 
 ## Lệnh thường dùng
 
@@ -107,6 +107,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Mail nhắc trước giờ giao 2 tiếng
 - Sao lưu Excel (`admin/xlsx.js` + `taiSaoLuu()` trong admin)
 - `la_quan_tri()` có ở CẢ file 24 lẫn 40 — sửa thì sửa cả hai, y hệt nhau (23/12/2026, xác thực 2 lớp)
+- SQL 43 (25/12/2026): `products.an_khoi_web` + `gallery.product_id` là cột CÓ THỂ CHƯA CÓ — admin dò từ dòng đầu đã tải, chưa có thì khoá ô + Lưu không gửi cột
 
 **[Web khách (7 trang + js/main.js)](huong-dan/ky-thuat/web-khach.md)**
 - Web khách cũng có CSP bằng `<meta>` (08/10/2026)
@@ -145,6 +146,8 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Lọc tầm giá `TAM_GIA` + `?gia=` / `?sap=gia` (24/12/2026); "Giá thấp trước" xếp lại thẻ cũ, không vẽ lại
 - Link chia sẻ `/mau/<id>` (24/12/2026): `cong-cu/tao-trang-chia-se.py` + GitHub chạy mỗi sáng, ảnh JPEG 1200×630; `sitemap.xml` đừng sửa tay; `hien_gia` Python = bản sao `hienGia`
 - Trang chi tiết: nút đặt ngay dưới giá, "Gửi cho bạn", Cách đặt + Hỏi đáp (2 câu giống hệt `#hoi-dap` Chính sách), JSON-LD `#ttGoogle` (24/12/2026)
+- Mẫu tạm ẩn (`mauDangAn`, SQL 43, 25/12/2026): MỌI chỗ liệt kê mẫu phải lọc (danh sách, trang chủ, mẫu tương tự, số mẫu BST, giá "chỉ từ", preload, `/mau/` + sitemap); trang chi tiết vẫn mở (dòng tạm ngừng + OutOfStock)
+- Ảnh Khoảnh khắc gắn mẫu hoa (`gallery.product_id`): thẻ "Xem mẫu" trong trình xem ảnh (`taiMauCuaAnh`, dựng bằng `textContent`), "Đặt mẫu này" đặt đúng mẫu (25/12/2026)
 
 **[Admin — khung màn hình, iPhone, ô nhập, form](huong-dan/ky-thuat/admin-khung-man-hinh.md)**
 - Admin có CSP bằng thẻ `<meta>`
@@ -159,6 +162,7 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Đừng đặt `position: sticky` cho phần tử nằm TRONG `.content`
 - Popover tự vẽ lại khi bấm (lịch ‹ ›) + trình xử lý "bấm ra ngoài thì đóng" = lỗi tự đóng
 - Thanh tab dưới đáy `.bottom-tabs` (điện thoại) cùng luật với `.admin-topbar`
+- Bảng trượt dùng chung `moBangTruot` / `hangChon` (25/12/2026): danh sách chọn mới (menu ⋯, chọn album, tìm mẫu…) dùng lại, đừng tạo modal riêng; chữ shop gõ vào onclick bằng CHỈ SỐ
 - Tên class đặt lên `<body>` không được trùng class dùng cho phần tử
 - `<td>` không được `display:flex`
 - Form Thêm đơn + Thêm chi phí kiểu mới
@@ -178,8 +182,10 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Số đỏ trên biểu tượng
 - Tab Tổng quan đã BỎ (06/11/2026) — dải nhắc đầu Đơn hàng thay thế
 - Danh sách Đơn hàng kiểu gọn + đơn sắp giao lên đầu (06/11/2026)
-- Khoảnh khắc trong admin theo ALBUM
-- Tab Sản phẩm kiểu danh sách gọn (24/09/2026)
+- Khoảnh khắc trong admin theo ALBUM — làm gọn 25/12/2026: tải ảnh hỏi album, chế độ Chọn, chi tiết ảnh (chip album + Mẫu hoa trong ảnh)
+- ⚠️ Xoá ảnh Khoảnh khắc KHÔNG được xoá file còn dùng ở mẫu hoa / bìa BST / Cài đặt web / đơn (`kkXoaAnh` hỏi lại database qua `kkFileConDung`, 25/12/2026)
+- Tab Sản phẩm kiểu danh sách gọn (24/09/2026) — làm gọn 25/12/2026: Bán chạy 30 ngày, Tầm giá dùng chung `TAM_GIA` + chép link nhóm, Sắp xếp chạm để dời, kiểu giá 3 nút, Hiện trên web, Tạo mẫu tương tự
+- ⚠️ Lưu mẫu cũ KHÔNG gửi lại `order_index`, chỉ gửi `featured` khi đổi sao trong form (`_spSaoLucMo`) — trước form cũ đè thứ tự / sao vừa đổi (25/12/2026)
 - Tab Khách hàng kiểu danh bạ gọn (24/09/2026)
 - Chọn mẫu hoa khi lên đơn chỉ lấy giá khi là số tiền thuần
 - Bảng mã QR mở được từ 2 nơi (09/10/2026)

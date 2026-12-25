@@ -16,7 +16,7 @@ Làm gì, theo thứ tự:
      (Zalo / Facebook không dùng nhầm ảnh cũ đã nhớ).
   3. Viết trang  mau/<id>.html  (chỉ ghi khi nội dung đổi).
   4. Xoá trang + ảnh của mẫu đã xoá (link cũ vẫn chạy: 404.html chuyển /mau/<id> sang trang mẫu → "Sản phẩm không tồn tại").
-  5. Viết lại  sitemap.xml : 6 trang chính + trang của từng mẫu (chi-tiet?id=…).
+  5. Viết lại  sitemap.xml : 6 trang chính + trang của từng mẫu (chi-tiet?id=…) — trừ mẫu shop đang ẩn khỏi web (ids_so_do).
 
 Chạy tay:  python cong-cu/tao-trang-chia-se.py        (cần Pillow:  pip install pillow)
 GitHub tự chạy mỗi sáng 5 giờ + mỗi khi sửa file này: .github/workflows/trang-chia-se.yml (lưu thay đổi rồi nhờ GitHub dựng
@@ -188,6 +188,12 @@ def so_do_trang(ids):
     return '\n'.join(dong) + '\n'
 
 
+def ids_so_do(sp):
+    """Mẫu đưa vào sitemap.xml cho Google: bỏ mẫu shop tắt "Hiện trên web" (cột an_khoi_web, SQL 43 — 25/12/2026). Trang
+    chia sẻ mau/<id> của mẫu ẩn VẪN tạo (link cũ đã gửi khách vẫn mở được), chỉ không mời Google ghé. Mới nhất trước."""
+    return sorted({int(p['id']) for p in sp if p.get('an_khoi_web') is not True}, reverse=True)
+
+
 def ghi_neu_khac(duong, chu):
     if duong.exists() and duong.read_text(encoding='utf-8') == chu:
         return False
@@ -197,7 +203,8 @@ def ghi_neu_khac(duong, chu):
 
 def chay():
     try:
-        sp = json.loads(tai(f'{GOC}/rest/v1/products?select=id,name,price,description,image,images&order=id.desc&apikey={KHOA}'))
+        # select=* (không kê tên cột): cột mới (vd an_khoi_web của SQL 43) chưa có trên database cũng không làm hỏng lượt chạy
+        sp = json.loads(tai(f'{GOC}/rest/v1/products?select=*&order=id.desc&apikey={KHOA}'))
     except Exception as loi:
         print(f'DỪNG: không đọc được danh sách mẫu ({loi}) — không đổi gì.')
         return 1
@@ -239,7 +246,7 @@ def chay():
     xoa += [f for f in ANH.glob('*.jpg') if f.name not in giu_anh and co_pil]   # thiếu Pillow thì không dọn ảnh (không làm lại được)
     for f in xoa:
         f.unlink()
-    so_do = ghi_neu_khac(GOC_REPO / 'sitemap.xml', so_do_trang(sorted(ids, reverse=True)))
+    so_do = ghi_neu_khac(GOC_REPO / 'sitemap.xml', so_do_trang(ids_so_do(sp)))
 
     print(f'{len(sp)} mẫu: {moi_trang} trang mới / đổi, {moi_anh} ảnh mới, xoá {len(xoa)} file cũ'
           f'{", sơ đồ trang đổi" if so_do else ""}.')

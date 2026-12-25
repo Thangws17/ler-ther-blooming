@@ -8,10 +8,10 @@ vì admin có kiểm lỗi còn Table Editor thì không.
 
 | Bảng | Chứa gì | Ai thấy | Hiện ở đâu |
 |---|---|---|---|
-| `products` | Mẫu hoa: tên, giá, ảnh, mô tả, thứ tự, có lên trang chủ không (ngôi sao) | Công khai | Web: Trang chủ, Sản phẩm, Chi tiết · Admin: tab Sản phẩm |
+| `products` | Mẫu hoa: tên, giá, ảnh, mô tả, thứ tự, có lên trang chủ không (ngôi sao), đang tạm ẩn khỏi web không (`an_khoi_web`, SQL 43) | Công khai | Web: Trang chủ, Sản phẩm, Chi tiết · Admin: tab Sản phẩm |
 | `collections` | **Bộ sưu tập (BST)**: tên, ảnh bìa, câu giới thiệu, bật/tắt, hẹn ngày tự hiện / tự ẩn | Công khai | Web: Trang chủ, bộ lọc Sản phẩm · Admin: tab Bộ sưu tập |
 | `collection_products` | Mẫu nào thuộc BST nào (**1 mẫu nằm được trong nhiều BST**) | Công khai | (như trên) |
-| `gallery` | Ảnh hoa thật đã giao + chú thích | Công khai | Web: Khoảnh khắc · Admin: tab Khoảnh khắc |
+| `gallery` | Ảnh hoa thật đã giao + chú thích + mẫu hoa trong ảnh (`product_id`, SQL 43) | Công khai | Web: Khoảnh khắc · Admin: tab Khoảnh khắc |
 | `gallery_categories` | Nhóm ảnh (= album) của Khoảnh khắc | Công khai | (như trên) |
 | `testimonials` | Lời khen của khách | Công khai | Web: Trang chủ · Admin: tab Đánh giá |
 | `contact` | **1 dòng cài đặt chung**: SĐT, Zalo, mạng xã hội, ảnh đầu trang chủ, chữ trên ảnh lớn + 3 ô cam kết (SQL 42), nội dung chính sách, "thông tin chung" dưới mọi mẫu, tài khoản nhận chuyển khoản, mã đo lường | Công khai | Mọi trang web · Admin: Cài đặt web |

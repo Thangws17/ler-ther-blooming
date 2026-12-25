@@ -73,7 +73,7 @@
   từng mẫu (Kích thước, Tặng kèm của đèn Trung thu) **không có ô** (shop chốt cách "a"): cất trong `_spMoTaGiu`, ghép lại y nguyên.
   Thành phần chỉ 1 thứ được ghi `X ·` (thiếu dấu · thì tachCaption không nhận). Mô tả cũ không theo khuôn → dòng "Mô tả cũ: …";
   không điền ô nào thì lưu giữ nguyên chữ cũ. Trên điện thoại admin ép mọi ô 16px (chống iOS zoom) → tên/giá form C phải `!important`.
-- **"Thông tin chung" cho mọi mẫu (SQL 28, 02/10/2026)**: các dòng dưới mọi mẫu ở trang chi tiết (giao miễn phí, ảnh duyệt, COD,
+- **"Thông tin chung" cho mọi mẫu (SQL 28, 02/10/2026)**: các dòng dưới mọi mẫu ở trang chi tiết (giao tận nơi, ảnh duyệt, COD,
   đặt theo size, tặng kèm túi giấy + thiệp) — trước ghi cứng trong main.js, giờ ở cột `contact.thong_tin_chung` (mỗi dòng 1 ý),
   shop sửa ở tab Sản phẩm → nút "Thông tin chung" (`openTtcModal`/`luuTtc`). `dongThongTinChung(giaTri)` (dungchung.js): `null`
   = chưa chạy SQL 28 → bộ `THONG_TIN_CHUNG_MAC_DINH`; chuỗi rỗng = không hiện gì. Biểu tượng tự chọn theo chữ (`bieuTuongTtc`).

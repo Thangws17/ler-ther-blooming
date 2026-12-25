@@ -236,8 +236,12 @@ function loadBst() {
   return _bstReady;
 }
 
+// Mẫu đang ẩn khỏi web (mauDangAn, js/dungchung.js) không tính vào bộ: số "n mẫu", nút lọc, ảnh bìa mượn. Trang nào đã tải danh sách
+// mẫu (Sản phẩm, trang chủ) thì ghi id mẫu ẩn vào đây TRƯỚC khi vẽ bộ sưu tập (datMauAn).
+let _mauAnIds = new Set();
+function datMauAn(ds) { _mauAnIds = new Set((ds || []).filter(mauDangAn).map(p => p.id)); }
 function bstMauIds(cid) {
-  return bstGanAll.filter(x => x.collection_id === cid).map(x => x.product_id);
+  return bstGanAll.filter(x => x.collection_id === cid && !_mauAnIds.has(x.product_id)).map(x => x.product_id);
 }
 
 function bstCuaMau(pid) {
@@ -262,17 +266,15 @@ async function loadBoSuuTap() {
   const sec = document.getElementById('bstSection');
   const an = () => { if (sec) sec.style.display = 'none'; };
 
-  await loadBst();
+  // Danh sách mẫu gọn (dùng chung với giá "chỉ từ…"): biết mẫu nào đang ẩn để không đếm + ảnh mẫu cho bộ chưa đặt ảnh bìa
+  const [, { data: dsMau }] = await Promise.all([loadBst(), docMauNhe()]);
+  datMauAn(dsMau);
   // BST rỗng thì bỏ qua — bấm vào chỉ ra trang trắng
   const ds = bstAll.filter(c => bstMauIds(c.id).length);
   if (!ds.length) { an(); return; }
 
-  // Chỉ hỏi ảnh mẫu khi có BST chưa đặt ảnh bìa
-  let anhTheoId = {};
-  if (ds.some(c => !c.cover_url)) {
-    const { data } = await sb.from('products').select('id,image');
-    (data || []).forEach(p => { if (p.image) anhTheoId[p.id] = p.image; });
-  }
+  const anhTheoId = {};
+  (dsMau || []).forEach(p => { if (p.image && !mauDangAn(p)) anhTheoId[p.id] = p.image; });
 
   wrap.innerHTML = ds.map(c => {
     const bia = bstAnhBia(c, anhTheoId);
@@ -438,8 +440,10 @@ async function loadProducts() {
   _theSp = null;   // lưới vẽ lại từ đầu (bấm "Thử lại" sau khi mạng lỗi)
 
   // Bộ lọc dựng từ Bộ sưu tập đang hiện (bảng collections), không còn danh mục
+  // Xếp như admin: thứ tự shop xếp, trùng số thì mẫu cũ (id nhỏ) trước — 25/12/2026, trước đó mẫu trùng số đổi chỗ tuỳ lúc.
+  // <head> san-pham.html hỏi sớm ĐÚNG câu này (order=order_index.asc,id.asc) — đổi ở đây thì đổi cả ở đó.
   const [prodRes] = await Promise.all([
-    sb.from('products').select('*').order('order_index'),
+    sb.from('products').select('*').order('order_index').order('id'),
     loadBst(),
   ]);
   if (prodRes.error || !prodRes.data) {
@@ -447,7 +451,8 @@ async function loadProducts() {
       <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="loadProducts()">Thử lại</button></div>`;
     return;
   }
-  allProducts = prodRes.data;
+  datMauAn(prodRes.data);
+  allProducts = prodRes.data.filter(p => !mauDangAn(p));
   buildProductFilterTabs();
   // Link dạng /san-pham?bst=bst-trong-trang mở thẳng đúng bộ sưu tập; ?gia=400-500 (&sap=gia) mở đúng tầm giá
   const qs = new URLSearchParams(location.search);
@@ -556,20 +561,10 @@ let currentBst = 'all';
 let prodSearchTerm = '';
 
 // ─── Tầm giá + "Giá thấp trước" (24/12/2026, soát web khách) ─────────────
-// Khách hỏi "tầm 400k có mẫu nào?" → shop dán link san-pham?gia=400-500 (thêm &sap=gia = xếp giá thấp trước). Xét SỐ ĐẦU của
-// giá (soGiaDau): "Từ 500.000" → 500.000 → tầm 400–500k. Giá không phải số tiền ("Liên hệ", "Từ 2xx") không thuộc tầm nào:
-// chỉ hiện khi không lọc giá, nằm cuối khi xếp giá thấp trước. Nút nằm sẵn trong san-pham.html (data-gia = khoá dưới đây,
-// có sẵn chỗ cho số → không xô trang khi dữ liệu về) — đổi tầm giá thì sửa cả 2 nơi.
-const TAM_GIA = {
-  'duoi-300': { ten: 'dưới 300k', co: n => n < 300000 },
-  '300-400':  { ten: '300–400k',  co: n => n >= 300000 && n < 400000 },
-  '400-500':  { ten: '400–500k',  co: n => n >= 400000 && n <= 500000 },
-  'tren-500': { ten: 'trên 500k', co: n => n > 500000 },
-};
+// Khách hỏi "tầm 400k có mẫu nào?" → shop dán link san-pham?gia=400-500 (thêm &sap=gia = xếp giá thấp trước).
+// TAM_GIA (các tầm), laTamGia(), giaMau() nằm ở js/dungchung.js — admin tab Sản phẩm lọc + chép link theo ĐÚNG các tầm này (25/12/2026).
 let prodGia = '';        // khoá TAM_GIA đang chọn ('' = mọi giá)
 let prodSapGia = false;  // xếp giá thấp trước
-function laTamGia(k) { return Object.prototype.hasOwnProperty.call(TAM_GIA, k); }   // link gõ ?gia=__proto__ không làm hỏng trang
-function giaMau(p) { const n = soGiaDau(p.price); return n >= 1000 ? n : NaN; }
 // Giá thấp trước; giá không đọc được xuống cuối; bằng giá thì giữ thứ tự shop xếp (sort của trình duyệt giữ nguyên thứ tự)
 function soGiaTang(a, b) {
   const x = giaMau(a), y = giaMau(b);
@@ -682,15 +677,28 @@ function initFilters() {
   document.getElementById('productSearchClear')?.addEventListener('click', resetProductSearch);
 }
 
+// ─── Danh sách mẫu GỌN cho trang chủ (25/12/2026) ─────────
+// Giá "chỉ từ…" + khối Bộ sưu tập (ảnh bìa mượn, đếm mẫu) cùng cần: 1 lần hỏi, 2 khối dùng chung. Hỏi kèm cột an_khoi_web
+// (SQL 43) để bỏ mẫu đang ẩn; database chưa có cột (chưa chạy SQL 43) → hỏi lại không kèm (chỉ khi đó mới tốn thêm 1 lượt).
+let _mauNhe = null;
+function docMauNhe() {
+  if (!_mauNhe) _mauNhe = (async () => {
+    const kq = await sb.from('products').select('id,price,image,an_khoi_web');
+    if (kq.error && /an_khoi_web/.test(kq.error.message || '')) return sb.from('products').select('id,price,image');
+    return kq;
+  })();
+  return _mauNhe;
+}
+
 // ─── Hero price hint (home page) — tự tính giá thấp nhất ──
 async function loadHeroPriceHint() {
   const el = document.getElementById('heroPriceHint');
   if (!el) return;
-  const { data } = await sb.from('products').select('price');
+  const { data } = await docMauNhe();
   if (!data?.length) return;
   // Giá lưu dạng text ("600,000 đ") → tách số, bỏ giá trị bất thường
   // Lấy số ĐẦU TIÊN của mỗi giá ("Từ 300.000 - 500.000" → 300.000), không dồn mọi chữ số lại
-  const nums = data
+  const nums = data.filter(p => !mauDangAn(p))
     .map(p => soGiaDau(p.price))
     .filter(n => n >= 1000);
   if (!nums.length) return;
@@ -707,8 +715,10 @@ async function loadFeatured() {
   if (!grid) return;
 
   grid.innerHTML = skeletonCards(4);
-  const { data } = await sb.from('products').select('*').eq('featured', true).order('order_index').limit(4);
-  if (!data?.length) { grid.closest('section')?.remove(); return; }
+  // 4 mẫu gắn sao ĐẦU TIÊN theo thứ tự shop xếp (giống ô "Trang chủ" trong admin, spNoiBat), bỏ mẫu đang ẩn
+  const { data: ds } = await sb.from('products').select('*').eq('featured', true).order('order_index').order('id');
+  const data = (ds || []).filter(p => !mauDangAn(p)).slice(0, 4);
+  if (!data.length) { grid.closest('section')?.remove(); return; }
   grid.innerHTML = data.map(productCardHTML).join('');
   wireOrderButtons();
   initScrollReveal(grid);
@@ -754,7 +764,21 @@ async function loadGallery() {
   buildGalleryFilterTabs();
   initGalleryFilters();
   renderGalleryPage();
+  taiMauCuaAnh();
 }
+
+// ─── Ảnh có gắn mẫu hoa (gallery.product_id, SQL 43 — 25/12/2026) ───────────
+// Shop gắn mẫu cho ảnh ở admin → Khoảnh khắc → bấm ảnh → "Mẫu hoa trong ảnh". Khách phóng to ảnh thấy thẻ nhỏ: ảnh + tên + giá
+// + "Xem mẫu" (sang trang mẫu), nút đặt dưới ảnh đặt ĐÚNG mẫu đó. Hỏi riêng các mẫu được gắn SAU khi lưới đã vẽ (không làm chậm
+// lưới, khỏi đổi câu hỏi gallery mà <head> hỏi sớm). Mẫu đang ẩn khỏi web (mauDangAn) thì không hiện thẻ.
+let _mauCuaAnh = {};   // id mẫu → dòng products
+async function taiMauCuaAnh() {
+  const ids = [...new Set(galleryAll.map(ph => ph.product_id).filter(Boolean))];
+  if (!ids.length) return;
+  const { data } = await sb.from('products').select('*').in('id', ids);
+  (data || []).forEach(p => { if (!mauDangAn(p)) _mauCuaAnh[p.id] = p; });
+}
+function mauCuaAnh(ph) { return (ph && ph.product_id && _mauCuaAnh[ph.product_id]) || null; }
 
 // Dựng tab lọc theo danh mục (chỉ hiện danh mục đang có ảnh)
 function buildGalleryFilterTabs() {
@@ -952,6 +976,19 @@ function openGalleryLightbox(startIdx) {
   btnClose.innerHTML = ic('x');
   const btnOrder = mkBtn('btn btn-primary lightbox-order', '', 'Đặt hoa theo mẫu này');
   btnOrder.innerHTML = '<span class="khi-ban">Đặt mẫu này</span><span class="khi-tb">Hỏi mẫu này</span>';
+  // Thẻ mẫu hoa trong ảnh (taiMauCuaAnh): ảnh nhỏ + tên + giá + "Xem mẫu" → trang mẫu. Ảnh chưa gắn mẫu thì ẩn
+  const mauThe = document.createElement('a');
+  mauThe.className = 'lightbox-mau';
+  const mauAnh = document.createElement('img');
+  mauAnh.alt = '';
+  const mauChu = document.createElement('span');
+  const mauTen = document.createElement('b');
+  const mauGia = document.createElement('i');
+  mauChu.append(mauTen, mauGia);
+  const mauNut = document.createElement('em');
+  mauNut.textContent = 'Xem mẫu';
+  mauThe.append(mauAnh, mauChu, mauNut);
+  mauThe.onclick = (e) => e.stopPropagation();   // bấm thẻ = sang trang mẫu, không phải "chạm nền để đóng"
 
   const show = (i) => {
     idx = (i + list.length) % list.length;   // xoay vòng đầu ↔ cuối
@@ -961,6 +998,16 @@ function openGalleryLightbox(startIdx) {
     cap.textContent = ph.caption || '';
     cap.style.display = ph.caption ? '' : 'none';
     counter.textContent = (idx + 1) + ' / ' + list.length;
+    const mau = mauCuaAnh(ph);
+    el.classList.toggle('co-mau', !!mau);
+    mauThe.style.display = mau ? '' : 'none';
+    if (mau) {
+      mauThe.href = 'chi-tiet?id=' + encodeURIComponent(mau.id);
+      mauThe.setAttribute('aria-label', 'Xem mẫu ' + mau.name);
+      mauAnh.src = anhNho(mau.image || ph.url, 240);
+      mauTen.textContent = mau.name;
+      mauGia.textContent = fmtPrice(mau.price);
+    }
   };
   const close = () => {
     el.classList.remove('show');
@@ -1005,6 +1052,7 @@ function openGalleryLightbox(startIdx) {
   el.appendChild(img);
   el.appendChild(btnNext);
   el.appendChild(cap);
+  el.appendChild(mauThe);
   el.appendChild(bar);
   document.addEventListener('keydown', onKey);
   document.body.appendChild(el);
@@ -1016,6 +1064,13 @@ function openGalleryLightbox(startIdx) {
 // Đặt hoa theo mẫu ảnh Gallery → mở form đặt hàng, ghi chú tự kèm link ảnh mẫu cho shop
 function orderFromGalleryPhoto(ph) {
   if (!document.getElementById('orderModalBody')) return;
+  // Ảnh có gắn mẫu hoa → đặt ĐÚNG mẫu đó (đơn mang mã mẫu, database tự điền giá niêm yết); ảnh đầu form = ảnh khách vừa xem
+  const mau = mauCuaAnh(ph);
+  if (mau) {
+    _prodCache[mau.id] = { image: mau.image, price: mau.price };
+    openOrderModal(mau.id, mau.name, ph.url);
+    return;
+  }
   // Ghi chú "Đặt theo mẫu ảnh: …" do openOrderModal tự điền (có ảnh, không có mã mẫu) — form có thể mở MUỘN (chờ contact)
   openOrderModal(null, ph.caption ? `Mẫu ảnh Khoảnh khắc: ${ph.caption}` : 'Mẫu trong trang Khoảnh khắc', ph.url);
 }
@@ -2094,6 +2149,7 @@ async function loadProductDetail() {
       <div class="detail-price">${esc(fmtPrice(p.price))}</div>
       <button type="button" class="detail-chia-se" onclick="chiaSeMau(${p.id}, '${jsAttr(p.name)}')">${ic('send')}<span>Gửi cho bạn</span></button>
     </div>
+    ${mauDangAn(p) ? `<div class="detail-tam-an">${ic('info')}<span>Mẫu này shop đang tạm ngừng — bạn vẫn nhắn shop hỏi được, hoặc xem <a href="san-pham">các mẫu đang có</a>.</span></div>` : ''}
     <!-- Nút đặt / nhắn shop NGAY DƯỚI GIÁ (24/12/2026): trước đây nằm sau thành phần + thông tin chung → laptop 1366×657 phải cuộn
          mới thấy. Điện thoại: CSS ghim khối này xuống đáy màn hình (vị trí trong trang không ảnh hưởng) -->
     <div class="detail-actions">
@@ -2228,6 +2284,7 @@ function thongTinGoogleMau(p, imgs, moTa) {
   const bo = bstCuaMau(p.id).map(c => c.name).join(', ');
   if (bo) tt.category = bo;
   const gia = giaChoGoogle(p.price, url);
+  if (gia && mauDangAn(p)) gia.availability = 'https://schema.org/OutOfStock';   // shop tạm ẩn mẫu khỏi web
   if (gia) tt.offers = gia;
   return tt;
 }
@@ -2255,21 +2312,24 @@ async function loadRelated(excludeId) {
   const cung = [...new Set(bstCuaMau(excludeId).flatMap(c => bstMauIds(c.id)))]
     .filter(x => String(x) !== String(excludeId));
 
-  let data = null;
+  // Hỏi dư rồi bỏ mẫu đang ẩn (mauDangAn) mới cắt 4 — mẫu ẩn chiếm chỗ thì mục này hụt thẻ
+  const hien = r => (r.data || []).filter(p => !mauDangAn(p)).slice(0, 4);
+  let data = [];
   if (cung.length) {
-    ({ data } = await sb.from('products').select('*').in('id', cung).limit(4));
+    data = hien(await sb.from('products').select('*').in('id', cung).limit(12));
   }
-  if (!data?.length) {
-    ({ data } = await sb.from('products').select('*')
-      .neq('id', excludeId).order('order_index').limit(4));
+  const cungBo = data.length > 0;   // mẫu cùng bộ đều ẩn / không còn → lấy mẫu khác, tiêu đề đổi theo
+  if (!data.length) {
+    data = hien(await sb.from('products').select('*')
+      .neq('id', excludeId).order('order_index').order('id').limit(12));
   }
-  if (!data?.length) return;
+  if (!data.length) return;
 
   grid.innerHTML = data.map(productCardHTML).join('');
   wireOrderButtons();
   initScrollReveal(grid);
   const h = section.querySelector('h2');
-  if (h) h.textContent = cung.length ? 'Cùng bộ sưu tập' : 'Có thể bạn cũng thích';
+  if (h) h.textContent = cungBo ? 'Cùng bộ sưu tập' : 'Có thể bạn cũng thích';
   section.style.display = 'block';
 }
 

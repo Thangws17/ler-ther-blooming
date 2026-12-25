@@ -116,8 +116,14 @@ nguyên liệu, mẫu hoa, bộ sưu tập, ảnh, đánh giá, nhật ký, cài
 | Ghi chi phí (mua hoa, giấy gói, ship…) | Tab **Sổ chi phí** → nút ＋ |
 | Xem doanh thu, lãi, mẫu bán chạy, khách tới từ đâu | Tab **Báo cáo** |
 | Đăng mẫu hoa mới, đổi giá, chọn mẫu lên trang chủ (ngôi sao) | Tab **Sản phẩm** |
+| Mẫu mới gần giống mẫu cũ (chỉ khác ảnh, tên) | Mở mẫu cũ → **Tạo mẫu tương tự** (điện thoại: nút ⋯ cuối form) → thêm ảnh, sửa tên → **Lưu** |
+| Tạm giấu 1 mẫu theo mùa (vd đèn Trung thu) mà không xoá | Mở mẫu → tắt **Hiện trên web** → **Lưu**. Bật lại là hiện như cũ (cần chạy file SQL 43 một lần) |
+| Đổi thứ tự mẫu khách thấy | Tab **Sản phẩm** → **Sắp xếp** (điện thoại: nút ⋯) → bấm **Dời** ở mẫu cần dời → bấm **Đặt vào đây** ở chỗ mới |
+| Gửi khách cả 1 nhóm mẫu (1 bộ sưu tập, 1 tầm giá) | Tab **Sản phẩm** → bấm chip bộ sưu tập và / hoặc tầm giá → **Chép link** trên thanh xanh |
 | Mở / tắt / hẹn ngày cho bộ sưu tập | Tab **Bộ sưu tập** |
-| Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** |
+| Đăng ảnh hoa đã giao | Tab **Khoảnh khắc** → nút **Tải ảnh lên** (đang ở trong album thì ảnh vào thẳng album đó) |
+| Cho khách bấm từ ảnh Khoảnh khắc sang đúng mẫu hoa | Khoảnh khắc → bấm ảnh → **Mẫu hoa trong ảnh** → chọn mẫu → **Lưu** (cần chạy file SQL 43 một lần) |
+| Đưa nhiều ảnh lên đầu / chuyển album / xoá một lượt | Khoảnh khắc → mở album → nút **Chọn** → chạm các ảnh → thanh dưới đáy |
 | Sửa số điện thoại, địa chỉ, ảnh trang chủ, thông báo đầu trang, chính sách, tài khoản nhận tiền, mã đo lường; bật / tắt đặt hàng trên web | Mục **Cài đặt web** (nhóm *Trang web* trên menu) |
 | Sửa dòng chữ trên ảnh lớn trang chủ + 3 ô cam kết ngay dưới (Giao tận nơi…) | Cài đặt web → phần **Ảnh & thông báo** → khối **Chữ đầu trang chủ** → **Lưu** (cần chạy file SQL 42 một lần) |
 | Mở xem web khách | Cài đặt web → nút **Xem website** (góc trên bên phải) |

@@ -123,13 +123,45 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   tất cả; đang chọn thì đầu hàng có nút ✕ `nutBoLoc()` bỏ chọn cả hàng đó. "Xóa lọc" bỏ cả 2 hàng. Điện thoại: cả 2 hàng
   KHÔNG có chữ đầu hàng ("Trạng thái:" / "Thanh toán:" chỉ hiện trên máy tính — shop bỏ 21/10/2026).
 - **Khoảnh khắc trong admin theo ALBUM** (mỗi nhóm ảnh = 1 album, `kkAlbum`/`kkMoAlbum`). Album chỉ là lớp vỏ trên
-  `galleryFilterCat` cũ: tải ảnh trong album → `#galleryCategory` tự đặt = album đó.
-- **Tab Sản phẩm kiểu danh sách gọn (24/09/2026)**: bấm cả hàng = mở form sửa, ngôi sao = `featured` (đổi tại chỗ,
-  không tải lại), nút Xoá nằm cuối form (`fXoaMau`), thêm mẫu bằng nút ＋ nổi. Trang chủ web chỉ lấy **4** mẫu nổi bật
-  (`.limit(4)` trong `loadFeatured`) — `SP_TRANG_CHU` trong admin phải khớp số đó. Thứ tự đổi bằng chế độ **Sắp xếp**
-  (`spDoiCho`/`spLenDau` đánh số lại `order_index` 0,1,2…); ô `fOrder` giờ là input hidden, mẫu mới lấy số nhỏ nhất − 1
-  để lên đầu. Nút lọc BST **không** kèm emoji (test-admin-giao-dien kiểm). Không còn chip "Tất cả" (22/12/2026): bấm lại chip đang
-  chọn hoặc nút ✕ đầu hàng (`spBoLoc`) = bỏ lọc; tổng số mẫu nằm trong chữ mờ ô tìm ("Tìm trong 8 mẫu hoa…", `spVeLoc`).
+  `galleryFilterCat` cũ. **Làm gọn 25/12/2026** (mục JS "Ảnh đang dùng ở đâu" · "Chi tiết một ảnh" · "Mẫu hoa trong ảnh" ·
+  "Chọn nhiều ảnh"; test-admin-giao-dien nhóm 9 + 9b):
+  - Tải ảnh: đang trong album → vào thẳng album đó; ở danh sách album / "Tất cả ảnh" → bảng `kkHoiAlbum` hỏi album (nhớ
+    album vừa dùng `lt_kkAlbumCuoi`, tạo album mới ngay trong bảng). Hết ô chọn `#galleryCategory`.
+  - Lưới cuộn liền (hết chia trang — "Lên đầu" / kéo-thả không với tới trang 2), ảnh `loading=lazy`. Huy hiệu "Ảnh mẫu" /
+    "Bìa BST" / "Ảnh web" = file này cũng đang dùng ở mẫu hoa / bìa bộ sưu tập / Cài đặt web (`kkDungCho(url)`, `kkTaiDung`).
+  - Chế độ **Chọn** (`kkChon`, nút Chọn ↔ Xong): ô tick chỉ hiện khi đang chọn (trước luôn nằm trên ảnh, chạm lệch là chọn
+    nhầm); thanh dưới đáy `#kkChonThanh`: Lên đầu · Đổi album (bảng chip) · Xoá. Đổi tab / đổi album / Xong = thoát.
+  - ⚠️ **Xoá ảnh KHÔNG được xoá file còn dùng ở chỗ khác.** Lỗi soát 25/12/2026: 9 mẫu hoa + 1 bìa BST dùng CHUNG file với
+    ảnh Khoảnh khắc ("Chọn từ Khoảnh khắc" trong form mẫu lấy luôn link) → xoá ảnh là mẫu mất ảnh trên web. `kkXoaAnh(ds)`:
+    xoá DÒNG gallery trước (`ghiDb`), rồi `kkFileConDung(urls)` HỎI LẠI database (products image + images, contact, gallery,
+    collections, orders) — chỉ xoá file không ai dùng; hỏi lỗi → giữ hết file (file thừa vô hại, mất ảnh mới hại). Hộp hỏi
+    đổi thành "Gỡ khỏi Khoảnh khắc" khi ảnh đang dùng. Thêm chỗ mới lưu link ảnh → thêm vào `kkFileConDung` + `kkTaiDung`.
+  - Chi tiết ảnh: album = chip (`giVeAlbum`, gom cả album "lạc"), dòng "Ảnh này cũng đang là…" (`#giDung`), **Mẫu hoa trong
+    ảnh** (`gallery.product_id`, SQL 43; chưa chạy → khoá kèm tên file, `kkCoCotMau`): ảnh trùng file ảnh 1 mẫu → gợi ý gắn
+    1 chạm, "Mẫu khác…" mở bảng tìm (`giTimMau`, `khopTim`). Lưu chỉ gửi cột đổi; ← → tự lưu trước, lưu lỗi thì đứng lại;
+    nút Xoá đóng chi tiết SAU khi xoá xong (trước đóng rồi mới hỏi — bấm Huỷ là mất chú thích đang gõ).
+- **Tab Sản phẩm kiểu danh sách gọn (24/09/2026; làm gọn 25/12/2026, test-admin-giao-dien nhóm 10a–10d)**: bấm cả hàng = mở
+  form sửa, ngôi sao = `featured` (đổi tại chỗ), máy bay giấy = chép link gửi khách, thêm mẫu bằng nút ＋ nổi. Xoá nằm trong
+  form (`fXoaMau`). Điện thoại: "Thông tin chung" + "Sắp xếp" gom vào nút ⋯ đầu tab (`spMenu`); chân form còn ⋯ · Hủy · Lưu
+  (Xoá · Chép link · Tạo mẫu tương tự trong ⋯ `spMenuMau`). Trang chủ web lấy **4** mẫu gắn sao ĐẦU TIÊN theo thứ tự shop xếp,
+  bỏ mẫu ẩn (`loadFeatured`) — `SP_TRANG_CHU` / `spNoiBat()` phải khớp; 4 ô trang chủ chỉ hiện khi bấm chip "Trang chủ"
+  (kèm gợi ý mẫu bán chạy chưa gắn sao). Không còn chip "Tất cả" (22/12/2026): bấm lại chip đang chọn hoặc ✕ (`spBoLoc`).
+  - Chip lọc: Trang chủ · **Bán chạy** (`spTaiBan`: đếm ĐƠN không huỷ có `product_id`, tạo trong 30 ngày; đọc SAU danh sách,
+    lỗi thì thôi) · BST đang bật (KHÔNG emoji — test kiểm) · Cần bổ sung (`spThieu`: thiếu ảnh / mô tả / chưa vào BST; mẫu ẩn
+    không bắt vào BST). Hàng **Tầm giá** dùng CHUNG `TAM_GIA` + `giaMau` với web (js/dungchung.js). Lọc theo BST đang hiện
+    và / hoặc tầm giá → thanh "Chép link" (`spChepLinkNhom` → `san-pham?bst=…&gia=…`, số mẫu = số KHÁCH thấy). Ô tìm:
+    `khopTim` trên tên + mô tả (biệt danh, thành phần hoa) + tên BST — gõ không dấu.
+  - **Sắp xếp = chạm để dời** (thay ▲▼ từng bậc): "Dời" / chạm hàng (`spChonDoi`) → khe "Đặt vào đây" → `spDat(k)`; "Lên đầu"
+    (`spLenDau`). `spLuuThuTu` đánh số lại 0,1,2… chỉ ghi mẫu đổi số, xếp hàng lần lượt. Danh sách xếp `order_index` rồi
+    `id` — GIỐNG web (main.js, `<head>` san-pham.html, `cong-cu/tao-trang-chia-se.py`; trước 23 mẫu trùng số mỗi bên 1 kiểu).
+  - Form: **kiểu giá 3 nút** `#fGiaLoai` (Giá cố định · Từ … trở lên · Liên hệ — `spGiaTach` / `spGiaGhep`, test-gia-san-pham
+    nhóm 8 đi vòng 11 kiểu giá thật qua `hienGia`); ô giá luôn bàn phím số (bỏ nút "Gõ chữ"); "Liên hệ" ẩn ô + bỏ `required`.
+    **Hiện trên web** (`fHienWeb` ↔ cột `an_khoi_web`, SQL 43; chưa chạy → khoá, `spCoCotAn`): tắt = tạm ẩn theo mùa, tự bỏ
+    sao, không gắn sao được. **Tạo mẫu tương tự** (`spTaoTuongTu`): đổi NGAY form đang mở thành mẫu mới (giữ giá, mô tả, BST;
+    bỏ ảnh + sao; lên đầu danh sách). Tải ảnh: khoá Lưu + đếm "Đang tải i/n ảnh…", báo ĐÚNG số ảnh tải được, mở mẫu khác giữa
+    chừng thì ảnh không lọt sang (`_spPhienAnh`).
+  - ⚠️ **Lưu mẫu cũ KHÔNG gửi lại `order_index`** (dời mẫu bằng Sắp xếp khi form đang mở / ở máy kia bị đè về chỗ cũ) và chỉ
+    gửi `featured` khi đổi sao TRONG form (`_spSaoLucMo` — bấm sao ngoài danh sách không bị form cũ đè). Mẫu mới mới gửi cả hai.
 - **Tab Khách hàng kiểu danh bạ gọn (24/09/2026)**: mỗi khách 1 hàng (chữ cái đầu tên · tên · SĐT · số đơn), bấm cả hàng =
   thẻ khách (`viewCustomerOrders`, dùng chung modal `customerOrdersModal` với chi tiết đơn): Gọi / Zalo / Sửa, các đơn đã mua
   (bấm = `viewOrderDetail`), Xoá ở cuối. Số đơn / đã mua / lần cuối đếm trong `khTinhSo()` (bỏ đơn "Đã hủy"); chip lọc

@@ -96,6 +96,10 @@ function duLieuDoc() {
   dl.collections.forEach(c => Object.assign(c, { name: X('bst' + c.id + '.ten'), tagline: X('bst' + c.id + '.tl'), emoji: X('bst' + c.id + '.em'),
     cover_url: c.id === 6 ? XU('bst.bia') : null }))
   dl.gallery.forEach(g => Object.assign(g, { caption: X('anh' + g.id + '.cap'), url: g.id === 101 ? XU('anh.url') : g.url }))
+  // SQL 43 (25/12/2026): ảnh 101 gắn mẫu 1 (thẻ "Mẫu hoa trong ảnh" ở admin, thẻ "Xem mẫu" khi khách phóng to ảnh trên web);
+  // mẫu 4 tạm ẩn khỏi web (nhãn "Đang ẩn khỏi web"); ảnh 105 gắn mẫu đang ẩn
+  dl.products.forEach(p => { p.an_khoi_web = p.id === 4 })
+  dl.gallery.forEach(g => { g.product_id = g.id === 101 ? 1 : g.id === 105 ? 4 : null })
   // Tên nhóm ảnh = tên album: dùng làm khoá trong onclick → mẫu phá chuỗi JS
   const NHOM = [X('nhom1'), X('nhom2')]
   dl.gallery.forEach((g, i) => g.category = NHOM[i < 3 ? 0 : 1])
@@ -149,6 +153,7 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     await cho(1200)
     const { w, d, loi, id } = A
     const { dl } = duLieuDoc()
+    dl.orders.forEach((o, i) => { if (i < 3) o.product_id = 3 })   // mẫu 3 (chưa gắn sao) bán chạy → gợi ý tên mẫu ở ô Trang chủ
     giaLapSb(w, dl)
     try { w.localStorage.removeItem('lt_mayCuaShop') } catch {}
     id('loginWrap').style.display = 'none'; id('appWrap').style.display = 'flex'
@@ -172,6 +177,14 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
         const p = id('noProductName'); if (p) { p.value = 's'; p.dispatchEvent(new w.Event('input')); p.dispatchEvent(new w.Event('focus')) } },
         () => { id('orderNewModal').dataset.dirty = ''; w.closeAllModals() }],
       ...dl.products.map(p => [`sửa mẫu ${p.id}`, () => w.openModal(p.id), () => w.closeAllModals()]),
+      // Tab Sản phẩm làm gọn (25/12/2026): tên BST trên thanh "Chép link" nhóm, tên mẫu ở gợi ý bán chạy / viên "Đang dời", bảng ⋯
+      ['sản phẩm: lọc BST + tầm giá (thanh chép link nhóm)', () => { w.applyTab('Products'); w.spChonLoc('6'); w.spChonGia('tren-500') }, () => w.spBoLoc(),
+        '#spLinkNhom .sp-link-nhom'],
+      ['sản phẩm: 4 ô trang chủ + gợi ý bán chạy', () => w.spChonLoc('nb'), () => w.spBoLoc(), '#spTrangChu .sp-tc-goi-y a'],
+      ['sản phẩm: bảng ⋯', () => w.spMenu(), () => w.dongBangTruot(), '#bangTruotNd .chon-hang'],
+      ['sản phẩm: sắp xếp, đang dời 1 mẫu', () => { w.spBatXep(); w.spChonDoi(1) }, () => w.spBatXep(), '.sp-thanh-doi'],
+      ['form mẫu: bảng ⋯', () => { w.openModal(3); w.spMenuMau() }, () => w.dongBangTruot(), '#bangTruotNd .chon-hang.xoa'],
+      ['form mẫu: tạo mẫu tương tự', () => w.spTaoTuongTu(), () => { id('modal').dataset.dirty = ''; w.closeAllModals() }],
       ['thông tin chung', () => w.openTtcModal(), () => { id('ttcModal').dataset.dirty = ''; w.closeAllModals() }],
       ['sửa BST 6', () => w.openBstModal(6), () => { id('bstModal').dataset.dirty = ''; w.closeAllModals() }],
       ...dl.expenses.map(e => [`sửa chi phí ${e.id}`, () => w.openExpenseModal(e.id), () => w.closeAllModals()]),
@@ -179,13 +192,25 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
       ['sửa đánh giá', () => w.openTestimonialModal(1), () => w.closeAllModals()],
       ['sửa cập nhật', () => w.openChangelogModal(1), () => w.closeAllModals()],
       ['album 1', () => { w.applyTab('Gallery'); d.querySelectorAll('#kkAlbums .kk-alb')[1]?.click() }, () => {}],
-      ['xem ảnh khoảnh khắc', () => w.openGalItem(101), () => w.closeAllModals()],
+      ['xem ảnh khoảnh khắc', () => w.openGalItem(101), () => w.closeAllModals(), '#giMau .gi-mau-the'],
+      // Khoảnh khắc làm gọn (25/12/2026): "Đang dùng cho" + gợi ý gắn mẫu (ảnh 102 trùng file ảnh mẫu 1, 3, 4), bảng tìm mẫu,
+      // bảng hỏi album khi tải ảnh, bảng đổi album cho ảnh đã chọn (tên album = mẫu phá chuỗi)
+      ['xem ảnh dùng chung file với mẫu hoa', () => w.openGalItem(102), () => w.closeAllModals(), '#giMau .gi-mau-goi-y b'],
+      ['xem ảnh gắn mẫu đang ẩn', () => w.openGalItem(105), () => w.closeAllModals(), '#giMau .gi-mau-the'],
+      ['xem ảnh: bảng tìm mẫu hoa', () => { w.openGalItem(104); w.giTimMau() },
+        () => { w.dongBangTruot(); id('galItemModal').dataset.dirty = ''; w.closeAllModals() }, '#giTimDs .gi-tim-hang'],
+      ['tải ảnh: bảng hỏi album', () => { w.applyTab('Gallery'); w.kkHoiAlbum([new w.File(['x'], 'a.jpg', { type: 'image/jpeg' })]) }, () => w.dongBangTruot(),
+        '#kkUpAlb .fx-chip'],
+      ['chọn nhiều ảnh → bảng đổi album', () => { w.kkMoAlbum(dl.gallery_categories[0].name); w.kkBatChon(); w.toggleGallerySel(102); w.kkDoiAlbumChon() },
+        () => { w.dongBangTruot(); w.kkBatChon() }, '#bangTruotNd .chon-chips .fx-chip'],
       ['danh sách đơn đối soát (Báo cáo)', () => w.moDanhSachDon('Đối soát', 'Đơn được tính', dl.orders), () => w.closeAllModals()],
     ]
-    for (const [ten, mo, dong] of buoc) {
+    const chuaVe = []
+    for (const [ten, mo, dong, can] of buoc) {
       const truoc = loi.length
       try { await mo() } catch (e) { loi.push(ten + ': ' + e.message) }
       await cho(120); quet(ten)
+      if (can && !d.querySelector(can)) chuaVe.push(`${ten} → thiếu ${can}`)
       try { await dong() } catch (e) {}
       if (loi.length > truoc) loi.splice(truoc, loi.length - truoc, ...loi.slice(truoc).map(x => ten + ' → ' + x))
     }
@@ -193,6 +218,7 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     test('Không đoạn mã độc nào CHẠY được', () => bang([...new Set(w.top.__xss)], []))
     test('Không thẻ lạ / link javascript: / onclick bị phá chuỗi nào lọt vào trang', () => bang([...lot].slice(0, 25), []))
     test('Không lỗi JS khi dữ liệu toàn ký tự lạ', () => bang(loi, []))
+    test('Các màn mới (25/12/2026) đã vẽ thật với dữ liệu độc — không lặng lẽ bỏ qua', () => bang(chuaVe, []))
     window.__xss = []; w.top.__xss = window.__xss
     A.f.remove()
   }
@@ -332,6 +358,8 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
       const anh = d.querySelector('.gallery-item, [data-lb], .gal-item')
       if (anh) { try { anh.click(); await cho(150) } catch (e) {} dauVet(d).forEach(x => lot.add('[xem ảnh] ' + x)) }
       const ten = duong || 'trang chủ'
+      if (duong === 'khoanh-khac') test(`[${ten}] phóng to ảnh gắn mẫu → thẻ "Xem mẫu" hiện tên mẫu dạng CHỮ (không thành thẻ HTML)`, () =>
+        bang(d.querySelector('.co-mau .lightbox-mau b')?.textContent, dl.products[0].name))
       test(`[${ten}] không mã độc nào chạy`, () => bang([...new Set(w.top.__xss)], []))
       test(`[${ten}] không thẻ lạ / link javascript: lọt vào trang`, () => bang([...lot].slice(0, 20), []))
       test(`[${ten}] không lỗi JS`, () => bang(loi.slice(truoc), []))
