@@ -8,6 +8,8 @@
      Chọn màn bằng ?v=…  (mở bằng python serve.py → http://localhost:8765/test/xem-admin.html?v=ds)
        tq (Tổng quan đã bỏ 06/11/2026 → mở Đơn hàng) · ds Đơn hàng · don form Thêm đơn · sua form Sửa đơn · ct chi tiết đơn · qr bảng mã QR
        lg Lịch giao · kh / khm Khách hàng · ex / chi Sổ chi phí · nl / nls / nlt Nguyên liệu (nlt = ca trùng Thúy/Thuý châu) · bc / bcm Báo cáo · cc Công cụ
+       Nguyên liệu dạng ô + gợi ý trong form chi phí (27/12/2026, 22 món giá lên / xuống): nl bảng Nguyên liệu · nlc bảng chọn món mở từ
+       form · chi form thêm chi phí (hay mua) · chig đang gõ "cam" · chim gõ món chưa có · chic đã chọn 1 món ("Các lần trước")
        sp / spm / spx Sản phẩm · ttc Thông tin chung · bst / bstm Bộ sưu tập · kk / kka / kkm Khoảnh khắc
        Sản phẩm + Khoảnh khắc làm gọn (25/12/2026): sploc lọc BST + tầm giá (thanh Chép link) · spban Bán chạy · sptc 4 ô trang chủ ·
        spmenu bảng ⋯ · spdoi Sắp xếp đang dời 1 mẫu · spmm form mẫu + bảng ⋯ · span form mẫu đang ẩn · kkct chi tiết ảnh gắn mẫu ·
@@ -74,8 +76,32 @@ function giaLap(V, Q) {
     { id: 5, expense_date: ngay(-4), category: 'Vận chuyển', item: 'Grab giao hàng', quantity: null, unit_price: null, amount: 85000, note: '', image: '' },
     { id: 6, expense_date: ngay(-6), category: 'Hoa', item: 'Hồng đỏ Đà Lạt', quantity: 30, unit_price: 6500, amount: 195000, note: '', image: '' },
   ]
+  // Nguyên liệu dạng ô + gợi ý form chi phí (27/12/2026): [tên, loại, [[cách đây mấy ngày, số lượng, đơn giá, (thành tiền nếu không có đơn giá)]…]]
+  const NL = !['nl', 'nlc', 'chi', 'chig', 'chim', 'chic'].includes(V) ? null : [
+    ['Hồng đỏ Đà Lạt', 'Hoa', [[1, 50, 6500], [6, 30, 6000], [13, 50, 6000], [20, 40, 6000], [35, 40, 5500]]],
+    ['Hồng kem Ohara', 'Hoa', [[4, 20, 12000], [18, 20, 13000]]], ['Hồng chùm chiết xạ', 'Hoa', [[8, 1, 55000], [25, 2, 55000]]],
+    ['Cẩm tú cầu trắng', 'Hoa', [[2, 3, 40000], [9, 2, 45000], [16, 3, 45000]]], ['Cẩm tú cầu xanh', 'Hoa', [[9, 2, 30000]]],
+    ['Tulip trắng', 'Hoa', [[3, 10, 25000], [17, 10, 22000]]], ['Cỏ đồng tiền', 'Hoa', [[5, 2, 20000]]],
+    ['Cành thông', 'Hoa', [[3, 2, 90000], [7, 3, 85000], [12, 2, 85000]]], ['Hoa đồng tiền xoắn vàng', 'Hoa', [[14, 1, 70000]]],
+    ['Cúc mẫu đơn', 'Hoa', [[40, 5, 15000]]], ['Baby trắng', 'Hoa', [[2, 1, 60000], [10, 1, 60000], [21, 1, 60000]]],
+    ['Lá bạc', 'Hoa', [[58, 3, 12000]]], ['Salix', 'Hoa', [[23, 1, 50000]]],
+    ['Giấy gói Hàn', 'Phụ kiện', [[6, 20, 3000], [30, 20, 3500]]], ['Ruy băng', 'Phụ kiện', [[3, 5, 8000], [24, 5, 8000]]],
+    ['Bóng mờ', 'Phụ kiện', [[7, 1, 30000]]], ['Sừng hươu', 'Phụ kiện', [[24, 2, 25000]]], ['Đồ trang trí cây thông', 'Phụ kiện', [[11, 2, 45000]]],
+    ['Thiệp nhỏ', 'Phụ kiện', []],   // có trong sổ, chưa mua lần nào
+    ['Grab giao hàng', 'Vận chuyển', [[4, null, null, 85000], [15, null, null, 62000]]],
+    ['Băng Fomex', 'Khác', [[31, 1, 60000]]], ['Chậu hoa nhỏ', 'Khác', [[10, 7, 10500]]],
+  ]
+  // &du=xau: tên dài, 1 chữ, dính liền, dán link, số tiền 9 chữ số
+  if (NL && new URLSearchParams(Q).get('du') === 'xau') NL.push(
+    ['Hồng đỏ Đà Lạt loại 1 (bó 50 bông, chợ Quảng Bá, giá sỉ đêm thứ 7, lấy của chị Hạnh sạp 12 dãy ngoài cùng)', 'Hoa', [[0, 1250, 12500000], [3, 1, 9800000], [5, 2, 9800000]]],
+    ['Lá', 'Hoa', [[0, 1, 500], [2, 1, 700], [3, 1, 700]]], ['GiấyGóiHoaHànQuốcCaoCấpKhôngThấmNướcKhổLớn', 'Phụ kiện', [[0, 9999, 999999999], [4, 1, 5]]],
+    ['https://shopee.vn/giay-goi-hoa-han-quoc-i.1234567.89012345', 'Phụ kiện', [[0, 1, 120000]]], ['🌸 Nơ', 'Khác', [[0, null, null, 999999999]]])
+  if (NL) { exp.length = 0
+    NL.forEach(([item, category, lan], i) => lan.forEach(([n, quantity, unit_price, tien], j) => exp.push({ id: 400 + i * 10 + j, expense_date: ngay(-n), category, item,
+      quantity, unit_price, amount: tien || quantity * unit_price, note: '', image: '' })))
+    exp.sort((a, b) => b.expense_date.localeCompare(a.expense_date) || b.id - a.id) }
   // Nguyên liệu: cùng "Hồng đỏ Đà Lạt" nhưng gõ khác kiểu (thừa dấu cách, gõ trên iPhone, không dấu, ghi dài hơn) — 12/11/2026
-  if (V === 'nl' || V === 'nls') {
+  if (V === 'nls') {
     const lui = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE')
     exp.push({ id: 201, expense_date: lui(35), category: 'Hoa', item: 'Hồng đỏ  Đà Lạt ', quantity: 40, unit_price: 6000, amount: 240000, note: '', image: '' },
       { id: 202, expense_date: lui(50), category: 'Hoa', item: 'Hồng đỏ Đà Lạt'.normalize('NFD'), quantity: 50, unit_price: 5500, amount: 275000, note: '', image: '' },
@@ -124,6 +150,7 @@ function giaLap(V, Q) {
   // nhiều dòng). Rải mỗi kiểu xấu vào 1 dòng khác nhau như dữ liệu thật. &du=trong: mọi danh sách rỗng.
   // Công tắc ở đáy màn hình (cuối hàm này). Giữ lại làm bài kiểm hồi quy cho lần sửa giao diện sau.
   const DU = new URLSearchParams(Q).get('du')
+  const e0 = NL ? [] : exp   // bộ 22 món có sẵn dòng xấu riêng (trên)
   if (DU === 'xau') {
     const xau = [
       { customer_name: 'Tôn Nữ Hoàng Bảo Ngọc Quỳnh Anh (bạn chị Thảo giới thiệu – lấy hoa cưới)', customer_phone: '0908123456',
@@ -149,9 +176,11 @@ function giaLap(V, Q) {
     sp[1].description = '“Lan”\n' + 'Lan hồ điệp trắng · '.repeat(18) + '\nSang — sang — sang.\nPhù hợp tặng khai trương, tân gia, sếp, đối tác, người thân, bạn bè, thầy cô, ngày lễ, ngày thường.'
     bst[0].name = 'BST Mùa Cưới Thu Đông – Những Bó Hoa Cô Dâu Đẹp Nhất'; bst[0].tagline = 'Cho ngày trọng đại của bạn: hoa cô dâu, hoa cài áo chú rể, hoa bàn tiệc, cổng hoa — đặt trước ít nhất 7 ngày để shop chuẩn bị hoa nhập'
     bst[2].tagline = ''
-    exp[0].item = 'Hồng đỏ Đà Lạt loại 1 (bó 50 bông, chợ Quảng Bá, giá sỉ đêm thứ 7)'; exp[0].quantity = 1250; exp[0].unit_price = 9800; exp[0].amount = 12250000
-    exp[0].note = 'Chị Hạnh sạp 12 — lấy 25 bó, hẹn trả tiền sau 15 ngày, đã chuyển khoản trước 5 triệu'
-    exp[1].item = 'Giấy'; exp[4].amount = 0
+    if (e0.length) {
+      e0[0].item = 'Hồng đỏ Đà Lạt loại 1 (bó 50 bông, chợ Quảng Bá, giá sỉ đêm thứ 7)'; e0[0].quantity = 1250; e0[0].unit_price = 9800; e0[0].amount = 12250000
+      e0[0].note = 'Chị Hạnh sạp 12 — lấy 25 bó, hẹn trả tiền sau 15 ngày, đã chuyển khoản trước 5 triệu'
+      e0[1].item = 'Giấy'; e0[4].amount = 0
+    }
     gal.forEach((g, i) => { if (i === 0) g.caption = 'Bó hồng giao chị Phương Thảo nhân dịp kỷ niệm 10 năm ngày cưới — khách khen hoa tươi lâu 🌸'; if (i === 1) g.caption = 'Hoa' })
   }
   if (DU === 'trong') [don, exp, sp, bst, gan, gal].forEach(a => a.length = 0)
@@ -169,7 +198,8 @@ function giaLap(V, Q) {
   const nhat_ky_tai_khoan = [{ id: 1, luc: gioTruoc(V === 'qrdoi' ? 2 : 24 * 5), ai: 'shop@example.com', cu: '(chưa có)', moi: '970436 · 0123456789 · LER THER BLOOMING' }]
   const bang = { contact, nhat_ky_tai_khoan, orders: don, expenses: exp, customers: kh, products: sp, collections: bst, collection_products: gan, gallery: gal,
     gallery_categories: [{ id: 1, name: 'Hoa bó', emoji: '🌹', order_index: 1 }, { id: 5, name: 'Sự kiện', emoji: '🎉', order_index: 2 }, { id: 3, name: 'Hoa tốt nghiệp', emoji: '💐', order_index: 3 }],
-    materials: [{ id: 1, name: 'Hồng đỏ Đà Lạt', category: 'Hoa', last_price: 6500 }, { id: 2, name: 'Giấy gói', category: 'Phụ kiện', last_price: 3000 },
+    materials: DU === 'trong' ? [] : NL ? NL.map(([name, category, lan], i) => ({ id: 40 + i, name, category, last_price: lan[0] ? lan[0][2] : null })) :
+               [{ id: 1, name: 'Hồng đỏ Đà Lạt', category: 'Hoa', last_price: 6500 }, { id: 2, name: 'Giấy gói', category: 'Phụ kiện', last_price: 3000 },
                 { id: 3, name: 'Ruy băng', category: 'Phụ kiện', last_price: 8000 }, { id: 4, name: 'Tulip', category: 'Hoa', last_price: 25000 },
                 ...(V === 'nlt' ? [{ id: 31, name: 'Thúy châu', category: 'Hoa', last_price: 50000 }, { id: 32, name: 'Thuý châu', category: 'Hoa', last_price: 80000 }] : [])] }
   // Bản giả của sb.from(): chuỗi .select().eq()… trả dữ liệu giả; đếm (head) trả count
@@ -219,7 +249,7 @@ function giaLap(V, Q) {
       + nut('', 'Dữ liệu thường') + nut('xau', 'Xấu nhất') + nut('trong', 'Trống') + '</div>')
   }
   if (w.measureViewport) w.measureViewport()
-  const tab = { tq: 'Orders', ds: 'Orders', exl: 'Expenses', exc: 'Expenses', loc: 'Orders', locm: 'Orders', don: 'Orders', gop: 'Orders', gople: 'Orders', chi: 'Expenses', ct: 'Orders', ct2: 'Orders', qr: 'Orders', qrtt: 'Orders', qrcg: 'Orders', qrdoi: 'Orders', mk: 'Contact', doncoc: 'Orders', suacoc: 'Orders', qrchua: 'Orders', lh: 'Contact', lien: 'Contact', lg: 'Delivery', nl: 'Expenses', nls: 'Expenses', nlt: 'Expenses', ex: 'Expenses', sua: 'Orders', bst: 'Collections', bstm: 'Collections', kk: 'Gallery', kka: 'Gallery', kkm: 'Gallery', kkct: 'Gallery', kkgy: 'Gallery', kkc: 'Gallery', kkup: 'Gallery', menu: 'Orders', sp: 'Products', spx: 'Products', spm: 'Products', sp5: 'Products', ttc: 'Products', spt: 'Products',
+  const tab = { tq: 'Orders', ds: 'Orders', exl: 'Expenses', exc: 'Expenses', loc: 'Orders', locm: 'Orders', don: 'Orders', gop: 'Orders', gople: 'Orders', chi: 'Expenses', nlc: 'Expenses', chig: 'Expenses', chim: 'Expenses', chic: 'Expenses', ct: 'Orders', ct2: 'Orders', qr: 'Orders', qrtt: 'Orders', qrcg: 'Orders', qrdoi: 'Orders', mk: 'Contact', doncoc: 'Orders', suacoc: 'Orders', qrchua: 'Orders', lh: 'Contact', lien: 'Contact', lg: 'Delivery', nl: 'Expenses', nls: 'Expenses', nlt: 'Expenses', ex: 'Expenses', sua: 'Orders', bst: 'Collections', bstm: 'Collections', kk: 'Gallery', kka: 'Gallery', kkm: 'Gallery', kkct: 'Gallery', kkgy: 'Gallery', kkc: 'Gallery', kkup: 'Gallery', menu: 'Orders', sp: 'Products', spx: 'Products', spm: 'Products', sp5: 'Products', ttc: 'Products', spt: 'Products',
     sploc: 'Products', spban: 'Products', sptc: 'Products', spmenu: 'Products', spdoi: 'Products', spmm: 'Products', span: 'Products', kh: 'Customers', khm: 'Customers', bc: 'Reports', bcm: 'Reports', cc: 'Tools', dsn: 'Orders' }[V] || 'Dashboard'
   // Đọc ?dx= / ?thang= từ chuỗi Q chép lúc mở trang, KHÔNG từ location.search: máy đang đăng nhập admin thì admin tự
   // replaceState('#Dashboard'), mà trang có <base href="/admin/"> nên đường dẫn thành /admin/#Dashboard — mất hết ?… (lỗi thật 21/10/2026)
@@ -232,7 +262,10 @@ function giaLap(V, Q) {
     if (V === 'don') w.openNewOrderModal()
     if (V === 'gop' || V === 'gople') { w.openNewOrderModal(); setTimeout(() => { d.getElementById('noName').value = 'Em Nhung CSKH'
       const o = d.getElementById('noProductName'); o.value = V === 'gop' ? 'hong' : 'Hoa mao lương'; o.focus(); w.showProdSuggest() }, 400) }
-    if (V === 'chi') w.openExpenseModal()
+    if (['chi', 'nlc', 'chig', 'chim', 'chic'].includes(V)) w.openExpenseModal()
+    if (V === 'nlc') setTimeout(() => w.openMaterialsModal(true), 300)
+    if (V === 'chig' || V === 'chim') setTimeout(() => { const o = d.getElementById('exItem'); o.focus(); o.value = V === 'chig' ? 'cam' : 'Hoa mao lương'; w.exGoMatHang() }, 300)
+    if (V === 'chic') setTimeout(() => d.querySelector('#exGyNd .mt-o')?.click(), 300)
     if (V === 'exl') { w.lnMo('chi'); w.lnCheDo('chi', 'khoang'); w.lnChon('chi', w.eval('todayStr()').slice(0, 8) + '02') }
     if (V === 'exc') { w.exChonLoai(0) }
     if (V === 'loc' || V === 'locm') { const ym = w.eval('todayStr()').slice(0, 7); w.ordSetRange(ym + '-10', ym + '-20'); w.applyOrderFilters(); if (V === 'loc') setTimeout(() => w.toggleOrderDatePicker(), 300) }

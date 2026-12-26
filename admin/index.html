@@ -27,7 +27,7 @@
                    "Đổi nhanh trạng thái"  "Ảnh đại diện đơn"  "Ghi chú đơn"
       Lịch giao    "Lịch giao"
       Khách hàng   "Customers"  "Tab Khách hàng kiểu"  "Xoá khách khỏi sổ"
-      Sổ chi phí   "Sổ chi phí"  "Nguyên liệu"  "Modal quản lý nguyên liệu"
+      Sổ chi phí   "Sổ chi phí"  "Nguyên liệu"  "Bảng Nguyên liệu"  "Gợi ý mặt hàng"
       Báo cáo      "Báo cáo"
       Sản phẩm     "Products"  "Sắp xếp:"  "Product Modal"  "Ô giá sản phẩm"
                    "Thành phần dạng viên"  "Bảng trượt chọn bộ sưu tập"  "Thông tin chung cho mọi mẫu"
@@ -1072,7 +1072,7 @@
       font-weight: 700; font-size: 1rem;
       -moz-appearance: textfield; appearance: textfield;
     }
-    .qty-step input[type="number"]:focus { background: transparent; }
+    .qty-step input[type="number"]:focus { background: transparent; outline: none; }   /* khung ngoài đã viền xanh (:focus-within) */
     .qty-step input::-webkit-outer-spin-button,
     .qty-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .msg-error { color: #c62828; font-size: .88rem; margin-top: 10px; display: none; }
@@ -1103,12 +1103,11 @@
       font-size: .86rem; font-weight: 600; cursor: pointer;
     }
     @media (hover: hover) and (pointer: fine) { .date-today-btn:hover { background: #2E7D32; color: #fff; } }
-    /* Gợi ý nguyên liệu (autocomplete) + danh sách nguyên liệu */
+    /* Gợi ý bật ra dưới ô nhập: khách đã có, mẫu hoa (form đơn). Gợi ý mặt hàng của form chi phí nằm THẲNG trong form (.ex-gy, phần 13) */
     .suggest-pop { width: 100%; max-height: 250px; overflow-y: auto; padding: 0; border: 6px solid transparent;
                    box-shadow: 0 0 0 1px #e0e8e0, 0 10px 32px rgba(0,0,0,.16); }   /* viền thật → bóng: thanh cuộn khỏi chạm góc bo */
     .suggest-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: .9rem; }
     @media (hover: hover) and (pointer: fine) { .suggest-row:hover { background: #E8F5E9; } }
-    .suggest-row .s-cat { color: #557355; font-size: .78rem; }
     /* Dòng gợi ý khách: tên trên, địa chỉ nhỏ bên dưới, SĐT nằm phải */
     .suggest-row .s-cust { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .suggest-row .s-cust small {
@@ -1139,7 +1138,6 @@
     .prod-picked .pp-info strong { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .prod-picked .pp-info small { color: #2E7D32; font-weight: 600; font-size: .8rem; }
     .suggest-row .s-price { color: #2E7D32; font-weight: 600; font-size: .85rem; white-space: nowrap; }
-    .suggest-add { color: #2E7D32; font-weight: 600; }
     @media (max-width: 600px) {
       /* Điện thoại: popover lịch nổi giữa màn hình, không bị tràn mép (trừ gợi ý autocomplete — neo theo ô nhập) */
       .date-pop:not(.suggest-pop) { position: fixed; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); width: auto; max-width: none; z-index: 1200; }
@@ -1208,7 +1206,6 @@
       display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     @media (hover: hover) and (pointer: fine) { .img-upload-area:hover { border-color: #2E7D32; background: #f7fbf7; } }
-    .suggest-add .ic { width: 15px; height: 15px; margin-right: 4px; }
     .field-group > .ic, label + .ic { color: #E65100; }
     .fx { padding-top: 4px; }
     .fx-grp { padding: 14px 0 6px; }
@@ -1927,8 +1924,6 @@
     }
     /* Dùng chuột (cửa sổ hẹp): chuột không vuốt ngang được → xuống dòng, hiện đủ hết (như .sp-chips) */
     @media (max-width: 820px) and (hover: hover) and (pointer: fine) { #panelExpenses .ex-loai-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; } }
-    .mt-name { flex: 1; min-width: 0; font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mt-price { color: #2E7D32; font-weight: 600; font-size: .85rem; white-space: nowrap; }
     /* Bảng sửa nguyên liệu — các lần nhập kiểu DÒNG THỜI GIAN theo tháng (08/11/2026, shop chọn mẫu 3): đầu tháng ghi số lần +
        tổng tiền tháng đó, mỗi lần nhập 1 thẻ nhỏ trên đường dọc; mũi tên đỏ lên / xanh xuống = đơn giá đắt hơn / rẻ hơn lần trước */
     .mt-history { font-size: .86rem; color: #3d4a3c; font-variant-numeric: tabular-nums; }
@@ -1964,8 +1959,8 @@
     .nl-gan-ten small { font-size: .74rem; color: #8a7f66; }
     .nl-gop { flex: none; padding: 6px 14px; font-size: .82rem; }
     .nl-meo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: -2px 0 10px; font-size: .74rem; color: #8a978a; }
-    .nl-meo .gia-xu { width: 15px; height: 15px; }
-    .nl-meo .gia-xu .ic { width: 10px; height: 10px; }
+    .nl-meo .gia-xu, .mt-price .gia-xu, .mt-tom-tat .gia-xu { width: 15px; height: 15px; }
+    .nl-meo .gia-xu .ic, .mt-price .gia-xu .ic, .mt-tom-tat .gia-xu .ic { width: 10px; height: 10px; }
     /* Sổ chi phí: tỷ trọng */
     .ex-tong { margin-left: auto; font-weight: 700; font-size: 1.1rem; color: #C62828; }
     .ex-card { background: #fff; border: 1px solid #e3e8e2; border-radius: 14px; padding: 16px; }
@@ -2011,24 +2006,82 @@
       .ex-cot + .ex-cot { border-left: 1px solid #f0f3ef; padding-left: 32px; margin-left: -1px; }
       .ex-cot .ex-h5, .ex-cot + .ex-cot .ex-h5 { margin-top: 0; }
     }
-    /* Nguyên liệu */
-    .mt-mo-ta { font-size: .83rem; color: #7a877a; margin-bottom: 12px; }
-    .mt-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-    .mt-row { display: flex; align-items: center; gap: 6px; }
-    .mt-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e3e8e2;
-               border-radius: 12px; background: #fff; cursor: pointer; font: inherit; text-align: left; color: #1f2a1f; }
-    @media (hover: hover) and (pointer: fine) { .mt-main:hover { border-color: #b9d6b9; } }
-    .mt-main .mt-name { flex: 1; min-width: 0; font-weight: 600; display: flex; flex-direction: column; }
-    .mt-main .mt-name small { font-weight: 600; color: #7a877a; font-size: .76rem; }
-    .mt-main .mt-name small .mt-trung { color: #B26A00; }
-    .mt-main .mt-name small .mt-gan { color: #8a978a; }
-    .mt-main .mt-price { font-weight: 700; color: #2E7D32; white-space: nowrap; }
-    /* Chip loại trên danh sách nguyên liệu (22/12/2026, cùng kiểu chip loại Sổ chi phí). Hàng nguyên liệu không còn nút thùng rác:
-       bấm hàng → bảng sửa có nút Xoá */
-    #mtLoaiChips { margin: 10px 0 2px; }
+    /* Ô nguyên liệu (27/12/2026, shop: danh sách dọc "khó nhìn bao quát") — 1 kiểu ô dùng CHUNG cho bảng Nguyên liệu và gợi ý trong
+       form chi phí (nlO): tên · giá lần mua gần nhất + mũi tên đắt / rẻ hơn · ngày. Lưới tự chia cột theo chỗ trống, hàng nào có
+       tên dài 2 dòng thì cả hàng cao theo */
+    .mt-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
+    .mt-o { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; min-height: 58px; padding: 9px 12px;
+            border: 1px solid #e3e8e2; border-radius: 12px; background: #fff; color: #1f2a1f; font: inherit; text-align: left; cursor: pointer;
+            -webkit-tap-highlight-color: transparent; transition: scale .14s var(--ease-out), background-color .15s, border-color .15s, box-shadow .15s; }
+    @media (hover: hover) and (pointer: fine) { .mt-o:hover { border-color: #9cc79c; } }
+    .mt-o:active { background: #f1f7ef; scale: .98; }
+    .mt-o:focus-visible { outline: 2px solid #2E7D32; outline-offset: 1px; }
+    .mt-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+               font-weight: 600; font-size: .9rem; line-height: 1.3; }
+    .mt-duoi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; min-width: 0; font-variant-numeric: tabular-nums; }
+    .mt-price { display: inline-flex; align-items: center; gap: 4px; flex: none; font-weight: 700; font-size: .85rem; color: #2E7D32; white-space: nowrap; }
+    .mt-price small { margin-left: -4px; font-weight: 600; font-size: .76rem; color: #6b7a6a; }
+    .mt-phu { margin-left: auto; white-space: nowrap; font-size: .76rem; color: #6b7a6a; }
+    .mt-trung { font-size: .76rem; font-weight: 600; color: #8a5a00; }
+    /* Bảng Nguyên liệu: mỗi loại 1 khối — máy tính tên loại ở cột trái, điện thoại nằm trên. Hộp rộng; gõ tìm còn vài ô thì hộp GIỮ
+       chiều cao lúc mở (--mt-cao, mtGiuCao) để ô tìm không nhảy khỏi chỗ đang gõ */
+    :where(#materialsModal) .modal-box { max-width: 1080px; min-height: min(var(--mt-cao, 0px), 90dvh); }
+    #materialsModal.mt-chon { z-index: 1150; }   /* mở từ form chi phí để chọn món → nằm trên form */
+    .mt-thanh { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .mt-thanh .fx-in { flex: 1 1 300px; max-width: 420px; margin: 0; }
     #mtLoaiChips:empty { display: none; }
-    .mt-them { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border: 1px dashed #2E7D32; border-radius: 12px;
-               background: #F1F8F1; color: #2E7D32; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+    .mt-tom-tat, .mt-tom-tat span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    .mt-tom-tat { margin: 12px 0; font-size: .8rem; color: #6b7a6a; }
+    .mt-tom-tat span span { gap: 5px; }
+    .mt-nhom { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 14px; padding: 14px 0; border-top: 1px solid #eef1ed; }
+    .mt-nhom:last-child { padding-bottom: 2px; }
+    .mt-nhom-ten { display: flex; align-items: center; gap: 8px; height: 58px; margin: 0; font-size: .88rem; font-weight: 700; color: var(--dam); }
+    .mt-nhom-ten .ic { width: 18px; height: 18px; }
+    .mt-them { display: flex; align-items: center; gap: 8px; max-width: 100%; margin: 14px 0 2px; padding: 11px 16px 11px 12px; border: 1px dashed #2E7D32;
+               border-radius: 12px; background: #F1F8F1; color: #2E7D32; font: inherit; font-weight: 700; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+    @media (max-width: 820px) {
+      /* Bảng trượt cao hết màn ngay từ đầu — lọc còn 1 món cũng không tụt xuống đáy */
+      :where(#materialsModal) .modal-box { height: calc(var(--vvh, 92vh) - 10px); min-height: 0; }
+      .mt-luoi { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); }
+      .mt-thanh .fx-in { flex-basis: 100%; max-width: none; }
+      /* Chip loại 1 hàng vuốt ngang, sát 2 mép (như Sổ chi phí) */
+      #mtLoaiChips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; }
+      #mtLoaiChips::-webkit-scrollbar { display: none; }
+      #mtLoaiChips .st-chip { flex-shrink: 0; white-space: nowrap; }
+      .mt-nhom { display: block; padding: 12px 0 14px; }
+      .mt-nhom-ten { height: auto; margin-bottom: 8px; }
+      .mt-lan { display: none; }   /* số lần mua: màn hẹp nhường chỗ cho giá + ngày, bấm vào ô vẫn xem được đủ */
+      .mt-them { width: 100%; }
+    }
+    @media (max-width: 820px) and (hover: hover) and (pointer: fine) { #mtLoaiChips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; } }
+    /* Gợi ý mặt hàng trong form chi phí (27/12/2026, thay danh sách bật ra che form + hàng chip "Hay mua"): 6 ô ngay dưới ô nhập — chưa
+       gõ thì là món HAY MUA của loại đang chọn, gõ thì lọc tại chỗ. .on = món đang ghi · .sang = bấm Enter là chọn */
+    .ex-gy { margin: -2px 0 12px; }
+    .ex-gy-dau { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; font-size: .78rem; font-weight: 600; color: #6b7a6a; }
+    .ex-gy-phim { display: none; }   /* "Enter để chọn": chỉ máy có bàn phím thật */
+    @media (hover: hover) and (pointer: fine) { .ex-gy-phim { display: inline; } }
+    .ex-gy-ca { position: relative; display: inline-flex; align-items: center; gap: 3px; margin-right: -6px; padding: 8px 6px; border: 0; background: none; font: inherit; color: #2E7D32; cursor: pointer; white-space: nowrap; }
+    .ex-gy-ca::after { content: ''; position: absolute; inset: -6px 0; }   /* vùng chạm cao hơn chữ */
+    .ex-gy-ca .ic { width: 14px; height: 14px; }
+    @media (hover: hover) and (pointer: fine) { .ex-gy-ca:hover { text-decoration: underline; } }
+    .ex-gy .mt-luoi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+    .ex-gy .mt-o { min-height: 54px; padding: 7px 11px; }
+    .ex-gy .mt-lan { display: none; }   /* ô hẹp: giá + ngày là đủ, món hay mua vốn đã xếp trước */
+    .ex-gy .mt-o.on { background: #E8F5E9; border-color: #2E7D32; }
+    .ex-gy .mt-o.sang { border-color: #2E7D32; box-shadow: 0 0 0 3px rgba(46,125,50,.12); }
+    .ex-gy.tim .mt-name::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--st); vertical-align: 1px; }
+    .ex-gy .mt-luoi.doi { animation: mtDoi .18s ease-out; }
+    @keyframes mtDoi { from { opacity: 0; } }
+    .ex-gy-o-cho { height: 54px; border-radius: 12px; }
+    .ex-gy-moi { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: #F1F8F1; font-size: .84rem; line-height: 1.45; color: #3d4a3c; }
+    .mt-luoi + .ex-gy-moi { margin-top: 8px; }
+    .ex-gy-moi .ic { width: 18px; height: 18px; flex: none; color: #2E7D32; }
+    .ex-gy-moi b { color: #1f2a1f; overflow-wrap: anywhere; }
+    /* "Các lần trước": chip số lượng × đơn giá của món đang ghi, chạm là điền đủ */
+    .ex-truoc { margin: 0 0 10px; }
+    .ex-truoc .fx-goi-y-l { color: #6b7a6a; }
+    @media (max-width: 820px) { .ex-truoc .fx-chip { height: 36px; padding: 0 13px; font-size: .84rem; } }
+    @media (max-width: 480px) { .ex-gy .mt-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 820px) {
       .ex-so { min-width: 84px; }
     }
@@ -4596,21 +4649,24 @@
   </div>
 </div>
 
-<!-- Quản lý nguyên liệu -->
+<!-- Nguyên liệu: bảng quản lý (nút "Nguyên liệu" ở Sổ chi phí), hoặc bảng CHỌN món mở từ form chi phí ("Cả … món ›") -->
 <div id="materialsModal" class="modal-overlay" style="display:none" onclick="if(event.target.id==='materialsModal')closeMaterialsModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>Nguyên liệu</h2>
+      <h2 id="mtTieuDe">Nguyên liệu</h2>
       <button class="modal-close" aria-label="Đóng" onclick="closeMaterialsModal()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <p class="mt-mo-ta">Dùng để gợi ý nhanh khi ghi chi phí. Mặt hàng mới cũng tự được lưu vào đây mỗi khi bạn ghi chi phí.</p>
-      <!-- Một ô vừa tìm vừa thêm: gõ tên → không thấy thì có nút "Thêm" ngay đầu danh sách -->
-      <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="mtSearch" placeholder="Tìm hoặc thêm nguyên liệu…" autocomplete="off"
-             oninput="renderMaterialsList()" onkeydown="if(event.key==='Enter'){event.preventDefault();addMaterial()}"></label>
-      <!-- Chip loại (renderMaterialsList vẽ): không có "Tất cả", đang chọn thì có nút ✕ -->
-      <div id="mtLoaiChips" class="ex-loai-chips"></div>
-      <div id="materialsList" class="mt-list"></div>
+      <div class="mt-thanh">
+        <!-- Một ô vừa tìm vừa thêm: gõ tên → không thấy thì có nút "Thêm" ngay đầu danh sách -->
+        <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="mtSearch" placeholder="Tìm hoặc thêm nguyên liệu…" autocomplete="off"
+               oninput="renderMaterialsList()" onkeydown="if(event.key==='Enter'){event.preventDefault();mtEnter()}"></label>
+        <!-- Chip loại (renderMaterialsList vẽ): không có "Tất cả", đang chọn thì có nút ✕ -->
+        <div id="mtLoaiChips" class="ex-loai-chips"></div>
+      </div>
+      <div id="mtTomTat" class="mt-tom-tat"></div>
+      <!-- Lưới ô chia theo loại (renderMaterialsList vẽ) -->
+      <div id="materialsList"></div>
     </div>
   </div>
 </div>
@@ -4685,20 +4741,20 @@
         </div>
         <div class="fx-lb">Loại chi phí</div>
         <div class="fx-cat" data-seg="exCategory"><span class="fx-cat-nen" aria-hidden="true"></span>
-          <button type="button" data-v="Hoa" onclick="segChon(this)"><svg class="ic" aria-hidden="true"><use href="#i-flower"/></svg>Hoa</button>
-          <button type="button" data-v="Phụ kiện" onclick="segChon(this)"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Phụ kiện</button>
-          <button type="button" data-v="Vận chuyển" onclick="segChon(this)"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Vận chuyển</button>
-          <button type="button" data-v="Khác" onclick="segChon(this)"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>Khác</button>
+          <button type="button" data-v="Hoa" onclick="segChon(this); exDoiLoai()"><svg class="ic" aria-hidden="true"><use href="#i-flower"/></svg>Hoa</button>
+          <button type="button" data-v="Phụ kiện" onclick="segChon(this); exDoiLoai()"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Phụ kiện</button>
+          <button type="button" data-v="Vận chuyển" onclick="segChon(this); exDoiLoai()"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Vận chuyển</button>
+          <button type="button" data-v="Khác" onclick="segChon(this); exDoiLoai()"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>Khác</button>
         </div>
         <input type="hidden" id="exCategory" value="Khác">
         <div class="fx-lb fx-lb-tach">Mặt hàng</div>
-        <div class="date-pick-wrap">
-          <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><input type="text" id="exItem" placeholder="Mặt hàng: hồng đỏ, ruy băng, giấy gói…" autocomplete="off"
-                 oninput="showExItemSuggest()" onfocus="showExItemSuggest()"></label>
-          <div id="exItemSuggestPop" class="date-pop suggest-pop" style="display:none"></div>
+        <label class="fx-in"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><input type="text" id="exItem" placeholder="Gõ tên, hoặc chọn ngay dưới đây" autocomplete="off" enterkeyhint="next"
+               data-keo-theo="exGoiY" oninput="exGoMatHang()" onfocus="exMoGoiY()" onblur="exRoiMatHang()" onkeydown="exPhimMatHang(event)"></label>
+        <!-- Gợi ý mặt hàng (exVeGoiY vẽ): 6 ô — chưa gõ = hay mua của loại đang chọn, đang gõ = món khớp. Sửa khoản cũ thì bấm vào ô mới hiện -->
+        <div class="ex-gy" id="exGoiY" role="group" aria-label="Gợi ý mặt hàng">
+          <div class="ex-gy-dau"><span id="exGyTen">Hay mua</span><button type="button" class="ex-gy-ca" id="exGyCa" onclick="openMaterialsModal(true)"></button></div>
+          <div id="exGyNd"></div>
         </div>
-        <!-- Mặt hàng hay mua nhất tháng này — bấm 1 chạm (JS đổ vào) -->
-        <div class="fx-chips fx-goi-y" id="exQuickItems"></div>
         <div class="fx-lb fx-lb-tach">Ngày chi</div>
         <div class="fx-chips qd-row" data-for="exDate">
           <button type="button" class="fx-chip" data-d="0" onclick="qdPick('exDate', 0)">Hôm nay</button>
@@ -4719,7 +4775,7 @@
             <div class="fx-lb">Số lượng</div>
             <div class="qty-step">
               <button type="button" onclick="stepQtyAdmin('exQty', -1, 9999)" aria-label="Bớt 1"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
-              <input type="number" id="exQty" min="0" step="any" value="1" inputmode="decimal" aria-label="Số lượng" oninput="exUpdateAmount()">
+              <input type="number" id="exQty" min="0" step="any" value="1" inputmode="decimal" aria-label="Số lượng" data-keo-theo="exTruoc" oninput="exUpdateAmount()">
               <button type="button" onclick="stepQtyAdmin('exQty', 1, 9999)" aria-label="Thêm 1"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
             </div>
           </div>
@@ -4730,6 +4786,8 @@
           </div>
         </div>
         <div class="fx-calc" id="exCalcNote">Gõ đơn giá, số tiền ở đầu form tự điền.</div>
+        <!-- "Các lần trước" của món đang ghi (exVeLanTruoc vẽ): chạm 1 chip = điền cả số lượng, đơn giá, số tiền -->
+        <div class="fx-chips fx-goi-y ex-truoc" id="exTruoc" style="display:none"></div>
         <button type="button" class="fx-more" aria-expanded="false" onclick="fxToggle(this)"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ghi chú</span><small>tuỳ chọn</small></button>
         <div class="fx-body"><label class="fx-in"><textarea id="exNote" rows="2" placeholder="VD: mua ở chợ hoa Hồ Thị Kỷ"></textarea></label></div>
         <button type="button" class="fx-more" aria-expanded="false" onclick="fxToggle(this)"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Ảnh hoá đơn</span><small>tuỳ chọn</small></button>
@@ -6578,10 +6636,17 @@ async function deleteChangelog(id) {
 // đổi tên nguyên liệu thì đổi luôn tên các dòng chi phí cũ; giá gần nhất lấy theo NGÀY nhập mới nhất (sửa dòng cũ không đè).
 let materials = []
 
+// Lượt tải nào đã lỗi thời thì bỏ: vừa lưu khoản chi có món MỚI là 2 việc chạy song song — thêm món vào sổ + Sổ chi phí tải lại danh
+// sách; danh sách tải lúc món chưa kịp ghi mà về sau thì món mới biến khỏi gợi ý tới lần tải kế (27/12/2026). Mạng lỗi → giữ danh sách cũ.
+let _mtLuot = 0, _mtBo = 0
 async function loadMaterials() {
+  const luot = ++_mtLuot
   const { data } = await sb.from('materials').select('*').order('name')
-  materials = data || []
+  if (!data || luot <= _mtBo) return
+  _mtBo = luot
+  materials = data.sort((a, b) => a.name.localeCompare(b.name, 'vi'))
 }
+function nlLoai(mt) { return EXPENSE_CATS.includes(mt.category) ? mt.category : 'Khác' }   // loại lạ / trống → Khác
 
 // Khoá so tên: bỏ qua hoa/thường, dấu cách thừa, kiểu đặt dấu (thuý = thúy, hoà = hòa), Unicode dựng sẵn hay tách dấu.
 // Vẫn GIỮ dấu thanh + dấu mũ: Hồng ≠ Hông, Cúc ≠ Cục.
@@ -6624,7 +6689,7 @@ function saiMotChu(a, b) {   // khác nhau đúng 1 chữ (thêm / bớt / gõ n
 }
 
 // Mọi dòng chi phí CÓ ghi mặt hàng, mới → cũ (tra lịch sử, đếm số lần, tính giá gần nhất). null = chưa tải
-let nlDong = null, _nlTai = null, _nlLuot = 0
+let nlDong = null, _nlTai = null, _nlLuot = 0, _nlLuc = 0
 function taiDongChi(moi = false) {
   if (moi || !_nlTai) {
     const luot = ++_nlLuot
@@ -6638,11 +6703,60 @@ function taiDongChi(moi = false) {
         if (!data || data.length < 1000) break
       }
       ds.forEach(e => { e._k = tenKhoa(e.item) })
-      if (luot === _nlLuot) nlDong = ds
+      if (luot === _nlLuot) { nlDong = ds; _nlLuc = Date.now() }
       return ds
     })()
   }
   return _nlTai
+}
+
+// Thống kê từng món từ các lần mua (27/12/2026): tenKhoa → { lan: tổng số lần, lan30: số lần trong 30 NGÀY GẦN NHẤT (= "Hay mua", không
+// theo kỳ đang xem), cuoi: lần mua gần nhất, gia / giaTruoc: 2 lần gần nhất CÓ đơn giá }. nlDong xếp mới → cũ nên gặp trước là mới hơn.
+const HAY_MUA_NGAY = 30
+let _nlTk = null   // nhớ kết quả tới khi nlDong thay mới / sang ngày khác / đổi tên món (nlDoiTenTrongMay)
+function nlThongKe() {
+  const hn = todayStr()
+  if (_nlTk && _nlTk.ds === nlDong && _nlTk.ngay === hn) return _nlTk.map
+  const moc = bcCongNgay(hn, 1 - HAY_MUA_NGAY), map = new Map()
+  for (const e of nlDong || []) {
+    let t = map.get(e._k)
+    if (!t) map.set(e._k, t = { lan: 0, lan30: 0, cuoi: e, gia: null, giaTruoc: null })
+    t.lan++
+    if (e.expense_date >= moc && e.expense_date <= hn) t.lan30++
+    if (e.unit_price != null) { if (!t.gia) t.gia = e; else if (!t.giaTruoc) t.giaTruoc = e }
+  }
+  _nlTk = { ds: nlDong, ngay: hn, map }
+  return map
+}
+// Món hay mua lên trước: nhiều lần nhất trong 30 ngày → mua gần đây hơn → tên A–Z (món lâu không mua tự lùi về cuối)
+function nlXepHayMua(ds) {
+  const tk = nlThongKe()
+  return ds.map(mt => ({ mt, t: tk.get(tenKhoa(mt.name)) })).sort((a, b) => (b.t?.lan30 || 0) - (a.t?.lan30 || 0)
+    || (b.t?.cuoi.expense_date || '').localeCompare(a.t?.cuoi.expense_date || '') || a.mt.name.localeCompare(b.mt.name, 'vi')).map(x => x.mt)
+}
+// Giá gần nhất so với lần mua trước đó: > 0 đắt hơn, < 0 rẻ hơn, 0 = bằng nhau / chưa đủ 2 lần có đơn giá
+function nlLechGia(mt) {
+  const t = nlThongKe().get(tenKhoa(mt.name))
+  if (!t?.giaTruoc || mt.last_price == null || Number(mt.last_price) !== Number(t.gia.unit_price)) return 0
+  return Number(t.gia.unit_price) - Number(t.giaTruoc.unit_price)
+}
+// Mũi tên đỏ lên / xanh xuống: đơn giá lần này so với lần mua trước đó (ô nguyên liệu + lịch sử "Các lần nhập")
+function giaXu(e, truoc) {
+  const lech = truoc ? Number(e.unit_price) - Number(truoc.unit_price) : 0
+  return !lech ? '' : `<span class="gia-xu ${lech > 0 ? 'gia-len' : 'gia-xuong'}" title="${lech > 0 ? 'Đắt' : 'Rẻ'} hơn lần ${fmtDateVN(truoc.expense_date)} (${fmtVnd(truoc.unit_price)})">${ic(lech > 0 ? 'up' : 'down')}</span>`
+}
+// 1 ô nguyên liệu — dùng CHUNG cho bảng Nguyên liệu và gợi ý trong form chi phí. Món không ghi đơn giá (Grab…) thì hiện số tiền lần gần
+// nhất kèm "/lần". onclick là code viết sẵn, chỉ chứa số — KHÔNG đưa chữ shop gõ vào.
+function nlO(mt, onclick, { trung = false, title = '' } = {}) {
+  const t = nlDong ? nlThongKe().get(tenKhoa(mt.name)) : null
+  const gia = mt.last_price != null ? fmtVnd(mt.last_price) : t?.cuoi.amount ? `${fmtVnd(t.cuoi.amount)}<small>/lần</small>` : ''
+  const ngay = t ? t.cuoi.expense_date : ''
+  const phu = !nlDong ? '' : !t ? 'chưa mua'
+    : `<span class="mt-gan">${ngay.slice(8, 10)}/${ngay.slice(5, 7)}${ngay.slice(0, 4) === todayStr().slice(0, 4) ? '' : '/' + ngay.slice(2, 4)}</span><span class="mt-lan"> · ${t.lan} lần</span>`
+  return `<button type="button" class="mt-o ${lopLoai(nlLoai(mt))}" onclick="${onclick}"${title ? ` title="${title}"` : ''}>
+  <span class="mt-name">${esc(mt.name)}</span>
+  <span class="mt-duoi"><span class="mt-price">${gia}${nlLechGia(mt) ? giaXu(t.gia, t.giaTruoc) : ''}</span><span class="mt-phu">${phu}</span></span>
+  ${trung ? '<span class="mt-trung">trùng tên, bấm để gộp</span>' : ''}</button>`
 }
 
 // Giá + loại của nguyên liệu theo lần nhập MỚI NHẤT (theo ngày) — sửa / xoá dòng cũ không làm giá sai
@@ -6656,7 +6770,10 @@ async function nlTinhLai(mt, theoLoai = true) {
   if (theoLoai && ds[0]?.category && ds[0].category !== mt.category) patch.category = ds[0].category
   if (!Object.keys(patch).length) return
   const { error } = await sb.from('materials').update(patch).eq('id', mt.id)
-  if (!error) Object.assign(mt, patch)
+  if (error) return
+  // Lưu khoản chi xong danh sách nguyên liệu cũng đang tải lại: bản tải trước lúc đổi giá mà giờ mới về thì bỏ, về rồi thì sửa nốt bản đó
+  _mtBo = _mtLuot
+  for (const m of [mt, materials.find(x => x.id === mt.id)]) if (m) Object.assign(m, patch)
 }
 
 // Sau khi thêm / sửa / xoá 1 dòng chi phí: chưa có nguyên liệu thì thêm, rồi tính lại giá gần nhất (tên mới + tên cũ)
@@ -6664,7 +6781,7 @@ async function nlSauKhiDoiChi(itemMoi, category, itemCu, giaMoi = null) {
   if (!materials.length) await loadMaterials()
   if (itemMoi && !nlKhop(itemMoi)) {
     const { data } = await sb.from('materials').insert({ name: itemMoi, category: category || 'Khác', last_price: giaMoi }).select().single()
-    if (data) { materials.push(data); materials.sort((a, b) => a.name.localeCompare(b.name, 'vi')) }
+    if (data) { _mtBo = _mtLuot; materials.push(data); materials.sort((a, b) => a.name.localeCompare(b.name, 'vi')) }
   }
   if (!(await taiDongChi(true))) return
   const ds = new Set([itemMoi, itemCu].map(nlKhop).filter(Boolean))
@@ -6738,13 +6855,20 @@ function khopTim(go, chu) {
   const tu = noAccent(chu).split(/[^0-9a-z]+/)
   return cu.every(c => tu.some(t => t.startsWith(c)))
 }
-// Autocomplete ô "Mặt hàng" trong form chi phí + danh sách Nguyên liệu — gõ không dấu vẫn ra ("thuy" → "Thúy châu"),
-// khớp từ đầu tên lên trước
-function nlTim(raw) {
+// Chữ đang gõ khớp 1 nguyên liệu tới đâu (gõ không dấu vẫn ra): 3 = từ đầu tên · 2 = đầu một chữ trong tên · 1 = nhờ gõ kèm tên
+// loại ("hoa hong" → "Hồng đỏ", "phu kien" → mọi phụ kiện) · 0 = không khớp
+function nlDiem(raw, mt) {
   const q = tenTho(raw)
-  if (!q) return materials
-  return materials.filter(mt => khopTim(raw, mt.name)).map(mt => ({ mt, t: tenTho(mt.name) }))
-    .sort((a, b) => (b.t.startsWith(q) - a.t.startsWith(q)) || a.mt.name.localeCompare(b.mt.name, 'vi')).map(x => x.mt)
+  if (tenTho(mt.name).startsWith(q)) return 3
+  if (khopTim(raw, mt.name)) return 2
+  const loai = tenTho(mt.category).split(' '), chu = q.split(' '), con = chu.filter(c => !loai.includes(c))
+  return con.length < chu.length && khopTim(con.join(' '), mt.name) ? 1 : 0
+}
+// Tìm trong bảng Nguyên liệu: khớp nhiều lên trước, cùng mức thì A–Z
+function nlTim(raw) {
+  if (!tenTho(raw)) return materials
+  return materials.map(mt => ({ mt, d: nlDiem(raw, mt) })).filter(x => x.d)
+    .sort((a, b) => b.d - a.d || a.mt.name.localeCompare(b.mt.name, 'vi')).map(x => x.mt)
 }
 // Đã có nguyên liệu trùng / gần như trùng (chỉ khác dấu) → KHÔNG mời "Thêm" nữa, kẻo ra 2 nguyên liệu cùng một thứ
 function nlCoSan(raw) {
@@ -6752,105 +6876,295 @@ function nlCoSan(raw) {
   return !!t && materials.some(mt => tenTho(mt.name) === t)
 }
 
-function showExItemSuggest() {
-  const pop = document.getElementById('exItemSuggestPop')
-  const raw = document.getElementById('exItem').value.trim()
-  const list = nlTim(raw).slice(0, 8)
-  let html = list.map(mt => `
-<div class="suggest-row" onclick="pickMaterial(${mt.id})">
-  <span>${esc(mt.name)} <span class="s-cat">· ${esc(mt.category)}</span></span>
-  ${mt.last_price != null ? `<span class="s-price">${fmtVnd(mt.last_price)}</span>` : ''}
-</div>`).join('')
-  if (raw && !nlCoSan(raw)) {
-    html += `<div class="suggest-row suggest-add" onclick="addMaterialFromInput()">${ic('plus')}Thêm "${esc(raw)}" vào nguyên liệu</div>`
+// ── Gợi ý mặt hàng trong form chi phí (27/12/2026) ──
+// Thay danh sách bật ra (8 món theo A–Z, che nửa form) + hàng chip "Hay mua": 1 vùng 6 ô nằm thẳng dưới ô Mặt hàng, cùng kiểu ô với bảng
+// Nguyên liệu. Chưa gõ = món HAY MUA của loại đang chọn; gõ = lọc ngay tại chỗ (mọi loại). Món chưa có thì cứ ghi — Lưu là tự vào sổ.
+// ⚠️ Chọn món KHÔNG vẽ lại vùng này (chỉ tô ô vừa chọn): ô mà nhảy chỗ thì cú chạm kế tiếp trúng món khác.
+// ⚠️ Lúc đang gõ KHÔNG sửa chữ trong ô (bộ gõ tiếng Việt tự gửi phím xoá để sửa dấu) và KHÔNG tự điền tiền: gõ xong tên rồi bấm Lưu
+//    luôn thì vẫn phải được nhắc "Chưa điền thành tiền".
+const EX_SO_GOI_Y = 6
+let _exGy = []             // nguyên liệu đang nằm trong các ô (ô thứ i = _exGy[i])
+let _exSang = -1           // ô đang sáng: bấm Enter là chọn (-1 = không ô nào)
+let _exGo = false          // đang gõ tìm (false = ô trống / vừa chọn xong / mới mở form)
+let _exLoaiTay = false     // shop đã tự bấm chọn loại → gõ tên món không đổi loại nữa
+let _exCho = false         // mở form mà dữ liệu gợi ý chưa về kịp
+let _exTuDien = null       // số do GỢI Ý điền lần gần nhất { mon, sl, gia, tien } — để biết số nào shop tự gõ
+let _exLan = []            // các chip "Các lần trước" đang hiện
+function coChuot() { return matchMedia('(hover: hover) and (pointer: fine)').matches }
+
+function exVeGoiY(doi = false) {
+  const nd = document.getElementById('exGyNd'), khung = document.getElementById('exGoiY')
+  const raw = document.getElementById('exItem').value.trim(), loai = document.getElementById('exCategory').value
+  const tim = _exGo && !!raw, cho = _exCho && !(tim && materials.length)
+  let ten = 'Hay mua', nhac = ''
+  _exGy = []; _exSang = -1
+  if (cho) { /* ô chờ */ }
+  else if (tim) {
+    ten = 'Gợi ý'
+    // Khớp nhiều nhất → cùng loại đang chọn → hay mua (sort giữ thứ tự nlXepHayMua khi bằng nhau)
+    const kq = nlXepHayMua(materials).map(mt => ({ mt, d: nlDiem(raw, mt) })).filter(x => x.d)
+      .sort((a, b) => b.d - a.d || (nlLoai(b.mt) === loai) - (nlLoai(a.mt) === loai))
+    _exGy = kq.slice(0, EX_SO_GOI_Y).map(x => x.mt)
+    if (kq.length && kq[0].d > 1) _exSang = 0
+    if (!kq.length) {
+      // Không khớp món nào: gõ sai 1 chữ, hoặc ghi dài hơn tên có sẵn ("hồng đỏ loại 1") → hỏi lại, đỡ sinh 2 món cho cùng 1 thứ
+      const q = tenTho(raw)
+      if (q.length > 3) _exGy = nlXepHayMua(materials).filter(mt => { const t = tenTho(mt.name); return saiMotChu(q, t) || q.startsWith(t + ' ') }).slice(0, 3)
+      ten = _exGy.length ? 'Có phải món này?' : 'Món mới'
+      nhac = `${ic('plus')}<span><b>“${esc(tenGon(raw))}”</b> chưa có trong sổ. Cứ ghi tiếp, bấm Lưu là món này tự vào gợi ý cho lần sau.</span>`
+    }
+  } else {
+    const dang = nlKhop(raw)
+    _exGy = nlXepHayMua(materials.filter(mt => nlLoai(mt) === loai)).slice(0, EX_SO_GOI_Y)
+    if (dang && nlLoai(dang) === loai && !_exGy.includes(dang)) _exGy = [dang, ..._exGy].slice(0, EX_SO_GOI_Y)
+    if (!_exGy.length) nhac = `${ic('basket')}<span>Chưa có món nào thuộc loại ${esc(loai)}. Gõ tên ở ô trên rồi Lưu, lần sau sẽ có gợi ý.</span>`
   }
-  if (!html) { pop.style.display = 'none'; return }
-  pop.innerHTML = html
-  pop.style.display = 'block'
+  khung.classList.toggle('tim', tim)
+  document.getElementById('exGyTen').innerHTML = ten + (_exSang === 0 ? '<span class="ex-gy-phim"> · Enter để chọn</span>' : '')
+  const ca = document.getElementById('exGyCa')
+  ca.innerHTML = `Cả ${materials.length} món${ic('right')}`
+  ca.style.visibility = materials.length ? '' : 'hidden'
+  // Đang gõ: vùng gợi ý chỉ cao lên chứ không co lại → các ô phía dưới không nhảy theo từng phím (chọn xong / rời ô thì thả ra)
+  nd.style.minHeight = tim ? nd.offsetHeight + 'px' : ''
+  nd.innerHTML = cho ? `<div class="mt-luoi">${'<span class="sk-bx ex-gy-o-cho"></span>'.repeat(EX_SO_GOI_Y)}</div>`
+    : (_exGy.length ? `<div class="mt-luoi${doi ? ' doi' : ''}">${_exGy.map((mt, i) => nlO(mt, `exChonO(${i})`)).join('')}</div>` : '')
+      + (nhac ? `<div class="ex-gy-moi">${nhac}</div>` : '')
+  exToO()
+}
+// Tô ô đang ghi (.on) + ô Enter sẽ chọn (.sang) mà không vẽ lại
+function exToO() {
+  const dang = nlKhop(document.getElementById('exItem').value)
+  document.querySelectorAll('#exGyNd .mt-o').forEach((o, i) => {
+    o.classList.toggle('on', !!dang && _exGy[i]?.id === dang.id)
+    o.classList.toggle('sang', i === _exSang)
+  })
+}
+// Dữ liệu gợi ý tải sẵn lúc mở Sổ chi phí; mở form nhanh quá chưa về kịp thì hiện ô chờ, về tới nơi mới vẽ
+async function exChoGoiY() {
+  await Promise.all([materials.length ? 0 : loadMaterials(), taiDongChi()])
+  _exCho = false
+  if (document.getElementById('expenseModal').style.display !== 'none') { exVeGoiY(); exVeLanTruoc() }
+}
+// Sửa khoản cũ: vùng gợi ý ẩn sẵn (form ngắn), bấm vào ô Mặt hàng mới hiện
+function exMoGoiY() {
+  const khung = document.getElementById('exGoiY')
+  if (khung.style.display === 'none') { khung.style.display = ''; exVeGoiY() }
+}
+// Rời ô Mặt hàng → vùng gợi ý thôi giữ chỗ, hết khoảng trống. Đang bấm dở nút nào thì đợi nhả tay: form co lại giữa chừng là trượt nút
+function exRoiMatHang() {
+  const co = () => {
+    if (document.querySelector('#expenseModal :active')) setTimeout(co, 80)
+    else if (document.activeElement?.id !== 'exItem') document.getElementById('exGyNd').style.minHeight = ''
+  }
+  setTimeout(co, 80)
+}
+// Bấm 1 trong 4 ô Loại → gợi ý đổi sang món của loại đó
+function exDoiLoai() { _exLoaiTay = true; exVeGoiY(true) }
+
+function exGoMatHang() {
+  const raw = document.getElementById('exItem').value.trim(), mt = nlKhop(raw)
+  _exGo = !!raw
+  // Đổi sang món khác: đơn giá + số tiền gợi ý vừa điền cho món CŨ thì bỏ (số shop tự gõ vẫn giữ)
+  if (_exTuDien?.mon && !tenTho(raw).startsWith(_exTuDien.mon) && !exTienTuGo()) exDienTien({})
+  if (mt && !_exLoaiTay) segSet('exCategory', nlLoai(mt), true)   // gõ đúng tên món đã có → tự chọn loại của nó
+  exVeGoiY()
+  exVeLanTruoc()
+}
+function exPhimMatHang(e) {
+  if (e.isComposing) return   // bộ gõ tiếng Việt đang ghép chữ
+  const n = _exGy.length
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) {
+    e.preventDefault()
+    _exSang = e.key === 'ArrowDown' ? (_exSang + 1) % n : (_exSang <= 0 ? n : _exSang) - 1
+    exToO()
+    return
+  }
+  if (e.key !== 'Enter') return
+  // Đã có số tiền + tên đã đúng 1 món (hoặc không ô nào sáng) → để Enter lưu luôn như mọi ô khác
+  if (moneyNum('exAmount') != null && (_exSang < 0 || nlKhop(e.target.value))) return
+  e.preventDefault()
+  if (_exSang >= 0) exChonO(_exSang, true)
+  else exSangSoLuong()
+}
+// Bước kế tiếp sau khi có tên món: ô Số lượng, bôi đen số cũ để gõ đè luôn
+function exSangSoLuong() {
+  const q = document.getElementById('exQty')
+  q.focus({ preventScroll: true }); q.select()
+  if (!document.body.classList.contains('phim-dang-mo')) exTruotToiGia()   // bàn phím điện thoại đang mở: giuONhapTrongTam() lo
+}
+// Trượt form xuống vừa đủ thấy hết Số lượng – Đơn giá – "Các lần trước". Chỉ cuộn thân hộp, KHÔNG scrollIntoView (kéo lệch cả trang trên iPhone)
+function exTruotToiGia(lan = 0) {
+  if (document.body.classList.contains('phim-dang-mo') && lan < 8) { setTimeout(exTruotToiGia, 100, lan + 1); return }   // đợi bàn phím đóng xong
+  const than = document.querySelector('#expenseModal .modal-body')
+  const cuoi = _exLan.length ? document.getElementById('exTruoc') : document.getElementById('exCalcNote')
+  const thieu = cuoi.getBoundingClientRect().bottom + 12 - than.getBoundingClientRect().bottom
+  if (thieu > 0) than.scrollBy({ top: thieu, behavior: giamChuyenDong() ? 'auto' : 'smooth' })
 }
 
-function hideExItemSuggest() { anModal('exItemSuggestPop') }
-
-function pickMaterial(id) {
+function exChonO(i, phim = false) { if (_exGy[i]) pickMaterial(_exGy[i].id, { phim }) }
+// Chọn 1 món (ô gợi ý / Enter / bảng "Cả … món"): điền tên + loại + đơn giá lần gần nhất, hiện "Các lần trước"
+function pickMaterial(id, { phim = false, tuBang = false } = {}) {
   const mt = materials.find(x => x.id === id)
   if (!mt) return
-  document.getElementById('exItem').value = mt.name
-  segSet('exCategory', mt.category)
-  if (mt.last_price != null) moneySet('exUnitPrice', mt.last_price)
-  exUpdateAmount()
-  hideExItemSuggest()
-  // Có giá lần trước → số tiền tự ra (SL mặc định 1); mua nhiều thì bấm + hoặc gõ số lượng
+  const o = document.getElementById('exItem'), giuTien = exTienTuGo()
+  o.value = mt.name
+  _exGo = false; _exSang = -1
+  segSet('exCategory', nlLoai(mt), true)
+  if (!giuTien) { exDienTien({ gia: mt.last_price }); _exTuDien.mon = tenTho(mt.name) }
+  if (tuBang) exVeGoiY(); else exToO()
+  document.getElementById('exGyNd').style.minHeight = ''
+  exVeLanTruoc()
+  danhDauDangNhap(o)
+  // Dùng chuột / phím: sang ô kế tiếp luôn (món không ghi đơn giá như Grab → thẳng ô Số tiền). Điện thoại: cất bàn phím cho thấy cả form
+  if (!phim && !coChuot()) { o.blur(); exTruotToiGia() }
+  else if (mt.last_price == null && !giuTien) document.getElementById('exAmount').focus()
+  else exSangSoLuong()
 }
 
-// Thêm nhanh nguyên liệu mới ngay từ ô gõ (khi tìm không thấy)
-async function addMaterialFromInput() {
-  const name = nlTenChuan(document.getElementById('exItem').value)
-  if (!name) return
-  hideExItemSuggest()
-  const co = nlKhop(name)
-  if (co) { pickMaterial(co.id); return }
-  const category = document.getElementById('exCategory').value
-  const { data, error } = await sb.from('materials').insert({ name, category }).select().single()
-  if (error) { showToast('Lỗi: ' + error.message, 'error'); return }
-  materials.push(data)
-  materials.sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-  document.getElementById('exItem').value = name
-  showToast(`Đã thêm "${name}" vào nguyên liệu!`)
-  document.getElementById('exUnitPrice').focus()
+// Tiền đang trong form là do SHOP tự gõ (hoặc khoản cũ đang sửa) → chọn món không được đè. Trước 27/12/2026: gõ tổng tiền trước rồi
+// mới chọn mặt hàng là tổng bị thay bằng 1 × đơn giá.
+function exTienTuGo() {
+  if (document.getElementById('exId').value) return true
+  const g = moneyNum('exUnitPrice'), t = moneyNum('exAmount'), d = _exTuDien
+  if (!d) return g != null || t != null
+  return g !== d.gia || t !== (g == null ? d.tien : Math.round((parseFloat(document.getElementById('exQty').value) || 0) * g))
+}
+// Điền số lượng / đơn giá / số tiền từ gợi ý. Bỏ trống sl = giữ số lượng đang có (trừ khi chính chip "Các lần trước" vừa điền → về 1)
+function exDienTien({ sl = null, gia = null, tien = null }) {
+  const q = document.getElementById('exQty')
+  if (sl != null) q.value = sl
+  else if (_exTuDien?.sl != null && parseFloat(q.value) === _exTuDien.sl) q.value = 1
+  gia = gia == null ? null : Math.round(Number(gia))
+  _exTuDien = { mon: _exTuDien?.mon || '', sl, gia, tien }
+  moneySet('exUnitPrice', gia)
+  if (gia != null) exUpdateAmount()
+  else { moneySet('exAmount', tien); exCalcNote() }
 }
 
-// ── Modal quản lý nguyên liệu ──
-let mtLoai = ''   // chip loại đang chọn trong danh sách nguyên liệu ('' = tất cả)
-function mtChonLoai(i) { const c = EXPENSE_CATS[i] || ''; mtLoai = mtLoai === c ? '' : c; resetListLimit('materials'); renderMaterialsList() }
-function mtBoLoai() { mtLoai = ''; resetListLimit('materials'); renderMaterialsList() }
-async function openMaterialsModal() {
+// "Các lần trước": tối đa 3 cặp số lượng × đơn giá KHÁC NHAU của món đang ghi, mới nhất trước. Khoản không ghi đơn giá (Grab…) thì là số tiền
+function exVeLanTruoc() {
+  const box = document.getElementById('exTruoc'), mt = nlKhop(document.getElementById('exItem').value)
+  _exLan = []
+  if (mt && !document.getElementById('exId').value) {
+    const k = tenKhoa(mt.name)
+    for (const e of nlDong || []) {
+      if (e._k !== k) continue
+      const l = e.unit_price != null ? { sl: Number(e.quantity ?? 1), gia: Math.round(Number(e.unit_price)), tien: null } : { sl: 1, gia: null, tien: Math.round(Number(e.amount)) }
+      if (l.gia == null && !l.tien) continue
+      if (_exLan.some(x => x.sl === l.sl && x.gia === l.gia && x.tien === l.tien)) continue
+      if (_exLan.push(l) === 3) break
+    }
+  }
+  box.innerHTML = '<span class="fx-goi-y-l">Các lần trước:</span>' + _exLan.map((l, i) =>
+    `<button type="button" class="fx-chip" onclick="exDienLan(${i})">${l.gia != null ? `${l.sl.toLocaleString('vi-VN')} × ${fmtVnd(l.gia)}` : fmtVnd(l.tien)}</button>`).join('')
+  box.style.display = _exLan.length ? '' : 'none'
+  exToLanTruoc()
+}
+function exToLanTruoc() {   // chip nào đúng với số đang trong form thì sáng
+  const q = parseFloat(document.getElementById('exQty').value), g = moneyNum('exUnitPrice'), t = moneyNum('exAmount')
+  document.querySelectorAll('#exTruoc .fx-chip').forEach((c, i) => {
+    const l = _exLan[i]
+    c.classList.toggle('on', !!l && q === l.sl && g === l.gia && (l.gia != null || t === l.tien))
+  })
+}
+function exDienLan(i) {
+  if (!_exLan[i]) return
+  exDienTien(_exLan[i])
+  danhDauDangNhap(document.getElementById('exItem'))
+}
+
+// ── Bảng Nguyên liệu (lưới ô chia theo loại) ──
+// 27/12/2026 (shop: "hiển thị theo chiều dọc hơi khó nhìn bao quát"): danh sách dọc 1 cột → lưới ô, mỗi loại 1 khối, xếp A–Z trong từng
+// loại, hiện HẾT 1 lần (bỏ chia trang). Mở từ 2 nơi: nút "Nguyên liệu" ở Sổ chi phí = quản lý (bấm ô = sửa / xem lịch sử giá), và
+// "Cả … món ›" trong form chi phí = CHỌN món (nằm trên form, bấm ô = điền vào form rồi đóng).
+let mtLoai = ''        // chip loại đang chọn ('' = tất cả)
+let _mtChon = false    // đang mở để chọn món cho form chi phí
+function mtChonLoai(i) { const c = EXPENSE_CATS[i] || ''; mtLoai = mtLoai === c ? '' : c; renderMaterialsList() }
+function mtBoLoai() { mtLoai = ''; renderMaterialsList() }
+async function openMaterialsModal(chon = false) {
   if (!materials.length) await loadMaterials()
-  document.getElementById('mtSearch').value = ''
+  _mtChon = chon === true
   mtLoai = ''
+  const lop = document.getElementById('materialsModal'), o = document.getElementById('mtSearch')
+  lop.classList.toggle('mt-chon', _mtChon)
+  document.getElementById('mtTieuDe').textContent = _mtChon ? 'Chọn món đã mua' : 'Nguyên liệu'
+  o.value = ''
+  o.placeholder = _mtChon ? 'Tìm món…' : 'Tìm hoặc thêm nguyên liệu…'
   renderMaterialsList()
-  document.getElementById('materialsModal').style.display = 'flex'
-  // Đếm số lần nhập của từng nguyên liệu (tải lại mỗi lần mở — máy khác có thể vừa ghi thêm)
-  taiDongChi(true).then(() => { if (document.getElementById('materialsModal').style.display !== 'none') renderMaterialsList() })
+  lop.style.display = 'flex'
+  lop.querySelector('.modal-body').scrollTop = 0
+  mtGiuCao()
+  if (_mtChon) { if (coChuot()) o.focus(); return }   // chọn món: dùng luôn số liệu form đang có, ô không đổi chỗ dưới ngón tay
+  // Bảng quản lý: tải lại các lần mua mỗi lần mở — máy khác có thể vừa ghi thêm
+  taiDongChi(true).then(() => {
+    if (lop.style.display === 'none' || _mtChon) return
+    renderMaterialsList()
+    if (!o.value && !mtLoai) mtGiuCao()
+  })
 }
 function closeMaterialsModal() { anModal('materialsModal') }
+// Máy tính: nhớ chiều cao hộp lúc mở — gõ tìm còn 1 ô thì hộp không co lại làm ô tìm chạy khỏi chỗ đang gõ (CSS --mt-cao)
+function mtGiuCao() {
+  const hop = document.querySelector('#materialsModal .modal-box')
+  hop.style.setProperty('--mt-cao', '0px')
+  hop.style.setProperty('--mt-cao', hop.offsetHeight + 'px')
+}
+function mtBam(id) {
+  if (!_mtChon) { openMaterialEditModal(id); return }
+  closeMaterialsModal()
+  pickMaterial(id, { tuBang: true })
+}
+// Chọn món mà không thấy tên cần tìm → dùng luôn chữ vừa gõ (Lưu khoản chi là tự vào sổ nguyên liệu)
+function mtDungTenMoi() {
+  const o = document.getElementById('exItem')
+  o.value = tenGon(document.getElementById('mtSearch').value)
+  closeMaterialsModal()
+  danhDauDangNhap(o)
+  exGoMatHang()
+  if (coChuot()) exSangSoLuong()
+}
+// Enter ở ô tìm: bảng quản lý = thêm món (đúng tên đã có thì mở ra); chọn món = lấy món đúng tên / món duy nhất còn lại, không có thì dùng tên mới
+function mtEnter() {
+  if (!_mtChon) { addMaterial(); return }
+  const go = document.getElementById('mtSearch').value
+  if (!tenGon(go)) return
+  const dung = nlKhop(go), con = nlTim(go)
+  if (dung || con.length === 1) mtBam((dung || con[0]).id)
+  else if (!con.length) mtDungTenMoi()
+}
 
 function renderMaterialsList() {
   const el = document.getElementById('materialsList')
   const goRaw = document.getElementById('mtSearch').value.trim()
   const tim = nlTim(goRaw)
-  const list = tim.filter(m => !mtLoai || m.category === mtLoai)
+  const list = tim.filter(m => !mtLoai || nlLoai(m) === mtLoai)
   // Chip loại (22/12/2026, cùng kiểu chip loại Sổ chi phí): đếm theo kết quả tìm; không có "Tất cả" — đang chọn thì có nút ✕
-  const demLoai = c => tim.filter(m => m.category === c).length
+  const demLoai = c => tim.filter(m => nlLoai(m) === c).length
   document.getElementById('mtLoaiChips').innerHTML = !materials.length ? '' :
     nutBoLoc(mtLoai, 'mtBoLoai', 'Bỏ lọc loại') + EXPENSE_CATS.map((c, i) => (demLoai(c) || mtLoai === c)
       ? `<button type="button" class="st-chip ex-loai ${lopLoai(c)}${mtLoai === c ? ' on' : ''}" onclick="mtChonLoai(${i})">${mtLoai === c ? ic('check') : ''}${esc(c)} <span class="ex-dem">${demLoai(c)}</span></button>`
       : '').join('')
+  // Dòng tóm tắt = chú giải cho ô + bao nhiêu món đang lên / xuống giá
+  const lech = nlDong ? materials.map(nlLechGia) : []
+  const len = lech.filter(x => x > 0).length, xuong = lech.filter(x => x < 0).length
+  const muc = (n, lop, icon, chu) => n ? `<span><i class="gia-xu ${lop}">${ic(icon)}</i>${n} món ${chu}</span>` : ''
+  document.getElementById('mtTomTat').innerHTML = !materials.length ? '' : 'Giá và ngày của lần mua gần nhất'
+    + (len || xuong ? `<span>${muc(len, 'gia-len', 'up', 'đắt hơn' + (xuong ? '' : ' lần trước'))}${muc(xuong, 'gia-xuong', 'down', 'rẻ hơn lần trước')}</span>` : '')
   // Nút thêm ghi đúng tên sẽ lưu (viết hoa chữ đầu)
   const nutThem = goRaw && !nlCoSan(goRaw)
-    ? `<button type="button" class="mt-them" onclick="addMaterial()">${ic('plus')}Thêm “${esc(tenGon(goRaw))}”</button>` : ''
+    ? `<button type="button" class="mt-them" onclick="${_mtChon ? 'mtDungTenMoi' : 'addMaterial'}()">${ic('plus')}${_mtChon ? 'Dùng tên mới' : 'Thêm'} “${esc(tenGon(goRaw))}”</button>` : ''
   if (!list.length) {
-    el.innerHTML = nutThem || (tim.length ? '<div class="db-empty">Không có nguyên liệu nào thuộc loại này.</div>'
-      : '<div class="db-empty">Chưa có nguyên liệu nào — gõ tên ở ô trên để thêm.</div>')
+    el.innerHTML = nutThem || `<div class="db-empty">${tim.length ? 'Không có nguyên liệu nào thuộc loại này.'
+      : 'Chưa có nguyên liệu nào. Ghi khoản chi có tên mặt hàng là tự có ở đây, hoặc gõ tên ở ô trên để thêm.'}</div>`
     return
   }
-  const dem = {}, gan = {}, demNL = {}
-  // nlDong xếp mới → cũ: dòng đầu tiên của mỗi tên = lần mua gần nhất
-  ;(nlDong || []).forEach(e => { dem[e._k] = (dem[e._k] || 0) + 1; if (!gan[e._k]) gan[e._k] = e.expense_date })
+  const demNL = {}
   materials.forEach(m => { const k = tenKhoa(m.name); demNL[k] = (demNL[k] || 0) + 1 })   // 2 nguyên liệu chỉ khác kiểu dấu
-  const { shown } = limitList('materials', list)
-  const ngan = ds => ds.slice(8, 10) + '/' + ds.slice(5, 7) + (ds.slice(0, 4) === todayStr().slice(0, 4) ? '' : '/' + ds.slice(0, 4))
-  // Bấm cả dòng = sửa / xem lịch sử giá / xoá (nút Xoá nằm trong bảng sửa — hàng không còn thùng rác, 22/12/2026)
-  el.innerHTML = nutThem + shown.map(mt => {
-    const k = tenKhoa(mt.name), n = nlDong ? dem[k] || 0 : null
-    return `
-<div class="mt-row">
-  <button type="button" class="mt-main" onclick="openMaterialEditModal(${mt.id})" title="Sửa / xem lịch sử giá / xoá">
-    <span class="ex-dot ${lopLoai(mt.category)}"></span>
-    <span class="mt-name">${esc(mt.name)}<small>${esc(mt.category)}${n == null ? '' : ` · ${n ? n + ' lần nhập' : 'chưa nhập lần nào'}`}${gan[k] ? ` · <span class="mt-gan">gần nhất ${ngan(gan[k])}</span>` : ''}${demNL[k] > 1 ? ' · <b class="mt-trung">trùng tên — mở để gộp</b>' : ''}</small></span>
-    <span class="mt-price">${mt.last_price != null ? fmtVnd(mt.last_price) : '—'}</span>
-  </button>
-</div>`
-  }).join('') + thanhTrangList('materials', 'renderMaterialsList')
+  el.innerHTML = EXPENSE_CATS.map(c => {
+    const ds = list.filter(m => nlLoai(m) === c)
+    return !ds.length ? '' : `<section class="mt-nhom ${lopLoai(c)}"><h3 class="mt-nhom-ten">${ic(CAT_IC[c])}${esc(c)}</h3><div class="mt-luoi">${
+      ds.map(mt => nlO(mt, `mtBam(${mt.id})`, { trung: !_mtChon && demNL[tenKhoa(mt.name)] > 1, title: _mtChon ? '' : 'Sửa / xem lịch sử giá / xoá' })).join('')}</div></section>`
+  }).join('') + nutThem   // nút thêm nằm SAU kết quả: đang gõ mà ô kết quả không bị đẩy xuống
 }
 
 function openMaterialEditModal(id) {
@@ -6911,6 +7225,7 @@ async function loadMaterialHistory(id) {
   // Giá gần nhất từng bị đè bằng giá cũ (sửa 1 dòng chi phí cũ) → mở ra là tự chỉnh theo lần nhập mới nhất
   const giaO = moneyNum('mePrice'), giaCu = mt.last_price
   await nlTinhLai(mt, false)
+  if (mt.last_price !== giaCu) renderMaterialsList()   // ô ngoài bảng cũng đổi theo
   if (mt.last_price !== giaCu && Number(giaO) === Number(giaCu) && +document.getElementById('meId').value === id) moneySet('mePrice', mt.last_price)
 
   _nlGan = nlGanGiong(mt)
@@ -6938,10 +7253,8 @@ async function loadMaterialHistory(id) {
     const t = thang.get(k)
     t.tong += Number(e.amount) || 0
     const truoc = e.unit_price != null ? data.slice(i + 1).find(x => x.unit_price != null) : null
-    const xu = !truoc || Number(truoc.unit_price) === Number(e.unit_price) ? ''
-      : `<span class="gia-xu ${e.unit_price > truoc.unit_price ? 'gia-len' : 'gia-xuong'}" title="${e.unit_price > truoc.unit_price ? 'Đắt' : 'Rẻ'} hơn lần ${ngay(truoc.expense_date)} (${fmtVnd(truoc.unit_price)})">${ic(e.unit_price > truoc.unit_price ? 'up' : 'down')}</span>`
     t.ds.push(`<div class="nl-lan${i ? '' : ' moi'}">
-  <span class="l1">${e.unit_price != null ? `${fmtVnd(e.unit_price)} <small>× ${e.quantity ?? 1}</small>` : '<small>Không ghi đơn giá</small>'}${xu}</span>
+  <span class="l1">${e.unit_price != null ? `${fmtVnd(e.unit_price)} <small>× ${e.quantity ?? 1}</small>` : '<small>Không ghi đơn giá</small>'}${giaXu(e, truoc)}</span>
   <span class="tt">${fmtVnd(e.amount)}</span>
   <span class="l2">${ngay(e.expense_date)}</span>
 </div>`)
@@ -6982,6 +7295,7 @@ async function gopTenNL(i) {
 function nlDoiTenTrongMay(ids, ten) {
   const s = new Set(ids), k = tenKhoa(ten)
   ;(nlDong || []).forEach(e => { if (s.has(e.id)) { e.item = ten; e._k = k } })
+  _nlTk = null
   let doi = false
   expenses.forEach(e => { if (s.has(e.id)) { e.item = ten; doi = true } })
   if (doi && document.getElementById('expensesTable')) renderExpensesKeep()
@@ -7186,10 +7500,11 @@ function exVungSo() {
 async function loadExpenses() {
   const et = document.getElementById('expensesTable')
   if (et && !expenses.length) et.innerHTML = skeletonTable(5)
-  loadMaterials()   // nạp nguyên liệu song song cho autocomplete
+  // Gợi ý của form chi phí (nguyên liệu + các lần mua) tải sẵn từ đây — mở form là có ngay. Máy kia có thể ghi thêm → quá 10 phút tải lại
+  loadMaterials()
+  if (!nlDong || Date.now() - _nlLuc > 10 * 60 * 1000) taiDongChi(!!nlDong)
   const ky = exKy(), luot = ++_exLuot
   veThanhKyChi(ky)
-  if (!_exHay || _exHay.ngay !== todayStr()) taiHayMua()   // gợi ý "Hay mua" của form — tải sẵn, mở form là có ngay
   // Nhãn kỳ đổi NGAY, số liệu về sau: mạng chậm (quá 0,15 giây) thì làm mờ số của kỳ cũ — biết là đang tải, không tưởng số đã
   // đổi mà không đổi (23/12/2026). Nhanh hơn thì không mờ, đỡ nháy.
   clearTimeout(_exHenMo)
@@ -7393,43 +7708,7 @@ function exCalcNote() {
   if (!isNaN(q) && p != null)
     note.innerHTML = `${q} × ${fmtVnd(p)} = <b class="so-xanh">${fmtVnd(Math.round(q * p))}</b>`
   else note.textContent = 'Gõ đơn giá, số tiền ở đầu form tự điền.'
-}
-
-// "Hay mua" = mặt hàng ghi nhiều nhất trong 30 NGÀY GẦN NHẤT, không theo kỳ đang xem (23/12/2026 — trước đếm trong kỳ đang
-// xem: xem 1 tuần / tháng cũ thì gợi ý nghèo hoặc lạc). Hỏi riêng 1 câu nhỏ, tải sẵn lúc mở Sổ chi phí (mở form là có ngay, chip
-// không nhảy chỗ dưới ngón tay); thêm / sửa / xoá khoản chi thì hỏi lại. Chưa về kịp thì tạm đếm trong kỳ đang xem.
-const HAY_MUA_NGAY = 30
-let _exHay = null   // { ngay: hôm nay lúc tải, ds: [{ item }] }
-async function taiHayMua() {
-  const hn = todayStr()
-  const { data, error } = await sb.from('expenses').select('item, expense_date').gte('expense_date', bcCongNgay(hn, 1 - HAY_MUA_NGAY))
-    .lte('expense_date', hn).order('expense_date', { ascending: false }).order('id', { ascending: false }).limit(1000)
-  if (!error) _exHay = { ngay: hn, ds: data || [] }
-}
-// Mặt hàng hay mua → chip bấm 1 chạm
-function veExQuickItems() {
-  const box = document.getElementById('exQuickItems')
-  if (!box) return
-  const dem = {}, tenCua = {}
-  ;(_exHay ? _exHay.ds : expenses || []).forEach(e => {
-    if (!e.item || !e.item.trim()) return
-    const k = tenKhoa(e.item)
-    dem[k] = (dem[k] || 0) + 1
-    if (!tenCua[k]) tenCua[k] = nlKhop(e.item)?.name || e.item.trim()
-  })
-  let ten = Object.keys(dem).sort((a, b) => dem[b] - dem[a]).map(k => tenCua[k])
-  if (!ten.length) ten = materials.map(m => m.name)
-  ten = ten.slice(0, 5)
-  box.innerHTML = (ten.length ? '<span class="fx-goi-y-l">Hay mua:</span>' : '') +
-    ten.map(t => `<button type="button" class="fx-chip" data-ten="${esc(t)}" onclick="chonExQuick(this)">${ic('plus')}${esc(t)}</button>`).join('')
-  box.style.display = ten.length ? '' : 'none'
-}
-function chonExQuick(btn) {
-  const t = btn.dataset.ten
-  const mt = nlKhop(t)
-  if (mt) pickMaterial(mt.id)
-  else document.getElementById('exItem').value = t
-  danhDauDangNhap(btn)
+  exToLanTruoc()
 }
 
 function setExpenseImagePreview(url) {
@@ -7481,10 +7760,16 @@ function openExpenseModal(id = null) {
   }
   document.getElementById('exXoaNut').style.display = id ? '' : 'none'   // nút Xoá chỉ có khi sửa khoản đã ghi
   fdSync('exDate')
+  // Gợi ý mặt hàng: thêm mới thì hiện sẵn 6 món hay mua; sửa khoản cũ thì ẩn, bấm vào ô Mặt hàng mới hiện (exMoGoiY)
+  _exGo = false; _exLoaiTay = !!id; _exTuDien = null
+  document.getElementById('exGoiY').style.display = id ? 'none' : ''
+  if (!materials.length || !nlDong) { _exCho = true; exChoGoiY() }
+  exVeGoiY()
+  exVeLanTruoc()
   exCalcNote()
-  veExQuickItems()
   fxTheoDuLieu('expenseModal')       // sửa dòng cũ có ghi chú / ảnh / SL thì tự mở mục đó
   document.getElementById('expenseModal').style.display = 'flex'
+  document.querySelector('#expenseModal .modal-body').scrollTop = 0   // lần trước có thể đã trượt xuống ô giá (exTruotToiGia)
 }
 
 function closeExpenseModal() { anModal('expenseModal') }
@@ -7521,7 +7806,6 @@ async function saveExpense(e) {
   btn.textContent = 'Lưu'; btn.disabled = false
   if (!daLuu) return
   if (!id) try { localStorage.setItem('lt_loaiChiCuoi', data.category) } catch (e) {}
-  _exHay = null   // "Hay mua" đếm lại
   // Đồng bộ sổ nguyên liệu: thêm mới nếu chưa có, giá gần nhất = lần nhập mới nhất theo ngày
   nlSauKhiDoiChi(data.item, data.category, itemCu, data.unit_price)
   // Ngày chi nằm ngoài kỳ đang xem → lưu xong không thấy trong danh sách, dễ tưởng chưa lưu: nói rõ đã ghi vào ngày nào (22/12/2026)
@@ -7558,7 +7842,6 @@ async function deleteExpense(id) {
   if (!(await askConfirm({ title: 'Xóa khoản chi này?', message: 'Số tiền này sẽ không còn được tính vào tổng chi.', okLabel: 'Xóa' }))) return false
   const itemCu = expenses.find(x => x.id === id)?.item
   if (!(await ghiDb(sb.from('expenses').delete().eq('id', id).select('id'), 'xoá'))) return false
-  _exHay = null   // "Hay mua" đếm lại
   if (itemCu) nlSauKhiDoiChi(null, null, itemCu)   // xoá lần nhập mới nhất → giá gợi ý về lại lần trước đó
   showToast('Đã xóa chi phí')
   loadExpenses()
@@ -11281,7 +11564,7 @@ function lnXemTruoc(k, o) {
   o.classList.add('ln-xem-dich', ds === den ? 'ln-xem-cuoi' : 'ln-xem-dau')
 }
 
-// Bấm ra ngoài thì đóng popover (lịch chọn ngày + gợi ý nguyên liệu)
+// Bấm ra ngoài thì đóng popover (lịch chọn ngày + gợi ý khách / mẫu hoa)
 document.addEventListener('click', e => {
   // ⚠️ Nút ‹ › trên lịch VẼ LẠI cả lịch ngay trong lúc bấm → chính nút vừa bấm đã
   // bị gỡ khỏi trang khi sự kiện lan tới đây. closest() trên phần tử đã bị gỡ trả về
@@ -11293,8 +11576,6 @@ document.addEventListener('click', e => {
       const pop = document.getElementById(LOC_NGAY[k].pop)
       if (pop && pop.style.display !== 'none') pop.style.display = 'none'
     }
-    const sug = document.getElementById('exItemSuggestPop')
-    if (sug && sug.style.display !== 'none') sug.style.display = 'none'
     const bcl = document.getElementById('bcLocPop')
     if (bcl && bcl.style.display !== 'none') bcl.style.display = 'none'
     closeFormDatePops()
@@ -12947,6 +13228,10 @@ function giuONhapTrongTam() {
     if (document.activeElement !== o) return
     const vv = window.visualViewport, r = o.getBoundingClientRect(), k = than.getBoundingClientRect()
     const tren = Math.max(k.top, vv ? vv.offsetTop || 0 : 0), duoi = Math.min(k.bottom, vv ? (vv.offsetTop || 0) + vv.height : innerHeight)
+    // Ô có vùng gợi ý nằm ngay dưới (data-keo-theo = id vùng đó, vd ô Mặt hàng 27/12/2026): giữ CẢ vùng gợi ý trong phần còn thấy —
+    // không đủ chỗ thì kéo ô lên sát đầu khung
+    const keo = o.dataset.keoTheo && document.getElementById(o.dataset.keoTheo), rk = keo && keo.getBoundingClientRect()
+    if (rk && rk.height) { if (r.top < tren + 8 || rk.bottom > duoi - 8) than.scrollTop += r.top - tren - Math.max(10, Math.min(r.top - tren, duoi - tren - (rk.bottom - r.top) - 8)); return }
     if (r.top < tren + 8 || r.bottom > duoi - 8) than.scrollTop += r.top - tren - Math.max(12, (duoi - tren - r.height) / 3)
   }, than.matches('.modal-body, .content') ? 60 : 360)
 }

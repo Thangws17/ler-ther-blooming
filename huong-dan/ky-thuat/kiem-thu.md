@@ -86,7 +86,8 @@ CÙNG bộ ca giá với test-web-khach (sửa 1 bộ ca thì sửa cả 2), có
 Công cụ xem thử (không phải test, không tự chấm điểm):
 - `/test/xem-admin.html?v=…` — admin với dữ liệu giả (danh sách `?v=` ở đầu file). Mặc định = ĐÃ chạy SQL 43 (1 mẫu ẩn, 2 ảnh
   gắn mẫu); thêm `&c43=0` để xem lúc chưa chạy. Màn Sản phẩm / Khoảnh khắc làm gọn: `sploc`, `spban`, `sptc`, `spmenu`, `spdoi`,
-  `spmm`, `span`, `kkct`, `kkgy`, `kkc`, `kkup`.
+  `spmm`, `span`, `kkct`, `kkgy`, `kkc`, `kkup`. Nguyên liệu dạng ô + gợi ý form chi phí (22 món, giá lên / xuống): `nl`, `nlc`, `chi`,
+  `chig`, `chim`, `chic`.
 - `/test/xem-web.html?trang=…` — web khách mở sẵn form đặt hoa / màn "Đã nhận đơn" (không gửi đơn thật).
 
 ## Bẫy khi viết test

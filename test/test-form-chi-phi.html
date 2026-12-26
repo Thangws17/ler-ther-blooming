@@ -97,6 +97,8 @@ const dt = document.getElementById('dt')
   }
 
   id('appWrap').style.display = 'flex'
+  // Gợi ý mặt hàng (27/12/2026) lấy từ 2 danh sách này — đặt sẵn để trang test KHÔNG hỏi Supabase thật
+  w.eval(`materials = [{ id: 1, name: 'Hồng đỏ', category: 'Hoa', last_price: 6000 }, { id: 2, name: 'Ruy băng', category: 'Phụ kiện', last_price: 5000 }]; nlDong = []`)
   w.openExpenseModal()                    // mở form "Thêm chi phí" (không truyền id = thêm mới)
   await new Promise(res => setTimeout(res, 80))
 
@@ -541,8 +543,13 @@ const dt = document.getElementById('dt')
     const mo = [...d.querySelectorAll('#expenseModal .fx-more')].map(b => b.classList.contains('open'))
     bang(mo, [true, false])
   })
-  test('Chip "mặt hàng hay mua" lấy từ các dòng chi phí', () =>
-    bang([...d.querySelectorAll('#exQuickItems .fx-chip')].map(b => b.textContent), ['Ruy băng']))
+  // Gợi ý mặt hàng 6 ô ngay dưới ô nhập (27/12/2026) — chi tiết kiểm ở test-admin-giao-dien nhóm 7a
+  test('Sửa dòng cũ: gợi ý mặt hàng ẩn sẵn, bấm vào ô Mặt hàng mới hiện — món đang ghi được tô', () => {
+    bang(css(id('exGoiY')).display, 'none')
+    id('exItem').dispatchEvent(new w.Event('focus'))
+    bang(css(id('exGoiY')).display, 'block')
+    bang([...d.querySelectorAll('#exGyNd .mt-o')].map(o => o.querySelector('.mt-name').textContent + (o.classList.contains('on') ? ' ✓' : '')), ['Ruy băng ✓'])
+  })
   id('expenseModal').dataset.dirty = ''
   w.closeExpenseModal()
   w.eval('expenses = []')

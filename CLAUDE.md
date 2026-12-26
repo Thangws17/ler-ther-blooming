@@ -193,6 +193,8 @@ Chi tiết từng mục (lỗi thật đã xảy ra + cách làm đúng) nằm �
 - Bốn con số tiền dùng chung (21/10/2026, shop chọn bảng tiền phương án A)
 - Lọc thanh toán ở Đơn hàng (21/10/2026)
 - Lọc trạng thái + thanh toán trên điện thoại = nút "Lọc" + bảng trượt (07/11/2026)
+- Gợi ý mặt hàng trong form chi phí = 6 ô dưới ô nhập (`exVeGoiY`, 27/12/2026): chọn món không vẽ lại ô, không đè tiền shop tự gõ (`exTienTuGo`); `loadMaterials` bỏ bản tải cũ (`_mtBo`)
+- Bảng Nguyên liệu dạng ô chia theo loại (`nlO`, 27/12/2026): `openMaterialsModal(true)` = bảng CHỌN món mở từ form chi phí
 - Nguyên liệu: so tên bằng `tenKhoa()`, KHÔNG so chuỗi y hệt (12/11/2026)
 - Menu admin chia nhóm (`.nav-nhom`, 24/12/2026) — thêm tab thì đặt đúng nhóm + sửa bài "Menu chia nhóm"
 - Cài đặt web (= tab `Contact`, tên cũ Liên hệ) chia 6 phần `data-phan`, phần 5 = Nhật ký cập nhật; `#Changelog` cũ → `tabThat()` (24/12/2026)

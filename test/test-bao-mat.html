@@ -166,6 +166,8 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
     const TABS = ['Orders', 'Delivery', 'Customers', 'Expenses', 'Reports', 'Products', 'Collections', 'Gallery', 'Testimonials', 'Changelog', 'Contact', 'Tools']
     for (const tab of TABS) { try { w.applyTab(tab) } catch (e) { loi.push(tab + ': ' + e.message) } await cho(300); quet(tab) }
     w.cacheOrders(dl.orders)
+    const goO = (o, v) => { id(o).value = v; id(o).dispatchEvent(new w.Event('input', { bubbles: true })) }
+    const dongChi = () => { id('expenseModal').dataset.dirty = ''; w.closeAllModals() }
     const buoc = [
       ...dl.orders.map(o => [`chi tiết đơn ${o.id}`, () => w.viewOrderDetail(o.id), () => w.closeCustomerOrdersModal()]),
       ...dl.orders.slice(0, 3).map(o => [`sửa đơn ${o.id}`, () => w.openOrderEditModal(o.id), () => { id('orderEditModal') && (id('orderEditModal').dataset.dirty = ''); w.closeAllModals() }]),
@@ -188,7 +190,14 @@ function traCoShop() { try { coShopLucDau === null ? localStorage.removeItem('lt
       ['thông tin chung', () => w.openTtcModal(), () => { id('ttcModal').dataset.dirty = ''; w.closeAllModals() }],
       ['sửa BST 6', () => w.openBstModal(6), () => { id('bstModal').dataset.dirty = ''; w.closeAllModals() }],
       ...dl.expenses.map(e => [`sửa chi phí ${e.id}`, () => w.openExpenseModal(e.id), () => w.closeAllModals()]),
-      ['nguyên liệu', () => w.openMaterialsModal(), () => w.closeAllModals()],
+      ['nguyên liệu', () => w.openMaterialsModal(), () => w.closeAllModals(), '#materialsList .mt-o'],
+      // Gợi ý mặt hàng trong form chi phí (27/12/2026): ô món đã có, chọn món, gõ món mới, bảng chọn món mở từ form, "Dùng tên mới…"
+      ['thêm chi phí: gợi ý + chọn món', () => { w.openExpenseModal(); d.querySelector('#exGyNd .mt-o')?.click() }, dongChi, '#exGyNd .mt-o.on'],
+      ['thêm chi phí: gõ món mới', () => { w.openExpenseModal(); goO('exItem', X('mon.moi')) }, dongChi, '#exGyNd .ex-gy-moi b'],
+      ['thêm chi phí: gõ gần giống món có sẵn', () => { w.openExpenseModal(); goO('exItem', X('nl1') + ' loai 1') }, dongChi, '#exGyNd .ex-gy-moi'],
+      ['chọn món từ form: bảng + tên mới', async () => { w.openExpenseModal(); await w.openMaterialsModal(true); goO('mtSearch', X('mon.moi2')) }, dongChi, '#materialsList .mt-them'],
+      ['chọn món từ form: dùng tên mới', async () => { w.openExpenseModal(); await w.openMaterialsModal(true); goO('mtSearch', X('mon.moi3')); d.querySelector('#materialsList .mt-them')?.click() },
+        dongChi, '#exGyNd .ex-gy-moi b'],
       ['sửa đánh giá', () => w.openTestimonialModal(1), () => w.closeAllModals()],
       ['sửa cập nhật', () => w.openChangelogModal(1), () => w.closeAllModals()],
       ['album 1', () => { w.applyTab('Gallery'); d.querySelectorAll('#kkAlbums .kk-alb')[1]?.click() }, () => {}],

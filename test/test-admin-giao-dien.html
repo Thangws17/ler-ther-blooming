@@ -715,7 +715,9 @@ function nutCoEmoji(goc) {
         w.exChonKy(1); await cho(300)
       }
       {
-        // "Hay mua" trong form theo 30 NGÀY GẦN NHẤT, không theo kỳ đang xem
+        // "Hay mua" trong form theo 30 NGÀY GẦN NHẤT, không theo kỳ đang xem (chi tiết gợi ý: nhóm 7a)
+        const nlThem = [{ id: 21, name: 'Cúc mẫu đơn', category: 'Hoa', last_price: 1000 }, { id: 22, name: 'Lá bạc', category: 'Hoa', last_price: 1000 }]
+        A.dl.materials.push(...nlThem)
         const them = [
           { id: 91001, expense_date: w.bcCongNgay(A.ngay(0), -10), category: 'Hoa', item: 'Cúc mẫu đơn', quantity: 1, unit_price: 1000, amount: 1000 },
           { id: 91002, expense_date: w.bcCongNgay(A.ngay(0), -12), category: 'Hoa', item: 'Cúc mẫu đơn', quantity: 1, unit_price: 1000, amount: 1000 },
@@ -724,17 +726,16 @@ function nutCoEmoji(goc) {
           { id: 91005, expense_date: w.bcCongNgay(A.ngay(0), -47), category: 'Hoa', item: 'Lá bạc', quantity: 1, unit_price: 1000, amount: 1000 },
         ]
         A.dl.expenses.push(...them)
-        w.eval('_exHay = null')
+        w.eval('nlDong = null; _nlTai = null')
         w.exSetRange('2000-01-01', '2000-01-31'); w.loadExpenses(); await cho(300)
         w.openExpenseModal(); await cho(50)
-        const hay = [...d.querySelectorAll('#exQuickItems .fx-chip')].map(c => c.textContent.trim())
-        test('"Hay mua" = món ghi nhiều nhất 30 ngày gần nhất — đang xem tháng cũ trống vẫn gợi ý đúng; món mua 45 ngày trước không vào', () => {
-          bang(hay[0], 'Cúc mẫu đơn')
-          bang(hay.includes('Lá bạc'), false)
-        })
+        const hay = [...d.querySelectorAll('#exGyNd .mt-name')].map(c => c.textContent.trim())
+        test('"Hay mua" = món mua nhiều nhất 30 ngày gần nhất — đang xem tháng cũ trống vẫn gợi ý đúng; món mua 45 ngày trước xếp cuối', () =>
+          bang(hay, ['Cúc mẫu đơn', 'Hồng đỏ', 'Lá bạc']))
         w.closeExpenseModal()
         A.dl.expenses.splice(A.dl.expenses.length - them.length, them.length)
-        w.eval('_exHay = null')
+        A.dl.materials.splice(A.dl.materials.length - nlThem.length, nlThem.length)
+        await w.taiDongChi(true)
         w.exChonKy(1); await cho(300)
       }
       {
@@ -1015,14 +1016,14 @@ function nutCoEmoji(goc) {
         bang([w.nlTenChuan('  cành   thông '), w.nlTenChuan('hong do'), w.nlTenChuan('đồ trang trí')], ['Cành thông', 'Hồng đỏ', 'Đồ trang trí']))
       o.value = 'hồng đỏ'; o.dispatchEvent(new w.Event('input'))
       test('Gõ đúng tên đã có (khác hoa/thường) → KHÔNG hiện nút thêm (tránh trùng)', () => bang(!!d.querySelector('#materialsList .mt-them'), false))
-      test('Mỗi dòng: bấm cả dòng để sửa (không còn nút thùng rác — Xoá nằm trong bảng sửa); nút nào cũng có tên', () => {
+      test('Mỗi món 1 ô: bấm cả ô để sửa (không còn nút thùng rác — Xoá nằm trong bảng sửa); nút nào cũng có tên', () => {
         bang(d.querySelectorAll('#materialsList .act').length, 0)
         bang(nutThieuTen(id('materialsList')), [])
       })
       o.value = ''; o.dispatchEvent(new w.Event('input'))
-      test('Chip loại Nguyên liệu: mỗi loại có nguyên liệu (kèm số), không có "Tất cả"; dòng ghi "gần nhất dd/mm"', () => {
+      test('Chip loại Nguyên liệu: mỗi loại có nguyên liệu (kèm số), không có "Tất cả"; ô ghi ngày mua gần nhất dd/mm', () => {
         bang([...d.querySelectorAll('#mtLoaiChips .st-chip')].map(c => c.textContent.trim()), ['Hoa 1', 'Phụ kiện 1'])
-        bang(d.querySelector('#materialsList .mt-gan')?.textContent.startsWith('gần nhất '), true)
+        bang(/^\d\d\/\d\d(\/\d\d)?$/.test(d.querySelector('#materialsList .mt-gan')?.textContent), true)
       })
       d.querySelector('#mtLoaiChips .st-chip').click()
       test('Bấm chip "Hoa" → chỉ còn nguyên liệu loại Hoa, đầu hàng có nút ✕', () => {
@@ -1030,7 +1031,7 @@ function nutCoEmoji(goc) {
         bang(!!d.querySelector('#mtLoaiChips .st-bo'), true)
       })
       d.querySelector('#mtLoaiChips .st-bo').click()
-      test('Bấm nút ✕ → hiện đủ nguyên liệu', () => bang(d.querySelectorAll('#materialsList .mt-row').length, 2))
+      test('Bấm nút ✕ → hiện đủ nguyên liệu', () => bang(d.querySelectorAll('#materialsList .mt-o').length, 2))
       o.value = 'giay'; o.dispatchEvent(new w.Event('input'))
       test('Tìm không dấu "giay" → ra "Giấy gói"', () => bang(id('materialsList').textContent.includes('Giấy gói'), true))
       o.value = 'hong do'; o.dispatchEvent(new w.Event('input'))
@@ -1121,6 +1122,176 @@ function nutCoEmoji(goc) {
       })
       w.closeMaterialEditModal(); await cho(50)
       A.dl.expenses.splice(A.dl.expenses.length - chiTC.length)
+
+      // ── Gợi ý mặt hàng trong form chi phí + bảng chọn món (27/12/2026) ──
+      nhom('7a. Form chi phí — gợi ý mặt hàng, "Các lần trước", bảng chọn món (27/12/2026)')
+      {
+        const luuChi = A.dl.expenses.slice(), luuNl = A.dl.materials.slice()
+        const mua = (ma, n, category, item, quantity, unit_price, amount) =>
+          ({ id: ma, expense_date: w.bcCongNgay(A.ngay(0), -n), category, item, quantity, unit_price, amount: amount ?? quantity * unit_price, note: '', image: '' })
+        A.dl.materials.splice(0, 99, ...[['Hồng đỏ', 'Hoa', 6500], ['Hồng kem', 'Hoa', 12000], ['Cúc mẫu đơn', 'Hoa', 15000], ['Lá bạc', 'Hoa', 9000], ['Tulip', 'Hoa', 25000],
+          ['Baby', 'Hoa', 60000], ['Salix', 'Hoa', 50000], ['Giấy gói', 'Phụ kiện', 3000], ['Ruy băng', 'Phụ kiện', 8000], ['Grab', 'Vận chuyển', null], ['Món loại lạ', 'Loại lạ', 1000]]
+          .map(([name, category, last_price], i) => ({ id: 61 + i, name, category, last_price })))
+        A.dl.expenses.splice(0, 99,   // mới → cũ như database thật trả về (database giả không xếp)
+          mua(901, 1, 'Hoa', 'Hồng đỏ', 50, 6500), mua(902, 2, 'Hoa', 'Hồng kem', 20, 12000), mua(903, 3, 'Phụ kiện', 'Giấy gói', 20, 3000), mua(904, 4, 'Vận chuyển', 'Grab', null, null, 85000),
+          mua(905, 5, 'Hoa', 'Hồng đỏ', 30, 6000), mua(906, 6, 'Hoa', 'hồng  đỏ', 30, 6000), mua(907, 7, 'Hoa', 'Tulip', 10, 25000), mua(908, 8, 'Vận chuyển', 'Grab', null, null, 62000),
+          mua(909, 9, 'Hoa', 'Hồng kem', 20, 13000), mua(910, 10, 'Hoa', 'Baby', 1, 60000), mua(911, 12, 'Hoa', 'Salix', 1, 50000), mua(912, 14, 'Hoa', 'Cúc mẫu đơn', 5, 15000),
+          mua(913, 15, 'Phụ kiện', 'Ruy băng', 5, 8000), mua(914, 45, 'Hoa', 'Lá bạc', 3, 9000), mua(915, 46, 'Hoa', 'Lá bạc', 3, 9000), mua(916, 47, 'Hoa', 'Lá bạc', 3, 9000))
+        try { w.localStorage.removeItem('lt_loaiChiCuoi') } catch (e) {}
+        w.applyTab('Expenses'); await cho(200); await w.loadMaterials(); await w.taiDongChi(true)
+
+        const oMh = id('exItem')
+        const tenO = () => [...d.querySelectorAll('#exGyNd .mt-name')].map(x => x.textContent.trim())
+        const chamO = ten => [...d.querySelectorAll('#exGyNd .mt-o')].find(x => x.querySelector('.mt-name').textContent.trim() === ten).click()
+        const chip = () => [...d.querySelectorAll('#exTruoc .fx-chip')]
+        const gu = (o, v) => { o.value = v; o.dispatchEvent(new w.Event('input', { bubbles: true })) }
+        const phim = (key, them = {}) => { const e = new w.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...them }); oMh.dispatchEvent(e); return e.defaultPrevented }
+        const so = () => ['exItem', 'exCategory', 'exQty', 'exUnitPrice', 'exAmount'].map(x => id(x).value)
+        const loai = v => d.querySelector(`#expenseModal [data-seg="exCategory"] [data-v="${v}"]`).click()
+        const mo = async ma => { id('expenseModal').dataset.dirty = ''; id('expenseModal').style.display = 'none'; w.openExpenseModal(ma); await cho(40) }
+
+        await mo()
+        test('Mở form: 6 món hay mua của loại Hoa — mua nhiều lần nhất trong 30 ngày lên trước, bằng nhau thì mua gần đây hơn; "Lá bạc" mua 45 ngày trước không chen vào', () =>
+          bang(tenO(), ['Hồng đỏ', 'Hồng kem', 'Tulip', 'Baby', 'Salix', 'Cúc mẫu đơn']))
+        test('Ô gợi ý ghi giá lần gần nhất + mũi tên đắt / rẻ hơn lần trước, đủ 2 cột trên điện thoại, không tràn ngang', () => {
+          const o = d.querySelectorAll('#exGyNd .mt-o')
+          bang([o[0].querySelector('.mt-price').textContent.trim(), !!o[0].querySelector('.gia-len'), !!o[1].querySelector('.gia-xuong'), !!o[2].querySelector('.gia-xu')], ['6.500đ', true, true, false])
+          bang(getComputedStyle(d.querySelector('#exGyNd .mt-luoi')).gridTemplateColumns.split(' ').length, 2)
+          const th = d.querySelector('#expenseModal .modal-body'); if (th.scrollWidth > th.clientWidth + 1) throw new Error('tràn ngang ' + (th.scrollWidth - th.clientWidth) + 'px')
+        })
+        loai('Phụ kiện')
+        test('Bấm loại "Phụ kiện" → gợi ý đổi ngay sang món phụ kiện', () => bang(tenO(), ['Giấy gói', 'Ruy băng']))
+        loai('Khác')
+        test('Nguyên liệu có loại lạ / trống được xếp vào "Khác"', () => bang(tenO(), ['Món loại lạ']))
+
+        loai('Hoa'); { const truoc = tenO(); chamO('Hồng kem')
+          test('Chạm 1 ô → điền tên, loại, đơn giá, số tiền; ô đó sáng lên và KHÔNG ô nào đổi chỗ', () => {
+            bang(so(), ['Hồng kem', 'Hoa', '1', '12.000', '12.000']); bang(tenO(), truoc)
+            bang([...d.querySelectorAll('#exGyNd .mt-o.on .mt-name')].map(x => x.textContent.trim()), ['Hồng kem'])
+          }) }
+        chamO('Hồng đỏ')
+        test('"Các lần trước": số lượng × đơn giá khác nhau, mới nhất trước, gom cả lần ghi "hồng  đỏ"', () => bang(chip().map(c => c.textContent), ['50 × 6.500đ', '30 × 6.000đ']))
+        chip()[1].click()
+        test('Chạm "30 × 6.000đ" → điền cả số lượng, đơn giá, số tiền; chip đó sáng', () => {
+          bang(so(), ['Hồng đỏ', 'Hoa', '30', '6.000', '180.000']); bang(chip().map(c => c.classList.contains('on')), [false, true]) })
+        gu(id('exQty'), '31'); w.exUpdateAmount()
+        test('Sửa số lượng khác đi → chip hết sáng', () => bang(chip().some(c => c.classList.contains('on')), false))
+        await mo(); chamO('Hồng đỏ'); chip()[0].click(); chamO('Tulip')
+        test('Đổi sang món khác → số lượng do chip điền cho món cũ về lại 1', () => bang(so(), ['Tulip', 'Hoa', '1', '25.000', '25.000']))
+        loai('Vận chuyển'); chamO('Grab')
+        test('Món không ghi đơn giá (Grab): ô ghi "85.000đ/lần", đơn giá + số tiền để trống chờ gõ, "Các lần trước" là số tiền; chạm là điền', () => {
+          bang(d.querySelector('#exGyNd .mt-price').textContent, '85.000đ/lần'); bang(so(), ['Grab', 'Vận chuyển', '1', '', '']); bang(chip().map(c => c.textContent), ['85.000đ', '62.000đ'])
+          chip()[1].click(); bang(so(), ['Grab', 'Vận chuyển', '1', '', '62.000']) })
+
+        await mo(); gu(id('exAmount'), '500000'); chamO('Hồng đỏ')
+        test('Gõ tổng tiền TRƯỚC rồi mới chọn món → không đè số vừa gõ (trước đây tổng 500.000 thành 1 × đơn giá)', () => bang(so(), ['Hồng đỏ', 'Hoa', '1', '', '500.000']))
+        await mo(); gu(id('exQty'), '40'); chamO('Hồng đỏ')
+        test('Gõ số lượng trước rồi chọn món → giữ số lượng, nhân với đơn giá', () => bang(so(), ['Hồng đỏ', 'Hoa', '40', '6.500', '260.000']))
+        gu(oMh, 'Tul')
+        test('Chọn món xong lại gõ sang món khác → bỏ đơn giá + số tiền của món cũ', () => bang([id('exUnitPrice').value, id('exAmount').value], ['', '']))
+        await mo(); chamO('Hồng đỏ'); gu(id('exUnitPrice'), '7000'); w.exUpdateAmount(); gu(oMh, 'Tul')
+        test('… nhưng đơn giá shop tự sửa thì giữ', () => bang(id('exUnitPrice').value, '7.000'))
+
+        await mo(); gu(oMh, 'hong')
+        test('Gõ "hong" → lọc tại chỗ, tiêu đề "Gợi ý", ô đầu sáng (Enter là chọn); gõ chưa xong thì chưa điền tiền', () => {
+          bang([tenO(), id('exGyTen').firstChild.textContent, d.querySelector('#exGyNd .mt-o').classList.contains('sang'), id('exAmount').value], [['Hồng đỏ', 'Hồng kem'], 'Gợi ý', true, '']) })
+        test('Đang gõ thì vùng gợi ý giữ nguyên chiều cao (ô bên dưới không nhảy)', () => bang(parseFloat(id('exGyNd').style.minHeight) > d.querySelector('#exGyNd .mt-luoi').offsetHeight, true))
+        phim('ArrowDown'); { const chan = phim('Enter')
+          test('Phím ↓ rồi Enter → chọn món thứ 2, sang ô Số lượng, form KHÔNG bị gửi; vùng gợi ý thôi giữ chỗ', () =>
+            bang([so(), chan, d.activeElement.id, id('exGyNd').style.minHeight], [['Hồng kem', 'Hoa', '1', '12.000', '12.000'], true, 'exQty', ''])) }
+        test('Đã đủ tên + số tiền → Enter để form tự lưu như mọi ô khác', () => bang(phim('Enter'), false))
+        await mo(); gu(oMh, 'hong')
+        test('Enter lúc bộ gõ tiếng Việt đang ghép chữ → không chọn gì', () => bang([phim('Enter', { isComposing: true }), oMh.value], [false, 'hong']))
+        gu(oMh, 'hoa hong'); { const a = tenO(); gu(oMh, 'phu kien')
+          test('Gõ kèm tên loại: "hoa hong" ra các loại hồng, "phu kien" ra mọi phụ kiện', () => bang([a, tenO()], [['Hồng đỏ', 'Hồng kem'], ['Giấy gói', 'Ruy băng']])) }
+
+        await mo(); { const dau = A.nhatKy.length, lech = []
+          // Unikey / EVKey gõ telex "Hoongf": mỗi lần thêm dấu là tự gửi phím xoá rồi gõ lại chữ
+          for (const v of ['H', 'Ho', 'H', 'Hô', 'Hôn', 'Hông', 'Hôn', 'Hô', 'H', 'Hồ', 'Hồn', 'Hồng']) {
+            if (v.length < oMh.value.length) phim('Backspace')
+            gu(oMh, v); if (oMh.value !== v) lech.push(v + '→' + oMh.value) }
+          test('Bộ gõ tiếng Việt tự gửi phím xoá: chữ trong ô không bị sửa / xoá theo, không ghi gì lên database', () => { bang(lech, []); bang(tenO(), ['Hồng đỏ', 'Hồng kem']); bang(A.nhatKy.length, dau) }) }
+
+        await mo(); gu(oMh, 'giay goi')
+        test('Gõ đúng tên món đã có → tự chọn loại của món (Phụ kiện)', () => bang(id('exCategory').value, 'Phụ kiện'))
+        await mo(); loai('Khác'); gu(oMh, 'giay goi')
+        test('Shop đã tự bấm loại "Khác" → gõ tên món không đổi loại nữa', () => bang(id('exCategory').value, 'Khác'))
+        await mo(); gu(oMh, 'hong do loai 1')
+        test('Ghi dài hơn tên có sẵn ("hong do loai 1") → hỏi "Có phải món này?" kèm "Hồng đỏ", Enter không tự chọn', () =>
+          bang([tenO(), id('exGyTen').textContent, !!d.querySelector('#exGyNd .ex-gy-moi'), !!d.querySelector('#exGyNd .sang')], [['Hồng đỏ'], 'Có phải món này?', true, false]))
+
+        await mo(); { const dau = A.nhatKy.length; gu(oMh, 'hoa  mao lương')
+          test('Gõ món chưa có → báo "chưa có trong sổ", chưa ghi gì lên database', () => {
+            bang([d.querySelector('#exGyNd .ex-gy-moi b').textContent, A.nhatKy.length - dau], ['“Hoa mao lương”', 0]) })
+          gu(id('exAmount'), '50000')
+          // Danh sách nguyên liệu tải lại CHẬM (đọc lúc món mới chưa kịp ghi, về sau khi đã ghi) — không được làm mất món vừa thêm / giá vừa đổi
+          const S = w.eval('sb'), goc = S.from
+          S.from = t => { const q = goc(t); if (t !== 'materials') return q
+            let ghi = false; for (const k of ['insert', 'update', 'delete']) { const f = q[k]; q[k] = v => { ghi = true; return f(v) } }
+            const th = q.then; q.then = (a, b) => ghi ? th.call(q, a, b) : cho(400).then(() => th.call(q, a, b)); return q }
+          await w.saveExpense({ preventDefault() {} }); await cho(700); S.from = goc
+          test('Bấm Lưu → món mới tự vào Nguyên liệu, đúng loại', () =>
+            bang(A.nhatKy.slice(dau).filter(x => x.ten === 'materials' && x.lenh === 'insert').map(x => [x.v.name, x.v.category]), [['Hoa mao lương', 'Hoa']]))
+          test('… và không biến mất khi danh sách nguyên liệu tải lại về chậm', () => bang(w.eval('materials').some(m => m.name === 'Hoa mao lương'), true)) }
+        await w.loadMaterials()
+
+        // Sửa khoản cũ
+        w.eval('expenses').push(mua(999, 0, 'Hoa', 'Hồng đỏ', 10, 5000))
+        await mo(999)
+        test('Sửa khoản cũ: gợi ý + "Các lần trước" ẩn sẵn cho form gọn', () => bang([getComputedStyle(id('exGoiY')).display, getComputedStyle(id('exTruoc')).display], ['none', 'none']))
+        w.exMoGoiY(); { const co = getComputedStyle(id('exGoiY')).display; chamO('Hồng kem')
+          test('… bấm vào ô Mặt hàng mới hiện; đổi món KHÔNG đụng số lượng, đơn giá, số tiền đã ghi', () => bang([co, ...so()], ['block', 'Hồng kem', 'Hoa', '10', '5.000', '50.000'])) }
+        w.eval('expenses').pop()
+
+        // Bảng chọn món mở từ form
+        await mo(); id('exGyCa').click(); await cho(80)
+        const bangNl = id('materialsModal'), oNl = () => [...d.querySelectorAll('#materialsList .mt-o')]
+        test('"Cả 11 món" → bảng chọn món nằm TRÊN form, chia khối theo loại, đủ mọi món', () => {
+          bang([id('exGyCa').textContent.trim(), id('mtTieuDe').textContent, bangNl.style.display, oNl().length], ['Cả 11 món', 'Chọn món đã mua', 'flex', 11])
+          bang([...d.querySelectorAll('#materialsList .mt-nhom-ten')].map(x => x.textContent.trim()), ['Hoa', 'Phụ kiện', 'Vận chuyển', 'Khác'])
+          bang(+getComputedStyle(bangNl).zIndex > +getComputedStyle(id('expenseModal')).zIndex, true) })
+        oNl().find(x => /Ruy băng/.test(x.textContent)).click(); await cho(350)
+        test('Bấm 1 ô → đóng bảng, về form với món + loại + giá đã điền; không mở nhầm hộp sửa nguyên liệu', () =>
+          bang([bangNl.style.display, id('expenseModal').style.display, id('materialEditModal').style.display, ...so()], ['none', 'flex', 'none', 'Ruy băng', 'Phụ kiện', '1', '8.000', '8.000']))
+        id('exGyCa').click(); await cho(80); { const dau = A.nhatKy.length
+          gu(id('mtSearch'), 'lan hồ điệp')
+          const nut = d.querySelector('#materialsList .mt-them'), chu = nut?.textContent.trim(); nut?.click(); await cho(350)
+          test('Tìm không thấy → "Dùng tên mới…" điền tên vào form, bỏ giá món cũ, chưa ghi gì lên database', () =>
+            bang([chu, bangNl.style.display, oMh.value, id('exUnitPrice').value, A.nhatKy.length - dau], ['Dùng tên mới “Lan hồ điệp”', 'none', 'Lan hồ điệp', '', 0])) }
+        id('expenseModal').dataset.dirty = ''; w.closeExpenseModal(); await cho(300)
+
+        // Bảng Nguyên liệu (quản lý)
+        await w.openMaterialsModal(); await cho(120)
+        test('Bảng Nguyên liệu: tiêu đề + dòng tóm tắt đếm món lên / xuống giá; điện thoại từ 2 cột, không tràn ngang', () => {
+          bang([id('mtTieuDe').textContent, bangNl.classList.contains('mt-chon')], ['Nguyên liệu', false])
+          bang([...d.querySelectorAll('#mtTomTat > span > span')].map(x => x.textContent.trim()), ['1 món đắt hơn', '1 món rẻ hơn lần trước'])
+          bang(getComputedStyle(d.querySelector('#materialsList .mt-luoi')).gridTemplateColumns.split(' ').length >= 2, true)
+          const th = bangNl.querySelector('.modal-body'); if (th.scrollWidth > th.clientWidth + 1) throw new Error('tràn ngang ' + (th.scrollWidth - th.clientWidth) + 'px') })
+        oNl()[0].click(); await cho(150)
+        test('Bấm 1 ô ở bảng Nguyên liệu → mở hộp sửa của món đó (không điền vào form)', () => bang([id('materialEditModal').style.display, id('meName').value], ['flex', 'Baby']))
+        w.closeMaterialEditModal(); await cho(250)
+        w.eval('materials').push(...Array.from({ length: 60 }, (_, i) => ({ id: 7000 + i, name: 'Món ' + (i + 1), category: 'Hoa', last_price: 1000 }))); w.renderMaterialsList()
+        test('Nhiều món (71) → hiện hết 1 lần, không chia trang', () => bang([oNl().length, !!bangNl.querySelector('.load-more, .pg-bar')], [71, false]))
+        w.eval('materials').splice(0); w.renderMaterialsList()
+        test('Chưa có món nào → có dòng chỉ cách thêm', () => bang(/Chưa có nguyên liệu nào/.test(id('materialsList').textContent), true))
+        w.closeMaterialsModal(); await cho(250)
+
+        // Bàn phím điện thoại đang mở: bấm ô Mặt hàng thì ô + cả vùng gợi ý nằm trọn trong phần còn thấy
+        await w.loadMaterials(); await mo(); {
+          const vvGoc = Object.getOwnPropertyDescriptor(w, 'visualViewport')
+          Object.defineProperty(w, 'visualViewport', { configurable: true, value: { height: 508, scale: 1, offsetTop: 0, addEventListener() {} } })
+          oMh.focus(); w.measureViewport(); w.giuONhapTrongTam(); await cho(300)
+          const th = d.querySelector('#expenseModal .modal-body').getBoundingClientRect(), o = oMh.getBoundingClientRect(), g = id('exGoiY').getBoundingClientRect()
+          test('Bàn phím điện thoại mở: thấy đủ ô Mặt hàng + 6 ô gợi ý phía trên bàn phím', () => {
+            if (d.activeElement !== oMh) throw new Error('ô không giữ được con trỏ')
+            if (o.top < th.top || g.bottom > th.bottom + 1) throw new Error(`thân form ${Math.round(th.top)}–${Math.round(th.bottom)}, ô ${Math.round(o.top)}, gợi ý tới ${Math.round(g.bottom)}`) })
+          vvGoc ? Object.defineProperty(w, 'visualViewport', vvGoc) : delete w.visualViewport; oMh.blur(); w.measureViewport() }
+
+        id('expenseModal').dataset.dirty = ''; w.closeExpenseModal()
+        A.dl.expenses.splice(0, 99, ...luuChi); A.dl.materials.splice(0, 99, ...luuNl)
+        try { w.localStorage.removeItem('lt_loaiChiCuoi') } catch (e) {}
+        await w.loadMaterials(); await w.taiDongChi(true); w.applyTab('Orders'); await cho(300)
+      }
 
       // ── Cài đặt web chia 6 phần (12/11/2026 kiểu A; 24/12/2026: tên cũ "Liên hệ", Ảnh + Banner gộp 1 phần, thêm phần Nhật ký) ──
       nhom('7b. Cài đặt web — 6 phần')
@@ -2027,6 +2198,15 @@ function nutCoEmoji(goc) {
       A.f.style.width = '1280px'; await cho(200)
       test('Màn 1280px: lại là bảng', () =>
         bang(getComputedStyle(d.querySelector('#expensesTable .table-desktop')).display === 'none', false))
+      await w.openMaterialsModal(); await cho(100)
+      test('Màn 1280px: bảng Nguyên liệu 4 cột, tên loại đứng cột trái; tìm còn 1 món thì hộp không co lại (27/12/2026)', () => {
+        bang(getComputedStyle(d.querySelector('#materialsList .mt-luoi')).gridTemplateColumns.split(' ').length, 4)
+        const ten = d.querySelector('.mt-nhom-ten').getBoundingClientRect(), luoi = d.querySelector('#materialsList .mt-luoi').getBoundingClientRect()
+        if (ten.right > luoi.left) throw new Error('tên loại không nằm bên trái lưới')
+        const hop = d.querySelector('#materialsModal .modal-box'), cao = hop.offsetHeight
+        id('mtSearch').value = 'giay'; w.renderMaterialsList(); bang(hop.offsetHeight, cao)
+      })
+      w.closeMaterialsModal(); await cho(250)
 
       nhom('12c. Laptop màn thấp + cửa sổ nửa màn hình — 24/12/2026')
       // Laptop 1366×768: phần trang chỉ cao ~657px → "Xem website" + "Đăng xuất" từng bị đẩy khuất dưới đáy menu, không cuộn tới

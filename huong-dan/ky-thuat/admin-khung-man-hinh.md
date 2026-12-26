@@ -42,7 +42,8 @@ Những lỗi hiển thị trên iPhone đã gặp, cách làm ô ngày / ô ti�
   form bung kín phần trên bàn phím (`.modal-box` cao `--vvh`, bỏ bo góc + tay nắm), tiêu đề + chân form 1 dòng mảnh, ẩn
   `.fx-con` ("Còn thu khi giao"), ẩn thanh tab dưới / nút ＋ / nút lên đầu. Trước đó trên iPhone tiêu đề + chân form ăn gần
   hết chỗ, chỉ thấy ~2 ô (shop: "giao diện còn xíu"). Bật class xong / đổi ô khi đang mở → `giuONhapTrongTam()` cuộn RIÊNG
-  `.modal-body` cho ô đang gõ nằm 1/3 trên (không `scrollIntoView`). Test giả bàn phím bằng `Object.defineProperty(w,
+  `.modal-body` cho ô đang gõ nằm 1/3 trên (không `scrollIntoView`). Ô có vùng gợi ý nằm ngay dưới thì ghi
+  `data-keo-theo="<id vùng đó>"` (27/12/2026: ô Mặt hàng → `exGoiY`, Số lượng → `exTruoc`) → giữ CẢ vùng đó trên bàn phím. Test giả bàn phím bằng `Object.defineProperty(w,
   'visualViewport', …)` rồi gọi `measureViewport()` (test-admin-giao-dien nhóm 5d) — nhớ trả descriptor gốc sau đó.
 - **Đừng đặt `position: sticky` cho phần tử nằm TRONG `.content`.** `.content` là khung cuộn;
   sticky bên trong khung cuộn là chỗ iOS vẽ sai toạ độ → thấy phần tử nhưng bấm không trúng.

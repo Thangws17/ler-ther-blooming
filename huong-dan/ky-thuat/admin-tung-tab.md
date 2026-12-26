@@ -47,8 +47,8 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   - Lưu xong: khoản vừa lưu loé xanh nhạt + cuộn tới nếu khuất (`_exVuaLuu` → `exToVuaLuu`, cần `data-id` trên cả hàng bảng lẫn
     hàng danh sách). Khoản mới bị chip loại / ô tìm đang bật che mất → tự bỏ lọc cho thấy (không bỏ khi lưu ra ngoài kỳ).
     `ghiDb` giờ trả về các dòng đã ghi (câu có `.select`) nên lấy được `id` khoản mới.
-  - Chip "Hay mua" trong form = mặt hàng mua nhiều nhất **30 ngày gần nhất** (`HAY_MUA_NGAY`, `taiHayMua()` → `_exHay`, hỏi 1 lần /
-    ngày, lưu / xoá thì hỏi lại) — trước lấy theo kỳ đang xem nên xem tuần mới thì gần như trống.
+  - "Hay mua" trong form = mặt hàng mua nhiều nhất **30 ngày gần nhất** (`HAY_MUA_NGAY`) — trước lấy theo kỳ đang xem nên xem tuần
+    mới thì gần như trống. Từ 27/12/2026 tính ở máy từ `nlDong` (`nlThongKe`), xem mục "Gợi ý mặt hàng" ngay dưới.
   - Ô tìm khớp **đầu chữ, bỏ dấu, không theo thứ tự** (`khopTim(go, chu)`: "hong da" ra "Hồng đỏ Đà Lạt"; "ong" KHÔNG ra
     "Hồng") — dùng cho Sổ chi phí + Nguyên liệu. Khách hàng KHÔNG dùng: tìm SĐT phải khớp giữa số.
   - **Bảng chỉ từ 1280px** (như Đơn hàng): bảng 8 cột cần ~1050px, màn 821–1279 (iPad ngang, laptop nhỏ) khuất cột Ghi chú + nút
@@ -197,6 +197,23 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   ở khối `@media (max-width: 1279px)` riêng, KHÔNG còn trong khối 820px.
   Vị trí shop chốt: thẻ Lịch giao = GÓC PHẢI DƯỚI thẻ kể cả khi thẻ bị kéo cao theo thẻ bên cạnh (`.dv:has(.gc-nut)` giãn
   thân thẻ, `.dv-duoi > .gc-nut` bám đáy); thẻ Đơn hàng điện thoại = ngay TRÊN ngày giao (`.oc-meta` xếp dọc).
+- **Gợi ý mặt hàng trong form chi phí (27/12/2026)** — thay danh sách bật ra (8 món A–Z, che nửa form) + hàng chip "Hay mua" bằng
+  1 vùng 6 ô nằm THẲNG dưới ô Mặt hàng (`#exGoiY`, vẽ bằng `exVeGoiY`). Chưa gõ = món hay mua của LOẠI đang chọn (`nlXepHayMua`: số
+  lần 30 ngày → mua gần đây hơn → A–Z); đang gõ = lọc mọi loại (`nlDiem`: đầu tên 3 · đầu chữ 2 · kèm tên loại 1, "hoa hong" ra
+  "Hồng đỏ"). Món chưa có thì cứ ghi, Lưu là tự vào sổ (`nlSauKhiDoiChi`). Các bẫy đã tránh, đừng sửa ngược:
+  - Chọn món KHÔNG vẽ lại vùng gợi ý (chỉ `exToO()` tô ô) — ô nhảy chỗ thì cú chạm kế trúng món khác.
+  - `pickMaterial` KHÔNG đè tiền shop tự gõ: `exTienTuGo()` so số trong form với số gợi ý điền lần cuối (`_exTuDien`). Trước đây gõ
+    tổng tiền rồi mới chọn món là tổng bị thay bằng 1 × đơn giá. Sửa khoản cũ: đổi món không đụng tiền.
+  - Đang gõ thì không sửa chữ trong ô (bộ gõ tiếng Việt tự gửi phím xoá) và không tự điền tiền (gõ tên xong bấm Lưu vẫn phải bị nhắc).
+  - Đang gõ thì `#exGyNd` giữ chiều cao (`minHeight`) cho các ô dưới khỏi nhảy; chọn xong / rời ô (`exRoiMatHang`) mới thả — đang bấm
+    dở nút nào thì đợi nhả tay, không thì form co lại làm trượt cú bấm.
+  - "Các lần trước" (`exVeLanTruoc`): 3 cặp số lượng × đơn giá khác nhau gần nhất, chạm = điền đủ. Món không ghi đơn giá (Grab) = số tiền.
+  - `loadMaterials` có số lượt (`_mtLuot` / `_mtBo`): lưu khoản chi vừa thêm món mới / đổi giá trong máy, vừa tải lại danh sách — bản
+    tải đọc TRƯỚC lúc ghi mà về SAU thì bỏ, không thì món mới biến mất / giá quay về giá cũ.
+- **Bảng Nguyên liệu dạng ô (27/12/2026, shop: "hiển thị theo chiều dọc hơi khó nhìn bao quát")**: mỗi loại 1 khối, trong khối là lưới
+  ô (`nlO`, dùng chung với gợi ý form), xếp A–Z, hiện hết 1 lần (bỏ chia trang). Ô ghi giá + ngày lần mua gần nhất, mũi tên đắt / rẻ hơn
+  lần trước (`giaXu`, chỉ khi `last_price` đúng là giá lần gần nhất). Mở từ 2 nơi: `openMaterialsModal()` = quản lý (bấm ô = sửa),
+  `openMaterialsModal(true)` = CHỌN món cho form (nằm trên form, class `mt-chon`). Máy tính giữ chiều cao lúc mở (`--mt-cao`).
 - **Nguyên liệu: so tên bằng `tenKhoa()`, KHÔNG so chuỗi y hệt (12/11/2026)** — lỗi thật: "Thúy châu" nhập nhiều lần mà
   "Các lần nhập" chỉ ra 2. Lịch sử từng tra `.ilike('item', tên)` (khớp đúng từng chữ) nên sót: kiểu bỏ dấu cũ/mới
   ("Thuý" / "Thúy"), Unicode tách dấu (gõ trên iPhone), thừa dấu cách, gõ không dấu, và MỌI lần nhập trước khi đổi tên
@@ -209,8 +226,8 @@ Cách từng tab tải và vẽ dữ liệu, các quy ước riêng của mỗi 
   **Tên mới tự viết hoa chữ đầu (22/12/2026, `tenGon`)**: `nlTenChuan` = tên nguyên liệu có sẵn nếu khớp, không thì `tenGon(gõ)`.
   ⚠️ Sửa tên trong bảng sửa KHÔNG đi qua `nlTenChuan`: nó khớp đúng nguyên liệu đang sửa rồi trả lại TÊN CŨ → đổi "bóng mờ" →
   "Bóng mờ" bấm Lưu không ăn (lỗi thật tới 22/12). `saveMaterialEdit` dùng `nlKhop` + `khop.id !== id`. Tên cũ viết thường: mở ra
-  bấm Lưu là tự viết hoa (dòng chi phí cũ đổi theo). Bảng Nguyên liệu: chip loại (`mtLoai`, đếm theo kết quả tìm), "gần nhất
-  dd/mm" (dòng đầu mỗi tên trong `nlDong`), không còn thùng rác từng hàng — Xoá nằm trong bảng sửa.
+  bấm Lưu là tự viết hoa (dòng chi phí cũ đổi theo). Bảng Nguyên liệu: chip loại (`mtLoai`, đếm theo kết quả tìm), không
+  còn thùng rác từng món — Xoá nằm trong bảng sửa.
 - **Menu admin chia nhóm (24/12/2026)**: `.nav-nhom` (chữ nhóm: Bán hàng · Sổ sách · Trang web) đứng NGAY TRONG
   `<nav class="sidebar-nav">` giữa các nút, `.nav-chia` (vạch) trước Công cụ. Thêm tab mới: đặt nút vào đúng nhóm + sửa bài
   "Menu chia nhóm" trong test-admin-giao-dien (nó ghi cả thứ tự). Menu KHÔNG còn mục "Cập nhật" và link "Xem website".

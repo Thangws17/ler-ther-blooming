@@ -78,7 +78,8 @@ Mỗi dòng là một lựa chọn **shop đã cân nhắc và chốt**, kèm l�
 | **"Tuần" = thứ Hai → Chủ nhật** của tuần hiện tại (chip "Tuần này" ở Sổ chi phí + Báo cáo, thay "7 ngày" gần nhất) | 22/12/2026 |
 | **Không có chip "Tất cả"** ở hàng chip lọc nào (Đơn hàng, Sổ chi phí, Nguyên liệu, Khách hàng, Sản phẩm): không chọn = tất cả, đang chọn thì có nút ✕ đầu hàng; tổng số ghi trong chữ mờ ô tìm | 21/10 + 22/12/2026 |
 | Tên **nguyên liệu tự viết hoa chữ đầu** khi thêm mới ("cành thông" → "Cành thông") | 22/12/2026 |
-| Chip **"Hay mua"** trong form chi phí lấy theo **30 ngày gần nhất** (không theo kỳ đang xem) | 23/12/2026 |
+| **"Hay mua"** trong form chi phí lấy theo **30 ngày gần nhất** (không theo kỳ đang xem) | 23/12/2026 |
+| Bảng **Nguyên liệu dạng ô chia theo loại** (danh sách dọc "khó nhìn bao quát"); form chi phí **gợi ý 6 món ngay dưới ô Mặt hàng** theo loại đang chọn | 27/12/2026 |
 
 ## Nội dung
 
